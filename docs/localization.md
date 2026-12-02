@@ -13,7 +13,7 @@ enum PlayerLocale
 }
 ```
 
-(`src/support/i18n.pwn:38`) Exactly three locales are defined: `LOCALE_EN` (index 0), `LOCALE_CZ` (index 1) and `LOCALE_BS` (index 2). A player's active locale is stored as `gPlayers[playerid][Locale]` (declared `PlayerLocale:` in `src/modules/player.pwn:64`), loaded from the `locale` DB column on connect (`src/modules/player.pwn:194`), and used to index every localized lookup.
+(`src/support/i18n.pwn:38`) Exactly three locales are defined: `LOCALE_EN` (index 0), `LOCALE_CZ` (index 1) and `LOCALE_BS` (index 2). A player's active locale is stored as `gPlayers[playerid][Locale]` (declared `PlayerLocale:` in `src/modules/player.pwn:85`), loaded from the `locale` DB column on connect (`src/modules/player.pwn:194`), and used to index every localized lookup.
 
 Every locale needs a string in each row of `gI18nMessages`, `gAdminColNames` and `advertList` (`src/support/advert.pwn`), a `locale_types` row whose `id` equals the enum index (the `/locale` dialog maps the selected list item straight onto `PlayerLocale`), and a `quest_labels` row per quest (see `sql/migrations/000020_locale_bosnian.sql`).
 
@@ -23,26 +23,26 @@ Every locale needs a string in each row of `gI18nMessages`, `gAdminColNames` and
 
 ## Key naming and grouping
 
-All localized strings are keys in one large anonymous `enum` (`src/support/i18n.pwn:45-355`) — **282 keys** in total (`grep -c` on the `I18N_` enum entries). There is no central registry file per module; instead the single enum is grouped by feature, in the order the underlying systems were added, marked with inline `// Section` comments — e.g. `// Rampages`, `// Private messages`, `// Radar (vehicle stats)`, `// Admin elevator`, `// Deals`, `// Drug Mission`, `// Black Market`, `// User data load`, `// Autosave`, `// Racing`, `// Deathmatch`, `// Player`, `// Real estate`, `// Combat`, `// Taxi`, `// Trucking`, `// Tow`, `// HD version`, `// Rob mission`, `// Quests`, `// Fuel`, `// Anticheat`, `// Fence`. The first ~65 keys (before the first section comment) are ungrouped core/admin/common-command strings.
+All localized strings are keys in one large anonymous `enum` (`src/support/i18n.pwn:45-372`) — **296 keys** in total (`grep -c` on the `I18N_` enum entries). There is no central registry file per module; instead the single enum is grouped by feature, in the order the underlying systems were added, marked with inline `// Section` comments — e.g. `// Rampages`, `// Private messages`, `// Radar (vehicle stats)`, `// Admin elevator`, `// Deals`, `// Drug Mission`, `// Black Market`, `// User data load`, `// Autosave`, `// Racing`, `// Deathmatch`, `// Player`, `// Real estate`, `// Combat`, `// Taxi`, `// Trucking`, `// Tow`, `// HD version`, `// Rob mission`, `// Quests`, `// Fuel`, `// Anticheat`, `// Fence`. The first ~65 keys (before the first section comment) are ungrouped core/admin/common-command strings.
 
-Keys loosely follow a `I18N_<FEATURE>_<EVENT>[_FMT]` shape. The `_FMT` suffix is a **convention, not a strict rule**: 77 of the 280 keys end in `_FMT`, but 18 non-`_FMT` keys still contain `printf`-style placeholders (`%s`, `%d`, `%.2f`, ...) and 5 `_FMT`-suffixed keys (all trucking/tow "mission started/aborted" GameText strings) contain no placeholders at all. In practice: if the string needs runtime substitution, code always goes through `GetLocalizedString` + `format()` regardless of whether the key happens to be named `_FMT`.
+Keys loosely follow a `I18N_<FEATURE>_<EVENT>[_FMT]` shape. The `_FMT` suffix is a **convention, not a strict rule**: 82 of the 291 keys end in `_FMT`, but 18 non-`_FMT` keys still contain `printf`-style placeholders (`%s`, `%d`, `%.2f`, ...) and 5 `_FMT`-suffixed keys (all trucking/tow "mission started/aborted" GameText strings) contain no placeholders at all. In practice: if the string needs runtime substitution, code always goes through `GetLocalizedString` + `format()` regardless of whether the key happens to be named `_FMT`.
 
 ## Key Functions
 
 | Function | Description |
 |---|---|
-| `SendClientMessageLocalized(playerid, msg_id)` (`src/support/i18n.pwn:2193`) | `forward`/`public` pair. Sends `gI18nMessages[msg_id][gPlayers[playerid][Locale]]` to `playerid` via `SendClientMessage`, using the pre-assigned `gI18nMessageColor[msg_id]` as the message color. Only suitable for strings with **no** placeholders — it does not call `format()`, so any `%s`/`%d` in the string would be sent literally. |
-| `GetLocalizedString(playerid, msg_id, str[], size)` (`src/support/i18n.pwn:2198`) | `stock`. Copies the localized string for `playerid`'s locale into the caller-provided buffer `str` (via `format(str, size, "%s", ...)`), for the caller to then `format()` again with real arguments before sending. This is the required pattern for any `_FMT`-style key. |
+| `SendClientMessageLocalized(playerid, msg_id)` (`src/support/i18n.pwn:2304`) | `forward`/`public` pair. Sends `gI18nMessages[msg_id][gPlayers[playerid][Locale]]` to `playerid` via `SendClientMessage`, using the pre-assigned `gI18nMessageColor[msg_id]` as the message color. Only suitable for strings with **no** placeholders — it does not call `format()`, so any `%s`/`%d` in the string would be sent literally. |
+| `GetLocalizedString(playerid, msg_id, str[], size)` (`src/support/i18n.pwn:2311`) | `stock`. Copies the localized string for `playerid`'s locale into the caller-provided buffer `str` (via `format(str, size, "%s", ...)`), for the caller to then `format()` again with real arguments before sending. This is the required pattern for any `_FMT`-style key. |
 
-Both functions — and the `gI18nMessages`/`gI18nMessageColor` arrays they read — are defined at the very end of `i18n.pwn`, after a `#include "modules/player.pwn"` (`src/support/i18n.pwn:2189`) that pulls in the `gPlayers`/`PlayerLocale` field definition the two functions depend on.
+Both functions — and the `gI18nMessages`/`gI18nMessageColor` arrays they read — are defined at the very end of `i18n.pwn`, after a `#include "modules/player.pwn"` (`src/support/i18n.pwn:2302`) that pulls in the `gPlayers`/`PlayerLocale` field definition the two functions depend on.
 
 Not every call site goes through these two helpers: several modules (e.g. `src/modules/taxi.pwn`, `src/modules/rampage.pwn`, `src/modules/player.pwn`, `src/support/dcmd.pwn`) index `gI18nMessages[msg_id][gPlayers[playerid][Locale]]` directly, mainly to feed `GameTextForPlayer(...)` (which has no localized wrapper of its own) or a manual `format()` call.
 
 ## Adding a New String
 
-1. Add a new `I18N_<FEATURE>_<EVENT>` entry to the anonymous enum in `src/support/i18n.pwn` (around line 44-323) — place it in (or start a new) `// Section` comment block matching the feature it belongs to, to keep the grouping meaningful.
-2. Add a matching `{ "English text", "Czech text", "Bosnian text" }` triple to `gI18nMessages` (`src/support/i18n.pwn:673`) **at the same array index** — the enum ordering and the array ordering must stay in lockstep, since there are no named keys, only positional ones.
-3. Add a color to `gI18nMessageColor` (`src/support/i18n.pwn:359`), also at the same index — this is what `SendClientMessageLocalized` uses. **This step is the easiest one to forget**, and forgetting it is silent (see the gotcha below).
+1. Add a new `I18N_<FEATURE>_<EVENT>` entry to the anonymous enum in `src/support/i18n.pwn` (around line 45-375) — place it in (or start a new) `// Section` comment block matching the feature it belongs to, to keep the grouping meaningful.
+2. Add a matching `{ "English text", "Czech text", "Bosnian text" }` triple to `gI18nMessages` (`src/support/i18n.pwn:709`) **at the same array index** — the enum ordering and the array ordering must stay in lockstep, since there are no named keys, only positional ones.
+3. Add a color to `gI18nMessageColor` (`src/support/i18n.pwn:377`), also at the same index — this is what `SendClientMessageLocalized` uses. **This step is the easiest one to forget**, and forgetting it is silent (see the gotcha below).
 4. If the string takes runtime values, include the `printf`-style placeholders in **every** variant — EN, CZ and BS (and keep argument order identical between them, since some grammatical reorderings won't be possible with positional `%s`/`%d`) — naming the key with a trailing `_FMT` is customary but not enforced.
 5. Use `SendClientMessageLocalized(playerid, I18N_KEY)` for static strings, or `GetLocalizedString(...)` + `format(...)` + `SendClientMessage(...)` for anything needing substitution.
 

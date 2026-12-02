@@ -28,7 +28,7 @@ Session state is split across three structures: `gDeathmatch[MAX_PLAYERS][Deathm
 
 ## Commands
 
-The `/deathmatch` command (`dcmd_deathmatch`, `src/support/dcmd.pwn:275`) is available to all players and simply opens `ShowDeathmatchOptionsDialog`, whose dialog responses call `RegisterToDeathmatch`/`LeaveDeathmatch` (`src/support/response.pwn`). See [Commands Reference](../commands.md) for full details.
+The `/deathmatch` command (`dcmd_deathmatch`, `src/support/dcmd.pwn:282`) is available to all players and simply opens `ShowDeathmatchOptionsDialog`, whose dialog responses call `RegisterToDeathmatch`/`LeaveDeathmatch` (`src/support/response.pwn`). See [Commands Reference](../commands.md) for full details.
 
 ## Data & Integration
 

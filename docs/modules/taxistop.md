@@ -1,8 +1,8 @@
 # Taxi Stops
 
-Rides in the ambient NPC taxis. "Call Taxi" on the phone sets a checkpoint at the nearest commercial property that an NPC taxi stops at for at least 5 seconds, and says when the next cab gets there. The player waits there and gets in as a passenger. While they ride, the driver announces each stop he pulls up at and the one after it.
+Rides in the ambient NPC taxis. "Call Taxi" on the phone sets a checkpoint at the nearest commercial property that an NPC taxi stops at for at least 5 seconds, and says when the next cab gets there. The player waits there and gets in as a passenger. While they ride, the driver announces each stop he pulls up at and the one after it. Now and then he also offers the passenger drugz.
 
-**Source:** `src/modules/taxistop.pwn` (~610 lines)
+**Source:** `src/modules/taxistop.pwn` (~750 lines)
 
 ## Overview
 
@@ -37,6 +37,18 @@ Entering the checkpoint (`CheckTaxiStopCheckpoint()`, from `OnPlayerEnterCheckpo
 
 Rides are free.
 
+### The driver's deal
+
+On `TAXI_DEAL_CHANCE` (20%) of rides the driver deals drugz on the side. `StartTaxiRide()` rolls for it once, when the passenger gets in, and never for a `TEAM_POLICE` member. If the roll succeeds, it sets `DealTicks` to `TAXI_DEAL_DELAY_TICKS` (5). The ride tick counts it down, so the offer comes about 5 s into the ride, after the welcome and the first stop announcement.
+
+`OfferTaxiDriverDeal()` picks one of `sTaxiDealDrugs[]` (zaza, joint, cocaine, heroin, meth, fent, PCP; not tobacco, paper or lighters) and 1–`TAXI_DEAL_MAX_AMOUNT` (10) units. `GetTaxiDealPrice()` charges the market price (`drug_prices.price × gBlackMarketRatio`) times `TAXI_DEAL_MARKUP` (1.5), and at least $1. The driver says `I18N_TAXI_DEAL_PSST` in chat, and `ShowTaxiDriverDealDialog()` (`dialogs.pwn`) shows the offer with the market price of the same amount next to it. If the passenger already has a dialog open, he makes no offer that ride.
+
+`ProcessTaxiDriverDeal()` handles the answer (`DIALOG_TAXI_DRIVER_DEAL` in `response.pwn`). It clears the offer first, so a forged or repeated response buys nothing. If the passenger turns it down, or is short of cash, they get a line from the driver and nothing changes. If they buy, the price is taken with `GivePlayerMoney` and the drugs are added to `Drugs[]`. The money goes nowhere: the driver is an NPC, so the deal is a money sink, unlike `/deal` between players. The ratio doesn't move, and none of it is logged.
+
+Getting out ends the deal. `StopTaxiRide()` clears the offer and closes the dialog if it is still open, so a passenger can't buy after they leave the cab. A new ride gets a new roll.
+
+`TaxiDriverDeal` in `tests/test_taxistop.pwn` checks the price, the offer (drug, amount and price, and no offer over another dialog), and every answer: declined, short of cash, bought once, and after getting out.
+
 ### Quests
 
 Two quest events fire from here ([quest.md](quest.md)). `CheckTaxiStopCheckpoint()` fires `QUEST_EVT_TAXI_STOP_REACHED` when the player reaches the stop they called ("Call a taxi"). The `UpdateTaxiRide` tick fires `QUEST_EVT_TAXI_RIDE_STOP` each time the cab pulls up at the announced stop ("Ride a taxi", "Ride through 10 taxi stops").
@@ -54,18 +66,22 @@ Two quest events fire from here ([quest.md](quest.md)). `CheckTaxiStopCheckpoint
 | `stock GetTaxiLoopTime(taxiIdx)` | How far into its loop of recordings the taxi is, in ms, or `-1`. |
 | `stock GetTaxiNextStop(taxiIdx)` / `GetTaxiStopETA(stopid)` / `GetTaxiStopSoonestETA(stopid)` | The taxi's next stop / ms until it gets to one / ms until any taxi gets to that stop. |
 | `stock GetNearestTaxiStop(X, Y, Z, &distance)` | Nearest stop (by curb point) whose taxi is driving, or `-1`. |
+| `stock GetTaxiDealPrice(DrugType: type, amount)` | What the driver asks for `amount` units: market price × `TAXI_DEAL_MARKUP`, at least $1. |
+| `stock OfferTaxiDriverDeal(playerid)` | The ride tick's offer: a random drug and amount, the chat line and the dialog. Makes no offer while another dialog is open. |
+| `stock ProcessTaxiDriverDeal(playerid, bool: accepted)` | The answer to the offer: clears it, then declines, refuses for lack of cash, or sells. |
+| `stock ClearTaxiDriverDeal(playerid)` | Forgets the pending or open offer (from `StopTaxiRide`). |
 
 ## Commands
 
-None. The feature is reached through `/phone` (or the `KEY_YES` phone) → "Call Taxi", and by getting into an NPC taxi as a passenger (`G`).
+None. The feature is reached through `/phone` (or the `KEY_YES` phone) → "Call Taxi", and by getting into an NPC taxi as a passenger (`G`). The driver's deal comes as a dialog during a ride.
 
 ## Data & Integration
 
 - **Database:** `taxi_tracks` and `taxi_stops` (migration `000019`), read once at startup and joined with `properties`/`property_coords`. See [../database.md](../database.md).
 - **Generator:** `utils/taxistops/taxi_stops.py`. Rerun it when the taxi recordings change. With `--data-only` it prints the `DELETE` + `INSERT` part for a new migration. See its README.
-- **Calls into:** `quest.pwn` (`FireQuestEvent`), `npcs.pwn` (`gTaxiVehicle[]`, `gTaxiDriverNPC[]`, `gTaxiPlaybackNo[]`, `gTaxiPlaybackStarted[]`, `gTaxiPlaybackTick[]`, `GetTaxiIndexByVehicle`), `pizza.pwn` (`gPizzaMission[][Active]`) and `real.pwn` constants (`OFFER_POINT`, `PROPERTY_TYPE_COMMERCIAL`).
-- **Called from:** `main.pwn` (`OnGameModeInit`, `OnPlayerStateChange`, `OnPlayerEnterCheckpoint`, `OnPlayerDisconnect`), `player.pwn` (`ResetPlayerState`) and `response.pwn` (phone menu).
-- **Localization:** the `I18N_TAXI_CALL_*` and `I18N_TAXI_RIDE_*` keys at the end of the `// Taxi` section. The ride banner reuses `I18N_TAXI_MISS_NEXT_DESTINATION`.
+- **Calls into:** `quest.pwn` (`FireQuestEvent`), `drugz.pwn` (`gDrugz[]`, `gBlackMarketRatio`, `DrugType`), `dialogs.pwn` (`ShowTaxiDriverDealDialog`), `npcs.pwn` (`gTaxiVehicle[]`, `gTaxiDriverNPC[]`, `gTaxiPlaybackNo[]`, `gTaxiPlaybackStarted[]`, `gTaxiPlaybackTick[]`, `GetTaxiIndexByVehicle`), `pizza.pwn` (`gPizzaMission[][Active]`) and `real.pwn` constants (`OFFER_POINT`, `PROPERTY_TYPE_COMMERCIAL`).
+- **Called from:** `main.pwn` (`OnGameModeInit`, `OnPlayerStateChange`, `OnPlayerEnterCheckpoint`, `OnPlayerDisconnect`), `player.pwn` (`ResetPlayerState`) and `response.pwn` (phone menu, `DIALOG_TAXI_DRIVER_DEAL`).
+- **Localization:** the `I18N_TAXI_CALL_*`, `I18N_TAXI_RIDE_*` and `I18N_TAXI_DEAL_*` keys at the end of the `// Taxi` section. `I18N_TAXI_DEAL_OFFER_FMT` is the dialog's body. The ride banner reuses `I18N_TAXI_MISS_NEXT_DESTINATION`.
 
 ## Notes
 

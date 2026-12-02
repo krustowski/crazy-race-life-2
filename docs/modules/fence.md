@@ -41,8 +41,8 @@ The fence's price is the ratio at the moment of sale. The ratio stored in the ro
 | `stock GetFenceAllowance(playerid, &unitsLeft, &dollarsLeft)` (`src/modules/fence.pwn:30`) | What is left of the player's hourly limits, summed from `fence_sales`. Returns 0 if the query fails. |
 | `stock GetFenceSellableUnits(amount, unitsLeft, dollarsLeft, Float: unitPrice)` (`src/modules/fence.pwn:56`) | How many of `amount` units fit within both limits at `unitPrice`. A pure function, covered by `FencePricing` in `tests/test_drugz.pwn`. |
 | `stock ProcessFenceSale(playerid, DrugType: type, amount)` (`src/modules/fence.pwn:66`) | Validates, caps, logs, pays and pushes the ratio down. `type` is the 1-based `DrugType`. |
-| `stock ShowFenceDialog(playerid)` (`src/support/dialogs.pwn:2270`) | The drug list with fence prices and the hourly allowance in the caption. |
-| `stock ShowFenceAmountDialog(playerid)` (`src/support/dialogs.pwn:2304`) | Asks for the amount of `gFenceSelectedDrug[playerid]` to sell. |
+| `stock ShowFenceDialog(playerid)` (`src/support/dialogs.pwn:2292`) | The drug list with fence prices and the hourly allowance in the caption. |
+| `stock ShowFenceAmountDialog(playerid)` (`src/support/dialogs.pwn:2326`) | Asks for the amount of `gFenceSelectedDrug[playerid]` to sell. |
 
 ## Data & Integration
 

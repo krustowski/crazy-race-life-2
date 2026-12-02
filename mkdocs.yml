@@ -45,6 +45,7 @@ nav:
   - Commands Reference: commands.md
   - Localization: localization.md
   - Web Portal: portal.md
+  - open.mp and r2 samp: servers.md
   - Modules:
       - modules/index.md
       - Anti-Cheat: modules/anticheat.md

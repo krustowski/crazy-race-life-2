@@ -25,14 +25,14 @@ Wraps the SA-MP/open.mp `HTTP()` native to post player connect/disconnect/kick e
 
 ## Timers (`src/support/timers.pwn`, ~58 lines)
 
-Defines the `ServerTimer` enum — `TIMER_ANTICHEAT`, `TIMER_ANTIFLOOD` (defined but its `SetTimer` call is commented out), `TIMER_ON_RADAR_CHECKPOINT`, `TIMER_AUTOSAVE_DATA`, `TIMER_UPDATE_PLAYER_PLAYTIME`, `TIMER_UPDATE_PLAYER_SCORE`, `TIMER_UPDATE_BLACK_MARKET_RATIO`, `TIMER_SEND_PLAYER_SALARY`, `TIMER_SEND_REAL_ESTATE_COMMISSION`, `TIMER_DRAW_CLOCK_TEXT`, `TIMER_SHOW_ADVERT` — and the backing `gTimers[ServerTimer]` array of `Timer:` handles. `InitTimers()` is the single place every recurring `SetTimer(...)` call in the gamemode is registered: anti-cheat scan every 3s, radar checkpoint check every 300ms, autosave every 3 minutes, playtime tick every 10s, score tick every 2s, black market ratio update every 3 minutes, salary/real-estate commission every 5 minutes, clock redraw every 10s, and an advert every 2 minutes. `KillTimers()` iterates `gTimers` and calls `KillTimer` on every handle.
+Defines the `ServerTimer` enum — `TIMER_ANTICHEAT`, `TIMER_ANTIFLOOD` (defined but its `SetTimer` call is commented out), `TIMER_ON_RADAR_CHECKPOINT`, `TIMER_AUTOSAVE_DATA`, `TIMER_UPDATE_PLAYER_PLAYTIME`, `TIMER_UPDATE_PLAYER_SCORE`, `TIMER_UPDATE_BLACK_MARKET_RATIO`, `TIMER_SEND_PLAYER_SALARY`, `TIMER_SEND_REAL_ESTATE_COMMISSION`, `TIMER_REFRESH_PROPERTY_LABELS`, `TIMER_CANCEL_STALE_RACES`, `TIMER_DRAW_CLOCK_TEXT`, `TIMER_SHOW_ADVERT` — and the backing `gTimers[ServerTimer]` array of `Timer:` handles. `InitTimers()` is the single place every recurring `SetTimer(...)` call in the gamemode is registered: anti-cheat scan every 3s, radar checkpoint check every 300ms, autosave every 3 minutes, playtime tick every 10s, score tick every 2s, black market ratio update every 3 minutes, salary/real-estate commission every 5 minutes, commercial property labels redrawn every 30 minutes, stale races checked every 30s, clock redraw every 10s, and an advert every 2 minutes. `KillTimers()` iterates `gTimers` and calls `KillTimer` on every handle.
 
 **Key functions:**
 
 | Function | Description |
 |---|---|
-| `stock InitTimers()` (`src/support/timers.pwn:29`) | Registers every recurring `SetTimer` call for the gamemode's periodic subsystems. |
-| `stock KillTimers()` (`src/support/timers.pwn:58`) | Cancels every timer tracked in `gTimers`. |
+| `stock InitTimers()` (`src/support/timers.pwn:33`) | Registers every recurring `SetTimer` call for the gamemode's periodic subsystems. |
+| `stock KillTimers()` (`src/support/timers.pwn:63`) | Cancels every timer tracked in `gTimers`. |
 
 ## Clock (`src/support/clock.pwn`, ~73 lines)
 

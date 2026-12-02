@@ -8,8 +8,8 @@ Implements the account login/registration flow players go through on connect: ha
 
 Three entry points cover the whole flow:
 
-1. `ShowAuthDialog` queries `users` by nickname; if a row exists it shows `DIALOG_LOGIN` (password-style dialog), otherwise it shows `DIALOG_REGISTER`. A commented-out line hints at a planned login timeout (`SECONDS_TO_LOGIN`) that isn't currently wired up.
-2. `SetPlayerAccountLogin` re-fetches `pwdhash`/`salt` for the nickname, hashes the submitted text with `SHA256_Hash` using the stored salt, and compares it to the stored hash with `strcmp`. On mismatch it sends a "Wrong password" system message and returns 0. On success it sets `gPlayers[playerid][IsLogged] = true`, stores the row's `id` into `gPlayers[playerid][OrmID]`, then calls `LoadPlayerData`, `LoadPlayerProperties`, `AddMapicons`, `TogglePlayerControllable(playerid, true)`, and `SpawnPlayer`.
+1. `ShowAuthDialog` first tries `ResumePlayerAfterRestart`: a player still connected across a gamemode restart (`gmx`), who was logged in before it, is logged in again with no password asked and welcomed back (see [Player Core](player.md#across-a-gamemode-restart)). Otherwise it queries `users` by nickname; if a row exists it shows `DIALOG_LOGIN` (password-style dialog), otherwise it shows `DIALOG_REGISTER`. A commented-out line hints at a planned login timeout (`SECONDS_TO_LOGIN`) that isn't currently wired up.
+2. `SetPlayerAccountLogin` re-fetches `pwdhash`/`salt` for the nickname, hashes the submitted text with `SHA256_Hash` using the stored salt, and compares it to the stored hash with `strcmp`. On mismatch it sends a "Wrong password" system message and returns 0. On success it stores the row's `id` into `gPlayers[playerid][OrmID]` and hands over to `CompletePlayerLogin`. That sets `gPlayers[playerid][IsLogged] = true`, keeps the account id in the `crl2_login` PVar (the server keeps PVars across a `gmx`), then calls `LoadPlayerData`, `LoadPlayerProperties`, `LoadPlayerQuests`, `AddMapicons`, `TogglePlayerControllable(playerid, true)`, and `SpawnPlayer`. Registration keeps the PVar too.
 3. `SetPlayerAccountRegistration` first re-checks the nickname isn't already registered (defensive double-check), generates a 16-character random ASCII salt (values 33-126), hashes the submitted password, and `INSERT`s a new `users` row with default starting values: cash `10000`, bank `0`, adminlvl `0`, wanted `0`, team `0`, class `0`, health/armour `100.0`, spawn `0`, properties `"0,0,0,0,0"`. It then re-queries for the new row's `id` to populate `gPlayers[playerid][OrmID]`, marks the player logged in, calls `LoadPlayerData`, sets health to 100.0, and spawns the player.
 
 There are no commands here — the flow is purely dialog + timer driven.
@@ -19,8 +19,10 @@ There are no commands here — the flow is purely dialog + timer driven.
 | Function | Description |
 |---|---|
 | `stock SetPlayerAccountLogin(playerid, const text[])` (`src/modules/auth.pwn:13`) | Verifies a submitted password against the stored SHA-256 hash/salt for the player's nickname; on success marks the player logged in and spawns them. |
-| `stock SetPlayerAccountRegistration(playerid, const text[])` (`src/modules/auth.pwn:74`) | Creates a new `users` row with default stats for a not-yet-registered nickname, logs the player in, and spawns them. |
-| `public ShowAuthDialog(playerid)` (`src/modules/auth.pwn:174`) | Looks up whether the player's nickname is already registered and shows either the login or registration password dialog. |
+| `stock CompletePlayerLogin(playerid)` (`src/modules/auth.pwn:56`) | The account is the player's: logged in, the `crl2_login` PVar kept, their data loaded, spawned. |
+| `stock bool: ResumePlayerAfterRestart(playerid)` (`src/modules/auth.pwn:189`) | After a `gmx`: the `crl2_login` PVar's account, if it is still there under the player's name, is logged in again without a password. |
+| `stock SetPlayerAccountRegistration(playerid, const text[])` (`src/modules/auth.pwn:84`) | Creates a new `users` row with default stats for a not-yet-registered nickname, logs the player in, and spawns them. |
+| `public ShowAuthDialog(playerid)` (`src/modules/auth.pwn:227`) | Looks up whether the player's nickname is already registered and shows either the login or registration password dialog. |
 
 ## Commands
 

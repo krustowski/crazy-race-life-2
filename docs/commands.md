@@ -10,7 +10,7 @@ These are declared under the `//--------------[ COMMON COMMANDS ]-------------|`
 |---|---|---|
 | `/acc` | Opens the player's account info dialog. | — |
 | `/admins` | Lists admins currently online. | — |
-| `/afk` | Toggles Away-From-Keyboard: freezes controls, appends `_AFK` to the player's name, and announces the change to everyone. Blocked while registered/in a deathmatch match. | — |
+| `/afk` | Toggles Away-From-Keyboard: freezes controls, appends `_AFK` to the player's name, and announces the change to everyone. Blocked while registered for or in a deathmatch match, and while registered for a race (a racer is frozen on the grid until the countdown ends, and coming back from AFK would unfreeze them). | — |
 | `/animoff` | Clears all animations and special actions on the player. | — |
 | `/bank` | Deposit/withdraw/check balance at an ATM. Must be standing at a bank/ATM location ([`modules/bank.md`](modules/bank.md)). | `depo [amount]`, `draw [amount]`, `balance` |
 | `/cmd` | Opens the common commands list dialog. | — |
@@ -54,7 +54,7 @@ These are declared under the `//--------------[ COMMON COMMANDS ]-------------|`
 
 ## Admin Commands
 
-Declared under the `//--------------[ ADMIN COMMANDS ]-------------|` banner at `src/support/dcmd.pwn:61` and implemented from `dcmd_acmd` (`src/support/dcmd.pwn:991`) onward. Every gate below was read directly from the `if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < N) { ... }` check inside each `dcmd_<name>` body — **not** from the trailing `//rcon + lvl N` comments in the dispatch table, which disagree with the code for 12 of these 31 commands (see [Notes](#notes)). In every case, `IsPlayerAdmin(playerid)` (RCON) alone is sufficient to bypass the level check.
+Declared under the `//--------------[ ADMIN COMMANDS ]-------------|` banner at `src/support/dcmd.pwn:61` and implemented from `dcmd_acmd` (`src/support/dcmd.pwn:998`) onward. Every gate below was read directly from the `if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < N) { ... }` check inside each `dcmd_<name>` body — **not** from the trailing `//rcon + lvl N` comments in the dispatch table, which disagree with the code for 12 of these 31 commands (see [Notes](#notes)). In every case, `IsPlayerAdmin(playerid)` (RCON) alone is sufficient to bypass the level check.
 
 ### Level 1
 | Command | Description |
@@ -133,8 +133,8 @@ To appoint the first admin(s) on a fresh database, where every account is at lev
 
 Every level cited in this page's tables comes from the `gPlayers[playerid][AdminLevel] < N` check inside the corresponding `dcmd_<name>` function, not from these comments.
 
-**`/ccmd` looks incomplete.** Its handler (`src/support/dcmd.pwn:1162`) does nothing but `return SendUsageMessage(playerid, "/cam [0-3]")` — it has no functionality distinct from printing `/cam`'s usage string. This may be dead code or an abandoned alias.
+**`/ccmd` looks incomplete.** Its handler (`src/support/dcmd.pwn:1169`) does nothing but `return SendUsageMessage(playerid, "/cam [0-3]")` — it has no functionality distinct from printing `/cam`'s usage string. This may be dead code or an abandoned alias.
 
-**`/search`'s advertised `drugz` mode doesn't exist.** Its usage message reads `/search [playerID] [drugz/drunk]`, but the handler (`src/support/dcmd.pwn:767`) only ever implements the drunk-driving check; the second token is parsed but never inspected.
+**`/search`'s advertised `drugz` mode doesn't exist.** Its usage message reads `/search [playerID] [drugz/drunk]`, but the handler (`src/support/dcmd.pwn:774`) only ever implements the drunk-driving check; the second token is parsed but never inspected.
 
 See [Architecture](architecture.md#commands-dcmd) for how `dcmd.pwn` fits into the rest of the gamemode's boot sequence and include order.

@@ -80,14 +80,14 @@ No `dcmd_*` handler lives in this file. The drug/deal features are surfaced thro
 
 ## Data & Integration
 
-- **Reads/writes `gPlayers[]`:** the Drug Mission functions read `Locale`, `InMinigame`, `TeamID`, `OrmID` and mutate `Drugs[]` and `InMinigame`. The `Drugs[MAX_DRUG_TYPES]` field itself is declared on the `Player` enum in `player.pwn` (see [Player Data Model](player.md#player-data-model)) and is also mutated by `player.pwn`'s `ProcessDealOffer`, `ProcessBlackMarketOffer`, and `ProcessNewBlackMarketOffer`.
+- **Reads/writes `gPlayers[]`:** the Drug Mission functions read `Locale`, `InMinigame`, `TeamID`, `OrmID` and mutate `Drugs[]` and `InMinigame`. The `Drugs[MAX_DRUG_TYPES]` field itself is declared on the `Player` enum in `player.pwn` (see [Player Data Model](player.md#player-data-model)) and is also mutated by `player.pwn`'s `ProcessDealOffer`, `ProcessBlackMarketOffer`, and `ProcessNewBlackMarketOffer`, and by [`taxistop.pwn`](taxistop.md#the-drivers-deal)'s `ProcessTaxiDriverDeal` (the NPC taxi driver sells a passenger a few units at a markup on the market price).
 - **Database tables:** `drug_prices` (catalog), `drug_coords` (world pickups; `000025` added a zaza pickup south of San Fierro at −1604.23, −1302.11, 56.17), `druggery_points` (black-market pickups), `high_scores` (mission results, type 8). The fence's `fence_sales` log belongs to [`fence.pwn`](fence.md). The player-owned drug inventory (`drugz` table) and black-market listings (`black_market_items` table) are read/written from `player.pwn`. See [Database Schema](../database.md).
 - **Calls into:** `support/pickups.pwn` (`EnsurePickupCreated`) and `support/helpers.pwn`.
 - **Called from:** `main.pwn`'s `OnPlayerDisconnect` (`AbortPlayerDrugMission`), `support/dcmd.pwn` (`/drug`), `support/texts.pwn` (creates the mission textdraw), `support/timers.pwn` (`UpdateBlackMarketRatio`), [`fence.pwn`](fence.md) (`IsPlayerAtDruggeryPoint`, `PushBlackMarketRatioDown`), and the init calls in `OnGameModeInit`.
 
 ## Include position
 
-`player.pwn` includes this file **after** declaring `gPlayers[]` (`src/modules/player.pwn:113`), not before it as it once did. The Drug Mission code reads `gPlayers[]`, and pawncc cannot forward-reference a global variable, so the include has to come after the declaration.
+`player.pwn` includes this file **after** declaring `gPlayers[]` (`src/modules/player.pwn:135`), not before it as it once did. The Drug Mission code reads `gPlayers[]`, and pawncc cannot forward-reference a global variable, so the include has to come after the declaration.
 
 That left one symbol needing to exist earlier — `MAX_DRUG_TYPES`, which sizes the `Drugs[]` field on the `Player` enum. It now lives in `src/support/includes.pwn:14` alongside `MAX_PLAYERS`/`MAX_VEHICLES`. The `DrugType` tag did **not** need moving: Pawn creates a tag on first use, so `DrugType: SelectedDrugID` compiles fine before the enum is declared.
 

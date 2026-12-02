@@ -63,7 +63,8 @@ Selecting a row toggles it via `TogglePrizeHidden()`, confirms in chat, and reop
 
 ## Notes
 
-- **All 11 seeded prizes are currently `hidden = 1`**, so none are in the world. The editor is how you turn them back on.
+- **The 11 prizes are seeded by `000031_prizes.sql`** (4 Tikis, 7 Pumpkins, ids 1–11), taken from the production database of 2026-11-25, where all of them were shown. A fresh database therefore starts with every prize in the world; each one found stays hidden until the editor shows it again. The location descriptions those rows have are in `comment`, not `name`, so the editor's Location column shows coordinates for all of them.
+- **`000032_prize_castillo_pumpkin.sql` adds an 8th Pumpkin** in El Castillo del Diablo (31.86, 2278.12, 114.98), shown. It was never in the production database, so it takes the next free id (12 on a database built from the migrations); its description is in `comment` too.
 - `InitPrizes()` used to query `WHERE hidden = 0`, which returned zero rows — but the `do…while` ran once anyway and wrote fields from an empty result set into `gPrizes[0]`. The pickup dispatcher then compared incoming pickup ids against that garbage slot. There is now a `DB_GetRowCount` guard and an explicit "has a pickup" check in `CheckPrizePickup`.
 - The `Prize` field enum reuses names (`Pickup`, `Point`) that other enums define at **different** offsets — `DrugPickup` in `drugz.pwn` has `Pickup` at cell 0 and `Point` at cell 2, while `Prize` has them at cells 2 and 68. Pawn resolves these through the tagged array (`gPrizes[i][Pickup]` knows its tag is `Prize:`) and reports `error 091: ambiguous constant` only where the tag cannot be inferred. This was verified against the generated assembly, not just a clean build.
 - `prize_coords.x`/`y`/`z` are declared `INTEGER` in the schema despite holding float coordinates; SQLite's dynamic typing makes this harmless, but it is inconsistent with every other coordinate table.

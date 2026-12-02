@@ -36,7 +36,7 @@ gameplay        → FireQuestEvent()      called by the module that owns the eve
 
 `InitQuests` (`src/main.pwn:60`) joins `quest_types` to `quest_labels` filtered on `active = 1`, so one row comes back per quest **per locale** — the `if (!gQuests[id][ID])` guard is what keeps `gQuestCount` counting quests rather than rows. A row whose quest id is outside `1 .. MAX_QUESTS - 1` or whose locale has no `PlayerLocale` slot is skipped and logged, rather than indexing out of bounds, which would abort `OnGameModeInit` and every `Init*` after it.
 
-`LoadPlayerQuests` runs from `SetPlayerAccountLogin` (`src/modules/auth.pwn:53`) only. The registration path deliberately skips it: a brand-new account has no `quests` rows to read. Right after it, the login path reports the player's current commercial share (see [Level events](#level-events)), so commercial properties rented before the quest existed count without another rent.
+`LoadPlayerQuests` runs from `CompletePlayerLogin` (`src/modules/auth.pwn:56`) only: after `SetPlayerAccountLogin`, and after a gamemode restart (`ResumePlayerAfterRestart`). The registration path deliberately skips it: a brand-new account has no `quests` rows to read. Right after it, the login path reports the player's current commercial share (see [Level events](#level-events)), so commercial properties rented before the quest existed count without another rent.
 
 ## Events
 
@@ -44,18 +44,18 @@ gameplay        → FireQuestEvent()      called by the module that owns the eve
 
 | Event | Fired from | Quest |
 |---|---|---|
-| `QUEST_EVT_PROPERTY_RENTED` | `real.pwn:1309` | Rent a property |
-| `QUEST_EVT_PROPERTY_BOUGHT` | `real.pwn:1424` | Buy a property |
-| `QUEST_EVT_RACE_FINISHED` | `race.pwn:888` | Finish a race |
-| `QUEST_EVT_TEAM_JOINED` | `player.pwn:1982` | Join a team |
-| `QUEST_EVT_PM_SENT` | `player.pwn:499` | Send a private message |
-| `QUEST_EVT_BANK_DEPOSIT` | `player.pwn:927` | Deposit money in the bank |
+| `QUEST_EVT_PROPERTY_RENTED` | `real.pwn:1371` | Rent a property |
+| `QUEST_EVT_PROPERTY_BOUGHT` | `real.pwn:1486` | Buy a property |
+| `QUEST_EVT_RACE_FINISHED` | `race.pwn:1013` | Finish a race |
+| `QUEST_EVT_TEAM_JOINED` | `player.pwn:2136` | Join a team |
+| `QUEST_EVT_PM_SENT` | `player.pwn:524` | Send a private message |
+| `QUEST_EVT_BANK_DEPOSIT` | `player.pwn:952` | Deposit money in the bank |
 | `QUEST_EVT_DEATHMATCH_PLAYED` | `deathmatch.pwn:391` | Play a deathmatch round |
 | `QUEST_EVT_DEATHMATCH_WON` | `deathmatch.pwn:320` | Win a deathmatch round |
 | `QUEST_EVT_TRUCKING_DONE` | `trucking.pwn:170` | Complete 3 trucking runs |
 | `QUEST_EVT_TAXI_DONE` | `taxi.pwn:246` | Complete 3 taxi fares |
 | `QUEST_EVT_TOW_DONE` | `tow.pwn:313` | Tow 3 vehicles |
-| `QUEST_EVT_COMBAT_DONE` | `combat.pwn:632` | Complete a combat mission |
+| `QUEST_EVT_COMBAT_DONE` | `combat.pwn:643` | Complete a combat mission |
 | `QUEST_EVT_RAMPAGE_DONE` | `rampage.pwn:486` | Survive a rampage |
 | `QUEST_EVT_DRUG_DONE` | `drugz.pwn:594` | Complete a drug run |
 | `QUEST_EVT_PROPERTY_ROBBED` | `rob.pwn` (`StopRobbery`) | Rob 5 / 50 / 500 properties |
@@ -115,12 +115,12 @@ Both dialog functions live in `support/dialogs.pwn` (`:2562`, `:2594`) with ever
 | `stock UpdateQuestProgress(playerid, questid, progress)` (`src/modules/quest.pwn:299`) | Sets progress, capped at the target, then calls `CompleteQuest` or `SaveQuestProgress`. Shared by both `Fire*` functions. |
 | `stock CompleteQuest(playerid, questid)` (`src/modules/quest.pwn:179`) | Upserts progress + `completed_at`, sets the in-memory flag, pays `gQuests[questid][Reward]`, then tells the player: a chat line with the localized label and reward (`I18N_QUEST_COMPLETED_FMT`) and a style 0 "mission passed" game text with the reward (`I18N_QUEST_COMPLETED_GAMETEXT_FMT`). No mission uses style 0, so a mission's own end text cannot overwrite it. A failed database write returns before any of this, so the player is neither paid nor told. |
 | `stock SaveQuestProgress(playerid, questid)` (`src/modules/quest.pwn:223`) | Upserts progress for a quest that is not finished yet. |
-| `stock ShowPlayerQuestListDialog(playerid)` (`src/support/dialogs.pwn:2561`) | The four-column quest list. |
-| `stock ShowPlayerQuestDescDialog(playerid, questid)` (`src/support/dialogs.pwn:2593`) | Label + description message box for one quest. |
+| `stock ShowPlayerQuestListDialog(playerid)` (`src/support/dialogs.pwn:2602`) | The four-column quest list. |
+| `stock ShowPlayerQuestDescDialog(playerid, questid)` (`src/support/dialogs.pwn:2634`) | Label + description message box for one quest. |
 
 ## Commands
 
-`/quest` (`dcmd_quest`, `src/support/dcmd.pwn:735`) and `/tut` (`dcmd_tut`, `src/support/dcmd.pwn:919`) both call `ShowPlayerQuestListDialog`. Neither is gated. See [Commands Reference](../commands.md).
+`/quest` (`dcmd_quest`, `src/support/dcmd.pwn:742`) and `/tut` (`dcmd_tut`, `src/support/dcmd.pwn:926`) both call `ShowPlayerQuestListDialog`. Neither is gated. See [Commands Reference](../commands.md).
 
 ## Data & Integration
 
@@ -130,13 +130,13 @@ Both dialog functions live in `support/dialogs.pwn` (`:2562`, `:2594`) with ever
 - **Include position:** first included from `modules/drugz.pwn:583` (`drugz.pwn` itself comes in from `modules/player.pwn:128`), so the `QUEST_EVT_*` constants exist before `drugz.pwn:596` and `player.pwn:499` use them. The later includes at `modules/player.pwn:446`, `modules/race.pwn:825`, `modules/player.pwn:1949` and `src/support/includes.pwn:118` are no-ops: no build passes `-Z+`, so pawncc reads the file again each time, and its `_CRL2_QUEST` guard ends each later read at once — see [Architecture](../architecture.md#include-order-srcsupportincludespwn).
 
 !!! warning "Why the dialogs are not in `quest.pwn`"
-    `quest.pwn` is compiled from inside `player.pwn` at line 446 — well before `support/dialogs.pwn` and its `DIALOG_*` constants exist. Defining the quest dialogs in `quest.pwn` requires `#include "support/dialogs.pwn"` there, which drags `dialogs.pwn` (and, through it, `taxi.pwn`) in ahead of the `bool:`-tagged `IsPlayerInTeam` at `player.pwn:1143`, producing a *"function with tag result used before definition, forcing reparse"* warning. Keeping the two `Show*` functions in `dialogs.pwn` avoids the cycle entirely.
+    `quest.pwn` is compiled from inside `player.pwn` at line 446 — well before `support/dialogs.pwn` and its `DIALOG_*` constants exist. Defining the quest dialogs in `quest.pwn` requires `#include "support/dialogs.pwn"` there, which drags `dialogs.pwn` (and, through it, `taxi.pwn`) in ahead of the `bool:`-tagged `IsPlayerInTeam` at `player.pwn:1546`, producing a *"function with tag result used before definition, forcing reparse"* warning. Keeping the two `Show*` functions in `dialogs.pwn` avoids the cycle entirely.
 
 ## Notes
 
-- **`ShowPlayerQuestDescDialog(playerid, listitem + 1)`** (`support/response.pwn:2144`) maps a dialog row back to a quest id by adding 1. That is only correct while active quest ids are contiguous from 1. Deactivate any quest (`quest_types.active = 0`) and `InitQuests` skips it, the list skips it, and every row *after* the gap opens the wrong description. A lookup array built alongside the list — the same pattern `gPlayers[][OnlinePlayerList]` uses for player lists — would make this robust.
+- **`ShowPlayerQuestDescDialog(playerid, listitem + 1)`** (`support/response.pwn:2155`) maps a dialog row back to a quest id by adding 1. That is only correct while active quest ids are contiguous from 1. Deactivate any quest (`quest_types.active = 0`) and `InitQuests` skips it, the list skips it, and every row *after* the gap opens the wrong description. A lookup array built alongside the list — the same pattern `gPlayers[][OnlinePlayerList]` uses for player lists — would make this robust.
 - **`seq_no` is selected but unused.** `InitQuests` requests `t.seq_no` and the assignment is commented out (`quest.pwn:93`), there is no `SeqNo` field in the `Quest` enum, and the query has no `ORDER BY`. Display order comes from the `i = 1 .. MAX_QUESTS` loop, i.e. ascending id. The column is currently decorative.
 - **Descriptions seeded by `000010` contain a literal `\n`.** SQLite stores the escape as two characters rather than a line break, so quest 1's description renders a visible `\n` in game. `000011` avoids escapes entirely. Fix the old rows with `UPDATE quest_labels SET desc = replace(desc, '\n', char(10)) WHERE quest_type = 1;`.
-- **The combat quest is unreachable for ordinary players.** `/combat` is gated behind `AdminLevel >= 1` (`support/dcmd.pwn:1205`), so quest 14 sits at 0/1 for everyone else. Set `quest_types.active = 0` for id 14 to hide it until the command is opened up.
+- **The combat quest is unreachable for ordinary players.** `/combat` is gated behind `AdminLevel >= 1` (`support/dcmd.pwn:1212`), so quest 14 sits at 0/1 for everyone else. Set `quest_types.active = 0` for id 14 to hide it until the command is opened up.
 - **`gPlayerQuests` is sized `MAX_PLAYERS × MAX_QUESTS × 2`** = 12 800 cells (~51 KB) for 23 quests. `MAX_QUESTS` has room to grow, but the per-player cost is paid up front regardless of how many quests exist.
 - The label column header reads `Quest ID and Name`, but rows render only the label — no id. Either the header or the row format wants adjusting.

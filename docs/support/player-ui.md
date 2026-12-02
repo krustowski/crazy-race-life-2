@@ -18,82 +18,82 @@ Every function follows the same shape: build a formatted string — often by que
 | `stock ShowAdminsOnlineDialog(playerid)` (`src/support/dialogs.pwn:383`) | Lists connected admins (`AdminLevel > 0` or RCON) and their level. |
 | `stock ShowPlayerPocketDrugzDialog(playerid)` (`src/support/dialogs.pwn:418`) | Tabular view of the player's carried substance amounts. |
 | `stock ShowRaceListDialog(playerid)` (`src/support/dialogs.pwn:435`) | Lists all named races with entry cost/prize, to join one. |
-| `stock ShowPropertyListDialog(playerid)` (`src/support/dialogs.pwn:453`) | Lists the player's owned personal properties (DB query, `type = 1`). |
-| `stock ShowBankOptionsDialog(playerid)` (`src/support/dialogs.pwn:499`) | Deposit / Withdraw / Balance menu. |
-| `stock ShowBankDepositDialog(playerid)` (`src/support/dialogs.pwn:504`) | Input prompt for a deposit amount. |
-| `stock ShowBankWithdrawDialog(playerid)` (`src/support/dialogs.pwn:509`) | Input prompt for a withdrawal amount. |
-| `stock ShowPortListDialog(playerid)` (`src/support/dialogs.pwn:514`) | Menu of fixed teleport destinations (LV escalators, SF WangCars, LS Airport, parkour parks). |
-| `stock ShowTruckingPointListDialog(playerid)` (`src/support/dialogs.pwn:533`) | Lists named trucking points for the trucking editor. |
-| `stock ShowRaceEditorListDialog(playerid)` (`src/support/dialogs.pwn:555`) | Lists all named races for the race editor. |
-| `stock ShowRaceOptionsDialog(playerid, raceid)` (`src/support/dialogs.pwn:577`) | In-race menu (currently only "Exit race"). |
-| `stock ShowGetPlayerListDialog(playerid)` (`src/support/dialogs.pwn:586`) | Admin player picker backing `/get` (teleport target to admin). |
-| `stock ShowGotoPlayerListDialog(playerid)` (`src/support/dialogs.pwn:615`) | Admin player picker backing `/goto` (teleport admin to target). |
-| `stock ShowPlayerClickedDialog(playerid, clickedplayerid)` (`src/support/dialogs.pwn:644`) | Per-clicked-player admin action menu, options unlocked progressively by `AdminLevel` (1-4). |
-| `stock ShowPlayerSkinIDSetDialog(playerid)` (`src/support/dialogs.pwn:709`) | Input prompt to set the clicked player's skin id. |
-| `stock ShowPlayerDrunkLevelSetDialog(playerid)` (`src/support/dialogs.pwn:722`) | Input prompt to set the clicked player's drunk level. |
-| `stock ShowPlayerAdminLevelSetDialog(playerid)` (`src/support/dialogs.pwn:735`) | Input prompt to set the clicked player's admin level. |
-| `stock ShowPlayerGiveWeaponDialog(playerid)` (`src/support/dialogs.pwn:748`) | Input prompt to give the clicked player a specific weapon. |
-| `stock ShowPlayerFakechatDialog(playerid)` (`src/support/dialogs.pwn:761`) | Input prompt to send fake chat text as the clicked player. |
-| `stock ShowDeathmatchOptionsDialog(playerid)` (`src/support/dialogs.pwn:776`) | Register / leave the deathmatch minigame. |
-| `stock ShowPhoneOptionsDialog(playerid)` (`src/support/dialogs.pwn:797`) | In-game phone menu (balance, vehicle lock, PM, call taxi/mechanic/pizza). |
-| `stock ShowPhonePMPlayerListDialog(playerid)` (`src/support/dialogs.pwn:814`) | Player picker for sending a phone PM. |
-| `stock ShowPhonePMTextDialog(playerid, clickedplayerid)` (`src/support/dialogs.pwn:840`) | Input prompt for the PM text body. |
-| `stock ShowPlayerAccountDialog(playerid)` (`src/support/dialogs.pwn:865`) | Read-only account summary (cash, team, skin, admin/wanted level, playtime, client version). |
-| `stock ShowServerHelpListDialog(playerid)` (`src/support/dialogs.pwn:902`) | Top-level help topic menu. |
-| `stock ShowServerRulesDialog(playerid)` (`src/support/dialogs.pwn:923`) | Static server rules text. |
-| `stock ShowGameEditorListDialog(playerid)` (`src/support/dialogs.pwn:932`) | Admin menu linking to the property/trucking/race/bribe/rampage editors. |
-| `stock ShowBribeEditorMainDialog(playerid)` (`src/support/dialogs.pwn:948`) | Add / delete police bribe pickup menu. |
-| `stock ShowBribeEditorNoteDialog(playerid)` (`src/support/dialogs.pwn:957`) | Input prompt for a new bribe pickup's note text. |
-| `stock ShowPropertyEditorMainDialog(playerid)` (`src/support/dialogs.pwn:966`) | Draft new / list personal / list commercial property menu. |
-| `stock ShowPropertyEditorNewIDDialog(playerid)` (`src/support/dialogs.pwn:979`) | Input prompt for a new property's numeric id. |
-| `stock ShowRaceEditorMainDialog(playerid)` (`src/support/dialogs.pwn:984`) | Draft new race / list existing races menu. |
-| `stock ShowRaceEditorOptionsDialog(playerid, raceid)` (`src/support/dialogs.pwn:996`) | Per-race editor menu (name/cost/prize/start coords/record track/save). |
-| `stock ShowRaceEditorNameChangeDialog(playerid)` (`src/support/dialogs.pwn:1016`) | Input prompt for a race's new name. |
-| `stock ShowRaceEditorCostChangeDialog(playerid)` (`src/support/dialogs.pwn:1021`) | Input prompt for a race's entry cost. |
-| `stock ShowRaceEditorPrizeChangeDialog(playerid)` (`src/support/dialogs.pwn:1026`) | Input prompt for a race's prize. |
-| `stock ShowTruckingEditorMainDialog(playerid)` (`src/support/dialogs.pwn:1031`) | New point / list points menu. |
-| `stock ShowTruckingEditorOptionsDialog(playerid)` (`src/support/dialogs.pwn:1044`) | Per-point editor menu (name/type/checkpoint/pickup/truck/trailer coords/save). |
-| `stock ShowTruckingEditorNameDialog(playerid)` (`src/support/dialogs.pwn:1069`) | Input prompt for a trucking point's name. |
-| `stock ShowTruckingEditorTypeDialog(playerid)` (`src/support/dialogs.pwn:1081`) | Petrol Station vs. Generic Freight Point picker. |
-| `stock ShowPrizesInfoDialog(playerid)` (`src/support/dialogs.pwn:1099`) | Static info text about tiki/pumpkin prizes. |
+| `stock ShowPropertyListDialog(playerid)` (`src/support/dialogs.pwn:465`) | Lists the player's personal properties in their `gPlayers[playerid][Properties]` slots and keeps each row's property in `gPropertyListIDs[]`, which the `DIALOG_PROPERTY_LIST` response acts on. It used to list them from the database in id order while the response took the row number as a slot, so after buying a house with a lower id than one already owned, the options (a new car, a respawn, selling) went to the other house. |
+| `stock ShowBankOptionsDialog(playerid)` (`src/support/dialogs.pwn:520`) | Deposit / Withdraw / Balance menu. |
+| `stock ShowBankDepositDialog(playerid)` (`src/support/dialogs.pwn:525`) | Input prompt for a deposit amount. |
+| `stock ShowBankWithdrawDialog(playerid)` (`src/support/dialogs.pwn:530`) | Input prompt for a withdrawal amount. |
+| `stock ShowPortListDialog(playerid)` (`src/support/dialogs.pwn:535`) | Menu of fixed teleport destinations (LV escalators, SF WangCars, LS Airport, parkour parks). |
+| `stock ShowTruckingPointListDialog(playerid)` (`src/support/dialogs.pwn:554`) | Lists named trucking points for the trucking editor. |
+| `stock ShowRaceEditorListDialog(playerid)` (`src/support/dialogs.pwn:576`) | Lists all named races for the race editor. |
+| `stock ShowRaceOptionsDialog(playerid, raceid)` (`src/support/dialogs.pwn:598`) | In-race menu (currently only "Exit race"). |
+| `stock ShowGetPlayerListDialog(playerid)` (`src/support/dialogs.pwn:607`) | Admin player picker backing `/get` (teleport target to admin). |
+| `stock ShowGotoPlayerListDialog(playerid)` (`src/support/dialogs.pwn:636`) | Admin player picker backing `/goto` (teleport admin to target). |
+| `stock ShowPlayerClickedDialog(playerid, clickedplayerid)` (`src/support/dialogs.pwn:665`) | Per-clicked-player admin action menu, options unlocked progressively by `AdminLevel` (1-4). |
+| `stock ShowPlayerSkinIDSetDialog(playerid)` (`src/support/dialogs.pwn:730`) | Input prompt to set the clicked player's skin id. |
+| `stock ShowPlayerDrunkLevelSetDialog(playerid)` (`src/support/dialogs.pwn:743`) | Input prompt to set the clicked player's drunk level. |
+| `stock ShowPlayerAdminLevelSetDialog(playerid)` (`src/support/dialogs.pwn:756`) | Input prompt to set the clicked player's admin level. |
+| `stock ShowPlayerGiveWeaponDialog(playerid)` (`src/support/dialogs.pwn:769`) | Input prompt to give the clicked player a specific weapon. |
+| `stock ShowPlayerFakechatDialog(playerid)` (`src/support/dialogs.pwn:782`) | Input prompt to send fake chat text as the clicked player. |
+| `stock ShowDeathmatchOptionsDialog(playerid)` (`src/support/dialogs.pwn:797`) | Register / leave the deathmatch minigame. |
+| `stock ShowPhoneOptionsDialog(playerid)` (`src/support/dialogs.pwn:818`) | In-game phone menu (balance, vehicle lock, PM, call taxi/mechanic/pizza). |
+| `stock ShowPhonePMPlayerListDialog(playerid)` (`src/support/dialogs.pwn:835`) | Player picker for sending a phone PM. |
+| `stock ShowPhonePMTextDialog(playerid, clickedplayerid)` (`src/support/dialogs.pwn:861`) | Input prompt for the PM text body. |
+| `stock ShowPlayerAccountDialog(playerid)` (`src/support/dialogs.pwn:886`) | Read-only account summary (cash, team, skin, admin/wanted level, playtime, client version). |
+| `stock ShowServerHelpListDialog(playerid)` (`src/support/dialogs.pwn:923`) | Top-level help topic menu. |
+| `stock ShowServerRulesDialog(playerid)` (`src/support/dialogs.pwn:944`) | Static server rules text. |
+| `stock ShowGameEditorListDialog(playerid)` (`src/support/dialogs.pwn:953`) | Admin menu linking to the property/trucking/race/bribe/rampage editors. |
+| `stock ShowBribeEditorMainDialog(playerid)` (`src/support/dialogs.pwn:969`) | Add / delete police bribe pickup menu. |
+| `stock ShowBribeEditorNoteDialog(playerid)` (`src/support/dialogs.pwn:978`) | Input prompt for a new bribe pickup's note text. |
+| `stock ShowPropertyEditorMainDialog(playerid)` (`src/support/dialogs.pwn:987`) | Draft new / list personal / list commercial property menu. |
+| `stock ShowPropertyEditorNewIDDialog(playerid)` (`src/support/dialogs.pwn:1000`) | Input prompt for a new property's numeric id. |
+| `stock ShowRaceEditorMainDialog(playerid)` (`src/support/dialogs.pwn:1005`) | Draft new race / list existing races menu. |
+| `stock ShowRaceEditorOptionsDialog(playerid, raceid)` (`src/support/dialogs.pwn:1017`) | Per-race editor menu (name/cost/prize/start coords/record track/save). |
+| `stock ShowRaceEditorNameChangeDialog(playerid)` (`src/support/dialogs.pwn:1037`) | Input prompt for a race's new name. |
+| `stock ShowRaceEditorCostChangeDialog(playerid)` (`src/support/dialogs.pwn:1042`) | Input prompt for a race's entry cost. |
+| `stock ShowRaceEditorPrizeChangeDialog(playerid)` (`src/support/dialogs.pwn:1047`) | Input prompt for a race's prize. |
+| `stock ShowTruckingEditorMainDialog(playerid)` (`src/support/dialogs.pwn:1052`) | New point / list points menu. |
+| `stock ShowTruckingEditorOptionsDialog(playerid)` (`src/support/dialogs.pwn:1065`) | Per-point editor menu (name/type/checkpoint/pickup/truck/trailer coords/save). |
+| `stock ShowTruckingEditorNameDialog(playerid)` (`src/support/dialogs.pwn:1090`) | Input prompt for a trucking point's name. |
+| `stock ShowTruckingEditorTypeDialog(playerid)` (`src/support/dialogs.pwn:1102`) | Petrol Station vs. Generic Freight Point picker. |
+| `stock ShowPrizesInfoDialog(playerid)` (`src/support/dialogs.pwn:1120`) | Static info text about tiki/pumpkin prizes. |
 | `stock ShowPrizeEditorMainDialog(playerid)` (`src/modules/prizes.pwn:317`) | Admin prize show/hide editor. Defined in `modules/prizes.pwn`, not here — `dialogs.pwn` is compiled before `gPrizes` exists. See [Prizes](../modules/prizes.md#admin-editor). |
-| `stock ShowCreditsDialog(playerid)` (`src/support/dialogs.pwn:1111`) | Gamemode credits and version string. |
-| `stock ShowWantedListDialog(playerid)` (`src/support/dialogs.pwn:1129`) | Lists online players with a nonzero wanted level. |
-| `stock ShowTaxiHelpDialog` / `ShowTowHelpDialog` / `ShowTruckingHelpDialog` / `ShowCombatHelpDialog` / `ShowPropertyHelpDialog` / `ShowRaceHelpDialog(playerid)` (`src/support/dialogs.pwn:1195-1201`) | Six near-identical static help-text dialogs, one per mission/feature (mechanics, commission calculation, etc.). |
-| `stock ShowTaxiMissionOptionsDialog(playerid)` (`src/support/dialogs.pwn:1217`) | Area picker (LV/SF/LS/Whole map) for starting a taxi mission. |
-| `stock ShowHighScoresOptionsDialog(playerid)` (`src/support/dialogs.pwn:1229`) | Top-level high-scores category menu. |
-| `stock ShowHighScoresPlayTimeDialog(playerid)` (`src/support/dialogs.pwn:1245`) | Top 15 players by playtime. |
-| `stock ShowHighScoresPropertiesDialog(playerid)` (`src/support/dialogs.pwn:1296`) | Top 3 property owners per map area. Two grouped queries — one totals, one `RANK() OVER (PARTITION BY area)` — replacing the eight it used to run (a totals *and* a ranking query per area). |
-| `stock ShowHighScoresDeathmatchDialog(playerid)` (`src/support/dialogs.pwn:1429`) | Top 5 deathmatch scores (`high_scores` type 2). |
-| `stock ShowHighScoresMissionListDialog(playerid)` (`src/support/dialogs.pwn:1473`) | Menu routing to the per-mission leaderboards below. |
-| `stock ShowHighScoresMissionTaxiDialog(playerid)` (`src/support/dialogs.pwn:1492`) | Taxi mission leaderboard (`high_scores` type 3). |
-| `stock ShowHighScoresMissionTruckDialog(playerid)` (`src/support/dialogs.pwn:1610`) | Trucking leaderboard (type 4). |
-| `stock ShowHighScoresMissionTowDialog(playerid)` (`src/support/dialogs.pwn:1683`) | Tow leaderboard (type 6). |
-| `stock ShowHighScoresRampageDialog(playerid)` (`src/support/dialogs.pwn:1760`) | Rampage leaderboard (type 7): the top 10 runs across all missions ranked by kills (ties broken by time left), then each player's best run; joins `rampages` on `spec_id` so each row shows the rampage's name instead of its id. |
+| `stock ShowCreditsDialog(playerid)` (`src/support/dialogs.pwn:1132`) | Gamemode credits and version string. |
+| `stock ShowWantedListDialog(playerid)` (`src/support/dialogs.pwn:1151`) | Lists online players with a nonzero wanted level. |
+| `stock ShowTaxiHelpDialog` / `ShowTowHelpDialog` / `ShowTruckingHelpDialog` / `ShowCombatHelpDialog` / `ShowPropertyHelpDialog` / `ShowRaceHelpDialog(playerid)` (`src/support/dialogs.pwn:1217-1223`) | Six near-identical static help-text dialogs, one per mission/feature (mechanics, commission calculation, etc.). |
+| `stock ShowTaxiMissionOptionsDialog(playerid)` (`src/support/dialogs.pwn:1239`) | Area picker (LV/SF/LS/Whole map) for starting a taxi mission. |
+| `stock ShowHighScoresOptionsDialog(playerid)` (`src/support/dialogs.pwn:1251`) | Top-level high-scores category menu. |
+| `stock ShowHighScoresPlayTimeDialog(playerid)` (`src/support/dialogs.pwn:1267`) | Top 15 players by playtime. |
+| `stock ShowHighScoresPropertiesDialog(playerid)` (`src/support/dialogs.pwn:1318`) | Top 3 property owners per map area. Two grouped queries — one totals, one `RANK() OVER (PARTITION BY area)` — replacing the eight it used to run (a totals *and* a ranking query per area). |
+| `stock ShowHighScoresDeathmatchDialog(playerid)` (`src/support/dialogs.pwn:1451`) | Top 5 deathmatch scores (`high_scores` type 2). |
+| `stock ShowHighScoresMissionListDialog(playerid)` (`src/support/dialogs.pwn:1495`) | Menu routing to the per-mission leaderboards below. |
+| `stock ShowHighScoresMissionTaxiDialog(playerid)` (`src/support/dialogs.pwn:1514`) | Taxi mission leaderboard (`high_scores` type 3). |
+| `stock ShowHighScoresMissionTruckDialog(playerid)` (`src/support/dialogs.pwn:1632`) | Trucking leaderboard (type 4). |
+| `stock ShowHighScoresMissionTowDialog(playerid)` (`src/support/dialogs.pwn:1705`) | Tow leaderboard (type 6). |
+| `stock ShowHighScoresRampageDialog(playerid)` (`src/support/dialogs.pwn:1782`) | Rampage leaderboard (type 7): the top 10 runs across all missions ranked by kills (ties broken by time left), then each player's best run; joins `rampages` on `spec_id` so each row shows the rampage's name instead of its id. |
 | `stock ShowHighScoresMissionRobDialog(playerid)` (`src/support/dialogs.pwn`) | Rob Mission leaderboard (type 9): the top 10 runs by money earned (ties broken by robbed property count), then each player's best run. |
-| `stock ShowHighScoresMissionDrugDialog(playerid)` (`src/support/dialogs.pwn:1936`) | Drug Mission leaderboard (type 8). |
-| `stock ShowHighScoresCombatDialog(playerid)` (`src/support/dialogs.pwn:2017`) | Per-combat-mission briefcase counts (type 5). |
-| `stock ShowCombatListDialog(playerid)` (`src/support/dialogs.pwn:2111`) | Lists combat missions from the `combat_mission` table. |
-| `stock ShowPlayerQuestListDialog(playerid)` (`src/support/dialogs.pwn:2561`) | Four-column quest list: label, reward, progress, target; completed rows in green. |
-| `stock ShowPlayerQuestDescDialog(playerid, questid)` (`src/support/dialogs.pwn:2593`) | Localized label + description for one quest. |
-| `stock ShowPlayerLocaleListDialog(playerid)` (`src/support/dialogs.pwn:2150`) | Lists available languages from `locale_types`. |
-| `stock ShowBlackMarketItemListDialog(playerid)` (`src/support/dialogs.pwn:2187`) | Lists current black market offers (joined query across items/users/drug types/prices). |
-| `stock ShowBlackMarketMainDialog(playerid, bool: withFence = false)` (`src/support/dialogs.pwn:2257`) | List items / place new offer menu, plus "Sell to the fence" when `withFence` (druggery points only). |
-| `stock ShowFenceDialog(playerid)` (`src/support/dialogs.pwn:2270`) | Dealerz-only drug list with what the [Fence](../modules/fence.md) pays per unit; the caption shows the hourly allowance left. |
-| `stock ShowFenceAmountDialog(playerid)` (`src/support/dialogs.pwn:2304`) | Input prompt for how many units to sell to the fence; the response calls `ProcessFenceSale`. |
-| `stock ShowBlackMarketNewDialog(playerid)` (`src/support/dialogs.pwn:2325`) | Tabular picker of the player's own drug types/amounts/prices to list for sale. |
-| `stock ShowBlackMarketAmountDialog(playerid)` (`src/support/dialogs.pwn:2366`) | Input prompt for a new market offer's amount. |
-| `stock ShowBlackMarketValueDialog(playerid)` (`src/support/dialogs.pwn:2374`) | Input prompt for a new market offer's per-unit price. |
-| `stock ShowDealMainDialog(playerid)` (`src/support/dialogs.pwn:2382`) | Tabular picker of drug types to offer directly to another player. |
-| `stock ShowDealAmountDialog(playerid)` (`src/support/dialogs.pwn:2423`) | Input prompt for a direct deal's amount. |
-| `stock ShowDealValueDialog(playerid)` (`src/support/dialogs.pwn:2431`) | Input prompt for a direct deal's per-unit value. |
-| `stock ShowDealPlayerListDialog(playerid)` (`src/support/dialogs.pwn:2439`) | Player picker for a direct deal's target. |
-| `stock ShowDealConfirmationDialog(playerid)` (`src/support/dialogs.pwn:2468`) | Accept/decline confirmation shown to the deal's target. |
-| `stock ShowRampageEditorMainDialog(playerid)` (`src/support/dialogs.pwn:2488`) | Rampage mission editor top menu; also precomputes the next mission id from `rampages`. |
-| `stock ShowRampageEditorNameDialog(playerid)` (`src/support/dialogs.pwn:2532`) | Input prompt for a rampage mission's name. |
-| `stock ShowRampageEditorWeaponDialog(playerid)` (`src/support/dialogs.pwn:2540`) | Input prompt for a rampage weapon id (blank = random). |
-| `stock ShowRampageEditorLocationTypeDialog(playerid)` (`src/support/dialogs.pwn:2548`) | None/LV/SF/LS location-type picker. |
-| `stock ShowNPCRecordingDialog(playerid)` (`src/support/dialogs.pwn:2556`) | Input prompt for an NPC route-recording file suffix. |
+| `stock ShowHighScoresMissionDrugDialog(playerid)` (`src/support/dialogs.pwn:1958`) | Drug Mission leaderboard (type 8). |
+| `stock ShowHighScoresCombatDialog(playerid)` (`src/support/dialogs.pwn:2039`) | Per-combat-mission briefcase counts (type 5). |
+| `stock ShowCombatListDialog(playerid)` (`src/support/dialogs.pwn:2133`) | Lists combat missions from the `combat_mission` table. |
+| `stock ShowPlayerQuestListDialog(playerid)` (`src/support/dialogs.pwn:2602`) | Four-column quest list: label, reward, progress, target; completed rows in green. |
+| `stock ShowPlayerQuestDescDialog(playerid, questid)` (`src/support/dialogs.pwn:2634`) | Localized label + description for one quest. |
+| `stock ShowPlayerLocaleListDialog(playerid)` (`src/support/dialogs.pwn:2172`) | Lists available languages from `locale_types`. |
+| `stock ShowBlackMarketItemListDialog(playerid)` (`src/support/dialogs.pwn:2209`) | Lists current black market offers (joined query across items/users/drug types/prices). |
+| `stock ShowBlackMarketMainDialog(playerid, bool: withFence = false)` (`src/support/dialogs.pwn:2279`) | List items / place new offer menu, plus "Sell to the fence" when `withFence` (druggery points only). |
+| `stock ShowFenceDialog(playerid)` (`src/support/dialogs.pwn:2292`) | Dealerz-only drug list with what the [Fence](../modules/fence.md) pays per unit; the caption shows the hourly allowance left. |
+| `stock ShowFenceAmountDialog(playerid)` (`src/support/dialogs.pwn:2326`) | Input prompt for how many units to sell to the fence; the response calls `ProcessFenceSale`. |
+| `stock ShowBlackMarketNewDialog(playerid)` (`src/support/dialogs.pwn:2347`) | Tabular picker of the player's own drug types/amounts/prices to list for sale. |
+| `stock ShowBlackMarketAmountDialog(playerid)` (`src/support/dialogs.pwn:2388`) | Input prompt for a new market offer's amount. |
+| `stock ShowBlackMarketValueDialog(playerid)` (`src/support/dialogs.pwn:2396`) | Input prompt for a new market offer's per-unit price. |
+| `stock ShowDealMainDialog(playerid)` (`src/support/dialogs.pwn:2404`) | Tabular picker of drug types to offer directly to another player. |
+| `stock ShowDealAmountDialog(playerid)` (`src/support/dialogs.pwn:2445`) | Input prompt for a direct deal's amount. |
+| `stock ShowDealValueDialog(playerid)` (`src/support/dialogs.pwn:2453`) | Input prompt for a direct deal's per-unit value. |
+| `stock ShowDealPlayerListDialog(playerid)` (`src/support/dialogs.pwn:2461`) | Player picker for a direct deal's target. |
+| `stock ShowDealConfirmationDialog(playerid)` (`src/support/dialogs.pwn:2490`) | Accept/decline confirmation shown to the deal's target. |
+| `stock ShowRampageEditorMainDialog(playerid)` (`src/support/dialogs.pwn:2529`) | Rampage mission editor top menu; also precomputes the next mission id from `rampages`. |
+| `stock ShowRampageEditorNameDialog(playerid)` (`src/support/dialogs.pwn:2573`) | Input prompt for a rampage mission's name. |
+| `stock ShowRampageEditorWeaponDialog(playerid)` (`src/support/dialogs.pwn:2581`) | Input prompt for a rampage weapon id (blank = random). |
+| `stock ShowRampageEditorLocationTypeDialog(playerid)` (`src/support/dialogs.pwn:2589`) | None/LV/SF/LS location-type picker. |
+| `stock ShowNPCRecordingDialog(playerid)` (`src/support/dialogs.pwn:2597`) | Input prompt for an NPC route-recording file suffix. |
 
 ## Dialog Responses (`src/support/response.pwn`, ~2012 lines)
 
@@ -118,7 +118,7 @@ The switch cases fall into recognizable groups, in file order:
 
 | Function | Description |
 |---|---|
-| `stock HandleDialogResponse(playerid, dialogid, response, listitem, inputtext[])` (`src/support/response.pwn:11`) | Single dispatcher for every `ShowPlayerDialog` response in the gamemode; called from `OnDialogResponse` in `src/main.pwn:861`. |
+| `stock HandleDialogResponse(playerid, dialogid, response, listitem, inputtext[])` (`src/support/response.pwn:11`) | Single dispatcher for every `ShowPlayerDialog` response in the gamemode; called from `OnDialogResponse` in `src/main.pwn:883`. |
 
 ## Helpers (`src/support/helpers.pwn`, ~432 lines)
 
@@ -149,13 +149,13 @@ A general-purpose collection of `stock` utilities pulled in by nearly every modu
 
 ## Parkour (`src/support/parkour.pwn`, ~97 lines)
 
-A single-function file. `InitParkour()` issues roughly 90 `CreateObject()` calls that place a fixed sequence of sloped platforms (model 984) and barrier/scenery objects climbing a course near Mount Chiliad (from around `(-257, 2194, 110)` up to `(43, 2239, 141)`) — the "San Fierro Ship Parkour" destination offered in `ShowPortListDialog` and teleported to from `DIALOG_PORT_LIST` in `response.pwn`. It is `#include`d directly by `support/objects.pwn:10` and invoked once, at the end of `InitObjects()`. The file contains no pickups, checkpoints, timers, or reward logic — purely static geometry. The other port-list entry, "Bone County Parkour (experimental)", has a teleport coordinate in `response.pwn`'s `DIALOG_PORT_LIST` case but no matching object-placement code in this file.
+A single-function file. `InitParkour()` issues roughly 90 `CreateObject()` calls that place a fixed sequence of sloped platforms (model 984) and barrier/scenery objects climbing a course in Bone County (from around `(-257, 2194, 110)` up to `(43, 2239, 141)`) — the "Bone County Parkour (experimental)" destination offered in `ShowPortListDialog`, teleported to from `DIALOG_PORT_LIST` in `response.pwn` at `(-281, 2171, 112)`. Race 17, "Bone County Parkour Park Bike Challenge" (`000033`), runs along it, and `support/vehicles.pwn` parks three mountain bikes and three BMXs beside the teleport. It is `#include`d directly by `support/objects.pwn:10` and invoked once, at the end of `InitObjects()`. The file contains no pickups, checkpoints, timers, or reward logic — purely static geometry. The other parkour entry, "San Fierro Ship Parkour", teleports to the ship at the San Fierro docks and places nothing: the course is the ship's own geometry.
 
 **Key functions:**
 
 | Function | Description |
 |---|---|
-| `stock InitParkour()` (`src/support/parkour.pwn:6`) | Places all static geometry for the San Fierro Ship Parkour course. |
+| `stock InitParkour()` (`src/support/parkour.pwn:6`) | Places all static geometry for the Bone County Parkour course. |
 
 ## Used By
 

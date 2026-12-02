@@ -117,6 +117,19 @@ Nothing is mocked: the tests call the real open.mp natives. Test players are NPC
 
 crashdetect logs a "Long callback execution detected" warning for the run; that is expected. The `ASSERT_*` macros stringify their argument into a `printf` format and cut it at a parenthesised macro, so pass them variables rather than expressions containing string literals, calls with several arguments, or constants such as `INVALID_PICKUP` and `INVALID_NPC_ID`.
 
+## Formatting
+
+The Pawn sources follow the [open.mp style guide](https://open.mp/docs/scripting/language/Style): tab indentation, Allman braces, `case` braces level with their `case`, continuation lines one level in, and a closing `);` back at its statement's level. `make fmt` applies it:
+
+```shell
+make fmt DRY=1         # lists the files that need formatting, writes nothing; fails while any are left
+make fmt DRY=1 DIFF=1  # also prints the changes
+make fmt               # formats them
+make fmt FILES=src/modules/real.pwn
+```
+
+It only changes whitespace and never adds or removes a line, so the `file.pwn:N` references in these docs stay valid. Before writing anything it proves that: each line has to keep its text, and the gamemode (plain and `DEBUG=1`) and the tests have to compile to the same `.amx` from the formatted files as from the originals, in a temporary copy of `src/` and `tests/`. A file no build includes (`src/support/models.pwn`) cannot be compiled, so it is left alone. The script and its full list of rules are in `utils/pawnfmt/pawnfmt.py`.
+
 ## Documentation Tooling
 
 This documentation site is built with [MkDocs](https://www.mkdocs.org/) and the [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) theme.

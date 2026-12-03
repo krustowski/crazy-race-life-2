@@ -1308,6 +1308,14 @@ public InitVehicles()
 	// Bone County
 	AddStaticVehicle(588, 680.8410, 1831.3199, 5.1723, 9.5000, -1, -1); // Hotdog //
 
+	// Bone County Parkour Park: beside the /port teleport, for race 17 (000033) and the course
+	AddStaticVehicle(510, -287.0000, 2166.0000, 112.5335, 333.0000, -1, -1); // Mountain Bike //
+	AddStaticVehicle(510, -285.5000, 2166.0000, 112.4758, 333.0000, -1, -1); // Mountain Bike //
+	AddStaticVehicle(510, -284.0000, 2166.0000, 112.4182, 333.0000, -1, -1); // Mountain Bike //
+	AddStaticVehicle(481, -282.5000, 2166.0000, 112.2608, 333.0000, -1, -1); // BMX //
+	AddStaticVehicle(481, -281.0000, 2166.0000, 112.2119, 333.0000, -1, -1); // BMX //
+	AddStaticVehicle(481, -279.5000, 2166.0000, 112.1629, 333.0000, -1, -1); // BMX //
+
 	// El Castillo del Diablo
 	AddStaticVehicle(424, -17.4257, 2355.7400, 23.9795, 143.9998, -1, -1); // BF Injection //
 

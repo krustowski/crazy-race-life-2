@@ -14,6 +14,22 @@
 
 #define RACE_COUNTDOWN_SECONDS	20
 
+// A race under way that nobody has taken a checkpoint in for this long is
+// called off (Race_CancelStaleRaces), so the race is free to join again.
+#define RACE_STALE_SECONDS		(5 * 60)
+
+// The prize: a race run alone pays this much of it, one of two or more pays
+// it all to its winner and nothing to the rest, and a finish that beats the
+// race's record pays twice what it would (Race_GetPrize).
+#define RACE_SOLO_PRIZE_PERCENT		60
+#define RACE_RECORD_PRIZE_FACTOR	2
+
+// Its bool: tag is used (Race_AbortMinigame) before it is defined below.
+forward bool: Race_IsNewRecord(raceid, time);
+
+// A start's label: the race's name, its record and how to join.
+#define RACE_LABEL_LEN				192
+
 enum RACE_EDIT_TYPE
 {
 	RACE_EDITOR_NONE,
@@ -45,8 +61,20 @@ enum Race
 	CountdownRemaining,
 
 	TimeStarted,
+	// The start, or the last checkpoint any racer took since: gettime()
+	LastProgressTime,
 	RegisteredCount,
 	RegisteredPlayers[MAX_RACE_PLAYERS],
+
+	// How many were on the grid when the race started, and how many of them
+	// have finished since: what the prize depends on (RegisteredCount drops
+	// as racers finish or leave)
+	StartedCount,
+	FinishedCount,
+
+	// The start's label (Race_FormatLabel), kept to show a new record on
+	Text3D: Label,
+	bool: HasLabel,
 
 	Timer: StartRaceTimer,
 	Timer: CountdownTimer,
@@ -119,6 +147,8 @@ static Race_LoadFromRow(DBResult: result)
 
 	gRaces[id][RegisteredCount] = 0;
 	gRaces[id][RegisteredPlayers] = invalidPlayers;
+	gRaces[id][StartedCount] = 0;
+	gRaces[id][FinishedCount] = 0;
 
 	new
 		Float: pX,
@@ -134,7 +164,19 @@ static Race_LoadFromRow(DBResult: result)
 	gRaces[id][Start][CoordZ] = pZ;
 
 	EnsurePickupCreated(1314, 1, pX, pY, pZ);
-	Create3DTextLabel("%s", COLOR_ORANGE, pX, pY, pZ, 15.0, -1, false, raceName);
+
+	// A race loaded again (Race_LoadRace) gets one label, not two.
+	if (gRaces[id][HasLabel])
+	{
+		Delete3DTextLabel(gRaces[id][Label]);
+	}
+
+	new
+		labelText[RACE_LABEL_LEN];
+
+	Race_FormatLabel(id, labelText, sizeof(labelText));
+	gRaces[id][Label] = Create3DTextLabel("%s", COLOR_ORANGE, pX, pY, pZ, 15.0, -1, false, labelText);
+	gRaces[id][HasLabel] = true;
 
 	return id;
 }
@@ -224,6 +266,13 @@ stock Race_RegisterPlayer(playerid, raceid)
 		return SendClientMessageLocalized(playerid, I18N_RACE_IN_MINIGAME_BLOCK);
 	}
 
+	// /afk is blocked once registered, so an AFK racer could not come back
+	// and would be left flagged AFK when the start unfreezes them.
+	if (gPlayers[playerid][AFK])
+	{
+		return SendClientMessageLocalized(playerid, I18N_RACE_AFK_BLOCK);
+	}
+
 	if (!IsPlayerInAnyVehicle(playerid) || GetPlayerState(playerid) != PLAYER_STATE_DRIVER)
 	{
 		return SendClientMessageLocalized(playerid, I18N_RACE_WARP_NO_VEHIC_DRIVER);
@@ -299,6 +348,8 @@ stock Race_RegisterPlayer(playerid, raceid)
 		gRaces[raceid][CountdownRemaining] = RACE_COUNTDOWN_SECONDS;
 		gRaces[raceid][CountdownTimer] = Timer: SetTimerEx("Race_CountdownHelper", 1000, false, "i", raceid);
 		gRaces[raceid][StartRaceTimer] = Timer: SetTimerEx("Race_StartRace", RACE_COUNTDOWN_SECONDS * 1000, false, "i", raceid);
+
+		Race_AnnounceCountdown(playerid, raceid);
 	}
 
 	new
@@ -314,6 +365,36 @@ stock Race_RegisterPlayer(playerid, raceid)
 
 	Race_SetPlayerPos(playerid, raceid);
 	SetCameraBehindPlayer(playerid);
+
+	return 1;
+}
+
+// Tells everyone else that <playerid> has just opened <raceid>'s start
+// countdown, and how long they have to join it.
+stock Race_AnnounceCountdown(playerid, raceid)
+{
+	new
+		playerName[MAX_PLAYER_NAME],
+		stringToPrint[256];
+
+	GetPlayerName(playerid, playerName, sizeof(playerName));
+
+	for (new i = 0; i < MAX_PLAYERS; i++)
+	{
+		if (i == playerid || !IsPlayerConnected(i) || IsPlayerNPC(i))
+		{
+			continue;
+		}
+
+		GetLocalizedString(i, I18N_RACE_COUNTDOWN_STARTED_FMT, stringToPrint, sizeof(stringToPrint));
+		format(stringToPrint, sizeof(stringToPrint), stringToPrint,
+				playerName,
+				gRaces[raceid][Name],
+				RACE_COUNTDOWN_SECONDS
+			);
+
+		SendClientMessage(i, COLOR_LIGHTGREEN, stringToPrint);
+	}
 
 	return 1;
 }
@@ -555,6 +636,9 @@ public Race_StartRace(raceid)
 {
 	gRaces[raceid][IsActive] = true;
 	gRaces[raceid][TimeStarted] = gettime();
+	gRaces[raceid][LastProgressTime] = gRaces[raceid][TimeStarted];
+	gRaces[raceid][StartedCount] = gRaces[raceid][RegisteredCount];
+	gRaces[raceid][FinishedCount] = 0;
 
 	gRaces[raceid][UpdateRaceInfoTimer] = Timer: SetTimerEx("Race_UpdateRaceInfoText", 1 * SECOND_MS, true, "i", raceid);
 
@@ -688,6 +772,8 @@ stock Race_CheckCheckpoint(playerid)
 
 	new
 		raceid = gPlayerRace[playerid][RaceID];
+
+	gRaces[raceid][LastProgressTime] = gPlayerRace[playerid][LastCheckpointTimestamp];
 
 	Race_SetNextCheckpoint(playerid, raceid);
 
@@ -857,14 +943,22 @@ stock Race_AbortMinigame(playerid, bool: success = false)
 	{
 		SendClientMessageLocalized(playerid, I18N_RACE_ENDED_SUCCESSFULLY);
 
+		// The record is the one before this finish: Race_SaveNewScore below
+		// makes this the record when it is one.
 		new 
 			playerName[MAX_PLAYER_NAME], 
-			stringToPrint[256];
+			stringToPrint[256],
+			time = gPlayerRace[playerid][TimeElapsed],
+			racers = gRaces[raceid][StartedCount],
+			place = ++gRaces[raceid][FinishedCount],
+			bool: newRecord = Race_IsNewRecord(raceid, time),
+			prize = Race_GetPrize(gRaces[raceid][PrizeDollars], racers, place, newRecord);
 
 		GetPlayerName(playerid, playerName, sizeof(playerName));
-		GivePlayerMoney(playerid, gRaces[raceid][PrizeDollars]);
+		GivePlayerMoney(playerid, prize);
 
-		// Broadcast the localized message about a successful end of race
+		// Broadcast the localized message about a successful end of race:
+		// the prize, a new record and the prize doubled, or only the place
 		for (new i = 0; i < MAX_PLAYERS; i++)
 		{
 			if (!IsPlayerConnected(i))
@@ -872,14 +966,45 @@ stock Race_AbortMinigame(playerid, bool: success = false)
 				continue;
 			}
 
-			GetLocalizedString(i, I18N_RACE_FINISHED_FMT, stringToPrint, sizeof(stringToPrint));
-			format(stringToPrint, sizeof(stringToPrint), stringToPrint,
-					playerName, 
-					gRaces[raceid][Name], 
-					gRaces[raceid][PrizeDollars]
-				);
+			if (prize && newRecord)
+			{
+				GetLocalizedString(i, I18N_RACE_NEW_RECORD_FMT, stringToPrint, sizeof(stringToPrint));
+				format(stringToPrint, sizeof(stringToPrint), stringToPrint,
+						playerName,
+						gRaces[raceid][Name],
+						time / 60000,
+						(time / 1000) % 60,
+						prize
+					);
+			}
+			else if (prize)
+			{
+				GetLocalizedString(i, I18N_RACE_FINISHED_FMT, stringToPrint, sizeof(stringToPrint));
+				format(stringToPrint, sizeof(stringToPrint), stringToPrint,
+						playerName, 
+						gRaces[raceid][Name], 
+						prize
+					);
+			}
+			else
+			{
+				GetLocalizedString(i, I18N_RACE_FINISHED_PLACE_FMT, stringToPrint, sizeof(stringToPrint));
+				format(stringToPrint, sizeof(stringToPrint), stringToPrint,
+						playerName,
+						gRaces[raceid][Name],
+						place
+					);
+			}
 
 			SendClientMessage(i, COLOR_LIGHTGREEN, stringToPrint);
+		}
+
+		// Why a lone racer got less
+		if (racers <= 1)
+		{
+			GetLocalizedString(playerid, I18N_RACE_SOLO_PRIZE_FMT, stringToPrint, sizeof(stringToPrint));
+			format(stringToPrint, sizeof(stringToPrint), stringToPrint, RACE_SOLO_PRIZE_PERCENT);
+			SendClientMessage(playerid, COLOR_YELLOW, stringToPrint);
 		}
 
 		GetLocalizedString(playerid, I18N_RACE_FINISHED_GAMETEXT, gameText, sizeof(gameText));
@@ -907,6 +1032,9 @@ stock Race_AbortMinigame(playerid, bool: success = false)
 	{
 		gRaces[raceid][IsActive] = false;
 		gRaces[raceid][CountdownRemaining] = 0;
+		gRaces[raceid][LastProgressTime] = 0;
+		gRaces[raceid][StartedCount] = 0;
+		gRaces[raceid][FinishedCount] = 0;
 
 		KillTimer(_: gRaces[raceid][CountdownTimer]);
 		KillTimer(_: gRaces[raceid][StartRaceTimer]);
@@ -915,6 +1043,69 @@ stock Race_AbortMinigame(playerid, bool: success = false)
 		gRaces[raceid][CountdownTimer] = Timer: INVALID_TIMER;
 		gRaces[raceid][StartRaceTimer] = Timer: INVALID_TIMER;
 		gRaces[raceid][UpdateRaceInfoTimer] = Timer: INVALID_TIMER;
+	}
+
+	return 1;
+}
+
+forward Race_CancelStaleRaces();
+
+// Run by a server timer: a race under way in which no checkpoint has been
+// taken for RACE_STALE_SECONDS (racers parked, paused or lost) is called off,
+// its racers out as if they had given up, and the race is free to join again.
+public Race_CancelStaleRaces()
+{
+	new
+		now = gettime();
+
+	for (new raceid = 1; raceid < MAX_RACE_COUNT; raceid++)
+	{
+		if (!gRaces[raceid][IsActive] || now - gRaces[raceid][LastProgressTime] < RACE_STALE_SECONDS)
+		{
+			continue;
+		}
+
+		printf("[race] race %d (%s) called off: no checkpoint for %d s, %d racer(s) out",
+				raceid,
+				gRaces[raceid][Name],
+				now - gRaces[raceid][LastProgressTime],
+				gRaces[raceid][RegisteredCount]
+			);
+
+		new
+			stringToPrint[128];
+
+		for (new i = 0; i < MAX_RACE_PLAYERS; i++)
+		{
+			new
+				playerid = gRaces[raceid][RegisteredPlayers][i];
+
+			if (playerid == INVALID_PLAYER_ID)
+			{
+				continue;
+			}
+
+			GetLocalizedString(playerid, I18N_RACE_STALE_CANCELLED_FMT, stringToPrint, sizeof(stringToPrint));
+			format(stringToPrint, sizeof(stringToPrint), stringToPrint, RACE_STALE_SECONDS / 60);
+			SendClientMessage(playerid, COLOR_RED, stringToPrint);
+
+			Race_AbortMinigame(playerid);
+		}
+
+		// Nobody left on the grid ends the race in Race_AbortMinigame(); a
+		// count that drifted from the grid must not keep it running.
+		if (gRaces[raceid][IsActive])
+		{
+			gRaces[raceid][RegisteredCount] = 0;
+			gRaces[raceid][IsActive] = false;
+			gRaces[raceid][CountdownRemaining] = 0;
+			gRaces[raceid][LastProgressTime] = 0;
+			gRaces[raceid][StartedCount] = 0;
+			gRaces[raceid][FinishedCount] = 0;
+
+			KillTimer(_: gRaces[raceid][UpdateRaceInfoTimer]);
+			gRaces[raceid][UpdateRaceInfoTimer] = Timer: INVALID_TIMER;
+		}
 	}
 
 	return 1;
@@ -1023,6 +1214,91 @@ stock InitHighScores()
 	DB_FreeResultSet(result);
 
 	print("High scores initialized!");
+
+	// The start labels show the records
+	Race_UpdateLabels();
+
+	return 1;
+}
+
+// What a finisher in <place> of a race <racers> started gets of its <prize>:
+// RACE_SOLO_PRIZE_PERCENT of it alone; against others all of it to the
+// winner and nothing to the rest; and twice that for a new record.
+stock Race_GetPrize(prize, racers, place, bool: newRecord)
+{
+	if (racers <= 1)
+	{
+		prize = prize * RACE_SOLO_PRIZE_PERCENT / 100;
+	}
+	else if (place != 1)
+	{
+		return 0;
+	}
+
+	return newRecord ? prize * RACE_RECORD_PRIZE_FACTOR : prize;
+}
+
+// Whether <time> beats the race's record. A race nobody has finished yet has
+// no record to beat: its first finish sets one at the usual prize.
+stock bool: Race_IsNewRecord(raceid, time)
+{
+	if (raceid <= 0 || raceid >= MAX_RACE_COUNT)
+	{
+		return false;
+	}
+
+	new
+		best = gHighScores[raceid][Time][0];
+
+	return (best > 0 && time > 0 && time < best);
+}
+
+// The start's label: the race's name, its record (holder, time, vehicle)
+// and the command to join.
+stock Race_FormatLabel(raceid, text[], size)
+{
+	new
+		best = gHighScores[raceid][Time][0];
+
+	if (best <= 0)
+	{
+		return format(text, size, "%s\n{FFFFFF}No record yet\n{CCCCCC}/race to join", gRaces[raceid][Name]);
+	}
+
+	new
+		model[32],
+		vehicle[40];
+
+	if (GetVehicleNameByModel(gHighScores[raceid][VehicleModel][0], model, sizeof(model)))
+	{
+		format(vehicle, sizeof(vehicle), " (%s)", model);
+	}
+
+	return format(text, size, "%s\n{FFFFFF}Record: %s, %d:%02d%s\n{CCCCCC}/race to join",
+			gRaces[raceid][Name],
+			gHighScores[raceid][Nickname1],
+			best / 60000,
+			(best / 1000) % 60,
+			vehicle
+		);
+}
+
+// Every race's start label again, after the records changed.
+stock Race_UpdateLabels()
+{
+	new
+		text[RACE_LABEL_LEN];
+
+	for (new i = 1; i < MAX_RACE_COUNT; i++)
+	{
+		if (!gRaces[i][HasLabel])
+		{
+			continue;
+		}
+
+		Race_FormatLabel(i, text, sizeof(text));
+		Update3DTextLabelText(gRaces[i][Label], COLOR_ORANGE, "%s", text);
+	}
 
 	return 1;
 }

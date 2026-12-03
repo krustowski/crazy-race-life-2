@@ -5,10 +5,11 @@
 //  main(), so racers are signed up the way it would: RegisterTestRacer().
 //
 
-// The seeded races are ids 1-15; these slots are free.
+// The seeded races are ids 1-17; these slots are free.
 #define RACE_TEST_FINISH_ID		60
 #define RACE_TEST_RANKING_ID	61
 #define RACE_TEST_EDITOR_ID		62
+#define RACE_TEST_PRIZE_ID		63
 #define RACE_TEST_SEEDED_ID		4
 
 stock EnsureRacesLoaded()
@@ -233,6 +234,8 @@ Test: RaceCheckpointsToFinish()
 	gRaces[raceid][PrizeDollars] = 5000;
 	gRaces[raceid][CheckPointCount] = 2;
 	gRaces[raceid][IsActive] = true;
+	// Started alone (Race_StartRace)
+	gRaces[raceid][StartedCount] = 1;
 
 	gRaceCoords[raceid][0][CoordX] = 100.0;
 	gRaceCoords[raceid][0][CoordY] = 100.0;
@@ -258,13 +261,14 @@ Test: RaceCheckpointsToFinish()
 	ASSERT_EQ(gPlayerRace[playerid][Position], 1);
 	ASSERT_EQ(GetPlayerMoney(playerid), 0);
 
-	// The last one: the prize, a high score, and the race is over
+	// The last one: the prize (alone, RACE_SOLO_PRIZE_PERCENT of it), a high
+	// score, and the race is over
 	Race_CheckCheckpoint(playerid);
 
 	ASSERT_FALSE(gPlayerRace[playerid][IsRegistered]);
 	ASSERT_FALSE(gPlayers[playerid][InMinigame]);
 	ASSERT_EQ(gPlayerRace[playerid][CheckpointDoneCount], 0);
-	ASSERT_EQ(GetPlayerMoney(playerid), 5000);
+	ASSERT_EQ(GetPlayerMoney(playerid), 3000);
 	ASSERT_EQ(gRaces[raceid][RegisteredCount], 0);
 	ASSERT_EQ(gRaces[raceid][RegisteredPlayers][0], INVALID_PLAYER_ID);
 	ASSERT_FALSE(gRaces[raceid][IsActive]);
@@ -314,6 +318,94 @@ Test: RaceCheckpointsToFinish()
 	DestroyTestPlayer(playerid);
 
 	TEST_END("RaceCheckpointsToFinish");
+}
+
+Test: RaceStaleCancelled()
+{
+	TEST_START("RaceStaleCancelled");
+
+	new
+		raceid = RACE_TEST_FINISH_ID,
+		playerid = CreateTestPlayer(),
+		other = CreateTestPlayer();
+
+	// A two-checkpoint ground race of two, under way
+	ResetTestRace(raceid);
+	gRaces[raceid][ID] = raceid;
+	format(gRaces[raceid][Name], MAX_RACE_NAME, "Stale test");
+	gRaces[raceid][Type] = 1;
+	gRaces[raceid][PrizeDollars] = 5000;
+	gRaces[raceid][CheckPointCount] = 2;
+	gRaces[raceid][IsActive] = true;
+	gRaces[raceid][StartedCount] = 2;
+
+	gRaceCoords[raceid][0][CoordX] = 100.0;
+	gRaceCoords[raceid][0][CoordY] = 100.0;
+	gRaceCoords[raceid][0][CoordZ] = 10.0;
+	gRaceCoords[raceid][1][CoordX] = 200.0;
+	gRaceCoords[raceid][1][CoordY] = 100.0;
+	gRaceCoords[raceid][1][CoordZ] = 10.0;
+
+	ResetPlayerMoney(playerid);
+	ResetPlayerMoney(other);
+
+	RegisterTestRacer(playerid, raceid, 0);
+	RegisterTestRacer(other, raceid, 1);
+
+	// Started long ago, but a checkpoint taken just now keeps it on
+	gRaces[raceid][LastProgressTime] = gettime() - RACE_STALE_SECONDS - 10;
+	Race_CheckCheckpoint(playerid);
+	ASSERT_TRUE(gRaces[raceid][LastProgressTime] >= gettime() - 1);
+
+	Race_CancelStaleRaces();
+	ASSERT_TRUE(gRaces[raceid][IsActive]);
+	ASSERT_TRUE(gPlayerRace[playerid][IsRegistered]);
+	ASSERT_TRUE(gPlayerRace[other][IsRegistered]);
+
+	// Just short of the limit: still on
+	gRaces[raceid][LastProgressTime] = gettime() - RACE_STALE_SECONDS + 5;
+	Race_CancelStaleRaces();
+	ASSERT_TRUE(gRaces[raceid][IsActive]);
+	ASSERT_EQ(gRaces[raceid][RegisteredCount], 2);
+
+	// No checkpoint for the whole limit: everyone out, nobody paid, and the
+	// race is free to join again
+	gRaces[raceid][LastProgressTime] = gettime() - RACE_STALE_SECONDS;
+	Race_CancelStaleRaces();
+
+	ASSERT_FALSE(gRaces[raceid][IsActive]);
+	ASSERT_FALSE(Race_IsRaceActive(raceid));
+	ASSERT_EQ(gRaces[raceid][RegisteredCount], 0);
+	ASSERT_EQ(gRaces[raceid][RegisteredPlayers][0], INVALID_PLAYER_ID);
+	ASSERT_EQ(gRaces[raceid][RegisteredPlayers][1], INVALID_PLAYER_ID);
+	ASSERT_EQ(gRaces[raceid][LastProgressTime], 0);
+	ASSERT_EQ(gRaces[raceid][CountdownRemaining], 0);
+	ASSERT_FALSE(gPlayerRace[playerid][IsRegistered]);
+	ASSERT_FALSE(gPlayerRace[other][IsRegistered]);
+	ASSERT_FALSE(gPlayers[playerid][InMinigame]);
+	ASSERT_FALSE(gPlayers[other][InMinigame]);
+	ASSERT_EQ(GetPlayerMoney(playerid), 0);
+	ASSERT_EQ(GetPlayerMoney(other), 0);
+
+	// A count left over with nobody on the grid is called off all the same
+	gRaces[raceid][IsActive] = true;
+	gRaces[raceid][RegisteredCount] = 1;
+	gRaces[raceid][LastProgressTime] = gettime() - RACE_STALE_SECONDS;
+	Race_CancelStaleRaces();
+
+	ASSERT_FALSE(gRaces[raceid][IsActive]);
+	ASSERT_EQ(gRaces[raceid][RegisteredCount], 0);
+
+	UnregisterTestRacer(playerid);
+	UnregisterTestRacer(other);
+	ResetTestRace(raceid);
+
+	ResetPlayerMoney(playerid);
+	ResetPlayerMoney(other);
+	DestroyTestPlayer(other);
+	DestroyTestPlayer(playerid);
+
+	TEST_END("RaceStaleCancelled");
 }
 
 stock DeleteEditorTestRace()
@@ -419,4 +511,186 @@ Test: RaceSaveFromEditor()
 	DestroyTestPlayer(admin);
 
 	TEST_END("RaceSaveFromEditor");
+}
+
+Test: RacePrizes()
+{
+	TEST_START("RacePrizes");
+
+	// Alone: 60%. Against others: all of it to the winner, nothing to the
+	// rest. A new record: twice that. (The ASSERT macros take no commas or
+	// string literals: locals first.)
+	new
+		alone = Race_GetPrize(5000, 1, 1, false),
+		unstarted = Race_GetPrize(5000, 0, 1, false),
+		won = Race_GetPrize(5000, 2, 1, false),
+		lost = Race_GetPrize(5000, 3, 2, false),
+		aloneRecord = Race_GetPrize(5000, 1, 1, true),
+		wonRecord = Race_GetPrize(5000, 2, 1, true),
+		lostRecord = Race_GetPrize(5000, 2, 2, true);
+
+	ASSERT_EQ(alone, 3000);
+	ASSERT_EQ(unstarted, 3000);
+	ASSERT_EQ(won, 5000);
+	ASSERT_EQ(lost, 0);
+	ASSERT_EQ(aloneRecord, 6000);
+	ASSERT_EQ(wonRecord, 10000);
+	ASSERT_EQ(lostRecord, 0);
+
+	new
+		raceid = RACE_TEST_PRIZE_ID,
+		winner = CreateTestPlayer(),
+		second = CreateTestPlayer(),
+		winnerUser = InsertTestUser("race_winner"),
+		secondUser = InsertTestUser("race_second"),
+		query[192],
+		label[RACE_LABEL_LEN];
+
+	format(query, sizeof(query), "DELETE FROM high_scores WHERE type = 1 AND spec_id = %d", raceid);
+	ExecDBStatement(query);
+
+	ResetTestRace(raceid);
+	gRaces[raceid][ID] = raceid;
+	format(gRaces[raceid][Name], MAX_RACE_NAME, "Prize test");
+	gRaces[raceid][Type] = 1;
+	gRaces[raceid][PrizeDollars] = 5000;
+	gRaces[raceid][CheckPointCount] = 1;
+	gRaceCoords[raceid][0][CoordX] = 100.0;
+	gRaceCoords[raceid][0][CoordY] = 100.0;
+	gRaceCoords[raceid][0][CoordZ] = 10.0;
+
+	// Nobody has finished it: no record to beat, and the label says so
+	gHighScores[raceid][Time][0] = 0;
+
+	new
+		bool: record = Race_IsNewRecord(raceid, 1000);
+
+	ASSERT_FALSE(record);
+	Race_FormatLabel(raceid, label, sizeof(label));
+
+	new
+		bool: noRecordShown = strfind(label, "No record yet") != -1,
+		bool: hintShown = strfind(label, "/race") != -1;
+
+	ASSERT_TRUE(noRecordShown);
+	ASSERT_TRUE(hintShown);
+
+	// A record of 1:00 by somebody else
+	format(query, sizeof(query), "INSERT INTO high_scores (type, spec_id, user_id, value, vehicle_model, time) VALUES (1, %d, %d, 60000, 411, 60000)", raceid, secondUser);
+	ExecDBStatement(query);
+	InitHighScores();
+	ASSERT_EQ(gHighScores[raceid][Time][0], 60000);
+
+	new
+		bool: faster = Race_IsNewRecord(raceid, 59000),
+		bool: equal = Race_IsNewRecord(raceid, 60000),
+		bool: slower = Race_IsNewRecord(raceid, 61000);
+
+	ASSERT_TRUE(faster);
+	ASSERT_FALSE(equal);
+	ASSERT_FALSE(slower);
+
+	Race_FormatLabel(raceid, label, sizeof(label));
+
+	new
+		bool: oldRecordShown = strfind(label, "Record: race_second, 1:00 (Infernus)") != -1;
+
+	ASSERT_TRUE(oldRecordShown);
+
+	// Two on the grid; the winner beats the record, the second does not
+	ResetPlayerMoney(winner);
+	ResetPlayerMoney(second);
+	gPlayers[winner][OrmID] = winnerUser;
+	gPlayers[second][OrmID] = secondUser;
+	RegisterTestRacer(winner, raceid, 0);
+	RegisterTestRacer(second, raceid, 1);
+	gRaces[raceid][IsActive] = true;
+	gRaces[raceid][StartedCount] = 2;
+	gPlayerRace[winner][TimeElapsed] = 50000;
+	gPlayerRace[second][TimeElapsed] = 55000;
+
+	Race_CheckCheckpoint(winner);
+	ASSERT_EQ(GetPlayerMoney(winner), 10000);
+	ASSERT_EQ(gRaces[raceid][FinishedCount], 1);
+
+	// ...and the record, on the label, is the winner's now
+	ASSERT_EQ(gHighScores[raceid][Time][0], 50000);
+	Race_FormatLabel(raceid, label, sizeof(label));
+
+	new
+		bool: newRecordShown = strfind(label, "Record: race_winner, 0:50") != -1;
+
+	ASSERT_TRUE(newRecordShown);
+
+	// Faster than the old record, but second: nothing
+	Race_CheckCheckpoint(second);
+	ASSERT_EQ(GetPlayerMoney(second), 0);
+	ASSERT_FALSE(gRaces[raceid][IsActive]);
+	ASSERT_EQ(gRaces[raceid][StartedCount], 0);
+	ASSERT_EQ(gRaces[raceid][FinishedCount], 0);
+
+	format(query, sizeof(query), "DELETE FROM high_scores WHERE type = 1 AND spec_id = %d", raceid);
+	ExecDBStatement(query);
+
+	for (new i = 0; i < 3; i++)
+	{
+		gHighScores[raceid][Time][i] = 0;
+		gHighScores[raceid][VehicleModel][i] = 0;
+	}
+
+	gHighScores[raceid][Nickname1][0] = EOS;
+	gHighScores[raceid][Nickname2][0] = EOS;
+
+	UnregisterTestRacer(winner);
+	UnregisterTestRacer(second);
+	ResetTestRace(raceid);
+	ResetPlayerMoney(winner);
+	ResetPlayerMoney(second);
+	DeleteTestUserByID(winnerUser);
+	DeleteTestUserByID(secondUser);
+	DestroyTestPlayer(second);
+	DestroyTestPlayer(winner);
+
+	TEST_END("RacePrizes");
+}
+
+// A racer is frozen on the grid until the countdown ends, and coming back from
+// AFK unfreezes, so /afk is refused to a racer. (The AFK guard on joining is
+// not covered: a test NPC is no driver, which Race_RegisterPlayer() refuses
+// anyway.)
+Test: RaceAfkBlocked()
+{
+	TEST_START("RaceAfkBlocked");
+
+	new
+		raceid = RACE_TEST_RANKING_ID,
+		racer = CreateTestPlayer();
+
+	ResetTestRace(raceid);
+	gRaces[raceid][ID] = raceid;
+
+	gPlayers[racer][AFK] = false;
+	gDeathmatch[racer][InGame] = false;
+	gDeathmatch[racer][IsRegistered] = false;
+
+	// On the grid: /afk does nothing
+	RegisterTestRacer(racer, raceid, 0);
+
+	dcmd_afk(racer, "");
+	ASSERT_FALSE(gPlayers[racer][AFK]);
+	dcmd_afk(racer, "");
+	ASSERT_FALSE(gPlayers[racer][AFK]);
+
+	// Out of the race, /afk toggles as before
+	UnregisterTestRacer(racer);
+	ResetTestRace(raceid);
+
+	dcmd_afk(racer, "");
+	ASSERT_TRUE(gPlayers[racer][AFK]);
+	dcmd_afk(racer, "");
+	ASSERT_FALSE(gPlayers[racer][AFK]);
+
+	DestroyTestPlayer(racer);
+
+	TEST_END("RaceAfkBlocked");
 }

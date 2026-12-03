@@ -88,3 +88,128 @@ Test: RealEstateOwnership()
 
 	TEST_END("RealEstateOwnership");
 }
+
+Test: PropertyListPicksListedRow()
+{
+	TEST_START("PropertyListPicksListedRow");
+
+	new
+		playerid = CreateTestPlayer(),
+		noText[1],
+		first = REAL_TEST_FIRST_ID + 4,
+		second = REAL_TEST_FIRST_ID + 1;
+
+	for (new i = 0; i < MAX_PLAYER_PROPERTIES; i++)
+	{
+		gPlayers[playerid][Properties][i] = 0;
+	}
+
+	SetUpRealTestProperty(REAL_TEST_FIRST_SLOT, first, PROPERTY_TYPE_PERSONAL, REAL_TEST_USER_ID, true);
+	SetUpRealTestProperty(REAL_TEST_FIRST_SLOT + 1, second, PROPERTY_TYPE_PERSONAL, REAL_TEST_USER_ID, true);
+
+	// Bought in this order: the second house has the lower id, which is
+	// what used to swap the rows (the list came from the DB, by id)
+	gPlayers[playerid][Properties][0] = first;
+	gPlayers[playerid][Properties][1] = second;
+
+	ShowPropertyListDialog(playerid);
+	ASSERT_EQ(gPropertyListIDs[playerid][0], first);
+	ASSERT_EQ(gPropertyListIDs[playerid][1], second);
+	ASSERT_EQ(gPropertyListIDs[playerid][2], 0);
+
+	// The row picked is the property the options act on
+	HandleDialogResponse(playerid, DIALOG_PROPERTY_LIST, 1, 1, noText);
+	ASSERT_EQ(gPlayers[playerid][PropertyOwnedID], second);
+	HandleDialogResponse(playerid, DIALOG_PROPERTY_LIST, 1, 0, noText);
+	ASSERT_EQ(gPlayers[playerid][PropertyOwnedID], first);
+
+	// A slot a sale emptied is no row: the rows close up, and still match
+	gPlayers[playerid][Properties][0] = 0;
+	ShowPropertyListDialog(playerid);
+	ASSERT_EQ(gPropertyListIDs[playerid][0], second);
+	ASSERT_EQ(gPropertyListIDs[playerid][1], 0);
+	HandleDialogResponse(playerid, DIALOG_PROPERTY_LIST, 1, 0, noText);
+	ASSERT_EQ(gPlayers[playerid][PropertyOwnedID], second);
+
+	// A row past the list, or a bad one, picks nothing
+	gPlayers[playerid][PropertyOwnedID] = -1;
+	HandleDialogResponse(playerid, DIALOG_PROPERTY_LIST, 1, 1, noText);
+	HandleDialogResponse(playerid, DIALOG_PROPERTY_LIST, 1, MAX_PLAYER_PROPERTIES, noText);
+	HandleDialogResponse(playerid, DIALOG_PROPERTY_LIST, 1, -1, noText);
+	ASSERT_EQ(gPlayers[playerid][PropertyOwnedID], -1);
+
+	for (new i = 0; i < MAX_PLAYER_PROPERTIES; i++)
+	{
+		gPlayers[playerid][Properties][i] = 0;
+		gPropertyListIDs[playerid][i] = 0;
+	}
+
+	TearDownRealTestProperties();
+	DestroyTestPlayer(playerid);
+
+	TEST_END("PropertyListPicksListedRow");
+}
+
+Test: CommercialLabelDropsExpiredLock()
+{
+	TEST_START("CommercialLabelDropsExpiredLock");
+
+	new
+		s = REAL_TEST_FIRST_SLOT,
+		userid = InsertTestUser("RealLabelTenant"),
+		text[128],
+		bool: lockShown,
+		bool: tenantShown,
+		bool: untouched;
+
+	SetUpRealTestProperty(s, REAL_TEST_FIRST_ID, PROPERTY_TYPE_COMMERCIAL, userid, true);
+	format(gProperties[s][Label], 64, "Test Shop");
+	gPropertyCoords[s][0][PickupType] = OFFER_POINT;
+	gPropertyCoords[s][0][Primary][CoordX] = 1000.0;
+	gPropertyCoords[s][0][Primary][CoordY] = 1000.0;
+	gPropertyCoords[s][0][Primary][CoordZ] = 10.0;
+
+	// Just rented: the label shows the lock
+	gProperties[s][LockedUntilTime] = gettime() + 60;
+	ASSERT_TRUE(RedrawCommercialPropertyLabel(s, 0));
+	ASSERT_TRUE(gPropertyLabelShowsLock[s]);
+	Get3DTextLabelText(gPropertyCoords[s][0][Text], text);
+	lockShown = strfind(text, "locked until") != -1;
+	ASSERT_TRUE(lockShown);
+
+	// Lock still on: the refresh leaves the label alone
+	Update3DTextLabelText(gPropertyCoords[s][0][Text], COLOR_ORANGE, "untouched");
+	RefreshCommercialPropertyLabels();
+	ASSERT_TRUE(gPropertyLabelShowsLock[s]);
+	Get3DTextLabelText(gPropertyCoords[s][0][Text], text);
+	untouched = !strcmp(text, "untouched");
+	ASSERT_TRUE(untouched);
+
+	// Lock ran out: the refresh redraws the label without it
+	gProperties[s][LockedUntilTime] = gettime() - 1;
+	RefreshCommercialPropertyLabels();
+	ASSERT_FALSE(gPropertyLabelShowsLock[s]);
+	Get3DTextLabelText(gPropertyCoords[s][0][Text], text);
+	lockShown = strfind(text, "locked until") != -1;
+	tenantShown = strfind(text, "rented by RealLabelTenant") != -1;
+	ASSERT_FALSE(lockShown);
+	ASSERT_TRUE(tenantShown);
+
+	// ... and only once
+	Update3DTextLabelText(gPropertyCoords[s][0][Text], COLOR_ORANGE, "untouched");
+	RefreshCommercialPropertyLabels();
+	Get3DTextLabelText(gPropertyCoords[s][0][Text], text);
+	untouched = !strcmp(text, "untouched");
+	ASSERT_TRUE(untouched);
+
+	Delete3DTextLabel(gPropertyCoords[s][0][Text]);
+	gPropertyCoords[s][0][Text] = Text3D: 0;
+	gPropertyCoords[s][0][PickupType] = NULL_POINT;
+	gProperties[s][LockedUntilTime] = 0;
+	gProperties[s][Label][0] = EOS;
+
+	TearDownRealTestProperties();
+	DeleteTestUserByID(userid);
+
+	TEST_END("CommercialLabelDropsExpiredLock");
+}

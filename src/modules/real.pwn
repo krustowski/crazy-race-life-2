@@ -149,6 +149,11 @@ new
 new
 	gPropertyCommissionBlockedUntil[MAX_PROPERTIES];
 
+// Whether a commercial property's offer label was drawn with the "locked until"
+// line, so RefreshCommercialPropertyLabels() redraws it once the lock runs out.
+new
+	bool: gPropertyLabelShowsLock[MAX_PROPERTIES];
+
 // Utilized by lvl5 admins when editing a property.
 new 
 	gPropertyEdit[MAX_PLAYERS][Property];
@@ -578,50 +583,7 @@ stock SpawnProperty(propertyId)
 
 								gPropertyCoords[propertyId][i][Pickup] = EnsurePickupCreated(PICKUP_HOUSE_BLUE, 1, pX, pY, pZ);
 
-								if (gProperties[propertyId][Occupied])
-								{
-									new 
-										playerName[MAX_PLAYER_NAME], 
-										text[128];
-									GetOwnerName(gProperties[propertyId][UserID], playerName);
-
-									format(text, sizeof(text), "%s\n\nproperty is rented by %s",
-											gProperties[propertyId][Label],
-											playerName
-									      );
-
-									if (gProperties[propertyId][LockedUntilTime] && gettime() < gProperties[propertyId][LockedUntilTime])
-									{
-										new 
-											day, 
-											month, 
-											year, 
-											hour, 
-											minute, 
-											second;
-										UnixToDateTime(gProperties[propertyId][LockedUntilTime], year, month, day, hour, minute, second);
-
-										format(text, sizeof(text), "%s\n\nlocked until %02d/%02d/%4d %02d:%02d:%02d UTC",
-												text,
-												day,
-												month,
-												year,
-												hour,
-												minute,
-												second
-										      );
-									}
-
-									if (strcmp(playerName, ""))
-									{
-										if (gPropertyCoords[propertyId][i][Text])
-										{
-											Delete3DTextLabel(gPropertyCoords[propertyId][i][Text]);
-										}
-
-										gPropertyCoords[propertyId][i][Text] = Create3DTextLabel(text, COLOR_ORANGE, pX, pY, pZ, 15.0, -1, false);
-									}
-								}
+								RedrawCommercialPropertyLabel(propertyId, i);
 							}
 						default:
 							{}
@@ -638,6 +600,106 @@ stock SpawnProperty(propertyId)
 	DB_FreeResultSet(result);
 
 	RedrawRealZonesForAll();
+
+	return 1;
+}
+
+// Draws the tenant label of a commercial property's offer point (coordIndex
+// into gPropertyCoords), with the "locked until" line while the lock holds.
+stock RedrawCommercialPropertyLabel(propertyId, coordIndex)
+{
+	if (!gProperties[propertyId][Occupied])
+	{
+		return 0;
+	}
+
+	new
+		playerName[MAX_PLAYER_NAME],
+		text[128];
+	GetOwnerName(gProperties[propertyId][UserID], playerName);
+
+	if (!strcmp(playerName, ""))
+	{
+		return 0;
+	}
+
+	format(text, sizeof(text), "%s\n\nproperty is rented by %s",
+			gProperties[propertyId][Label],
+			playerName
+	      );
+
+	gPropertyLabelShowsLock[propertyId] = gProperties[propertyId][LockedUntilTime] && gettime() < gProperties[propertyId][LockedUntilTime];
+
+	if (gPropertyLabelShowsLock[propertyId])
+	{
+		new
+			day,
+			month,
+			year,
+			hour,
+			minute,
+			second;
+		UnixToDateTime(gProperties[propertyId][LockedUntilTime], year, month, day, hour, minute, second);
+
+		format(text, sizeof(text), "%s\n\nlocked until %02d/%02d/%4d %02d:%02d:%02d UTC",
+				text,
+				day,
+				month,
+				year,
+				hour,
+				minute,
+				second
+		      );
+	}
+
+	if (gPropertyCoords[propertyId][coordIndex][Text])
+	{
+		Delete3DTextLabel(gPropertyCoords[propertyId][coordIndex][Text]);
+	}
+
+	gPropertyCoords[propertyId][coordIndex][Text] = Create3DTextLabel(text, COLOR_ORANGE,
+			gPropertyCoords[propertyId][coordIndex][Primary][CoordX],
+			gPropertyCoords[propertyId][coordIndex][Primary][CoordY],
+			gPropertyCoords[propertyId][coordIndex][Primary][CoordZ],
+			15.0, -1, false
+	);
+
+	return 1;
+}
+
+forward RefreshCommercialPropertyLabels();
+
+// Run by a server timer: a label is only drawn on (re)spawn, so once the rent
+// lock expires its "locked until" line would stay up until the next rent or gmx.
+public RefreshCommercialPropertyLabels()
+{
+	new
+		now = gettime();
+
+	for (new propertyId = 0; propertyId < MAX_PROPERTIES; propertyId++)
+	{
+		// Only labels showing a lock that has run out need redrawing.
+		if (!gPropertyLabelShowsLock[propertyId] || now < gProperties[propertyId][LockedUntilTime])
+		{
+			continue;
+		}
+
+		// Cleared up front, so a redraw that bails out is not retried every tick.
+		gPropertyLabelShowsLock[propertyId] = false;
+
+		if (gProperties[propertyId][Type] != PROPERTY_TYPE_COMMERCIAL)
+		{
+			continue;
+		}
+
+		for (new i = 0; i < MAX_PROPERTY_PICKUPS; i++)
+		{
+			if (gPropertyCoords[propertyId][i][PickupType] == OFFER_POINT)
+			{
+				RedrawCommercialPropertyLabel(propertyId, i);
+			}
+		}
+	}
 
 	return 1;
 }
@@ -2490,9 +2552,17 @@ stock ShowPlayerDrugzDialog(playerid)
 stock ShowPropertyOptionsDialog(playerid)
 {
 	new 
-		propertyName[64];
+		propertyName[64],
+		arrayID = GetPropertyArrayIDfromID(gPlayers[playerid][PropertyOwnedID]);
 
-        format(propertyName, sizeof(propertyName), "%s", gProperties[ GetPropertyArrayIDfromID( gPlayers[playerid][PropertyOwnedID] ) ][Label]);
+	// A property that is not loaded has no options (and gProperties[-1] would
+	// abort the dialog's callback).
+	if (arrayID == INVALID_PROPERTY_ID)
+	{
+		return 0;
+	}
+
+	format(propertyName, sizeof(propertyName), "%s", gProperties[arrayID][Label]);
 
 	return ShowPlayerDialog(playerid, DIALOG_PROPERTY_OPTIONS, DIALOG_STYLE_LIST, propertyName, "Set spawn point\nAttach new vehicle\nRespawn attached vehicle\nSell property", "Select", "Cancel");
 }

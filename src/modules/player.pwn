@@ -17,11 +17,33 @@
 // would never finish on its own.
 #define SPAWN_DETACH_RETRIES	5
 
-// The client's "Wasted" sequence runs for well over a second. Spawning into the
-// middle of it leaves client and server disagreeing about whether the player is
+// The client's "Wasted" sequence runs for well over a second, and longer while
+// the body is still falling or tumbling down a slope. Spawning into the middle
+// of it leaves client and server disagreeing about whether the player is
 // alive, and the client resyncs (a "Loading..." screen) or re-reports the
-// death it was still playing out, killing the player a second time.
-#define RESPAWN_DELAY_MS	5000
+// death it was still playing out, killing the player a second time. A dead
+// client asks to spawn by itself once the sequence is over (OnPlayerRequestClass),
+// so the server's own spawn is a fallback for one that has not, this long
+// after the death. At 5 s it once landed on a client that had just spawned
+// after a fall from a bike (2026-11-29): IsPlayerAlive() is false until the
+// first on-foot sync, so it spawned a live player, and the client died again
+// and went round the "Loading..." screen.
+#define RESPAWN_FALLBACK_MS	15000
+
+// What a gamemode restart (gmx) keeps of a player who stays connected: the
+// server's PVars, nothing else. Who they were logged in as (auth.pwn,
+// ResumePlayerAfterRestart) and where they were (KeepPlayersForRestart,
+// RestorePlayerAfterRestart). r2 samp's PVars are integers: a Float goes in
+// as its bits.
+#define PVAR_LOGIN_ORMID		"crl2_login"
+#define PVAR_RESTART_POS		"crl2_restart"
+#define PVAR_RESTART_X			"crl2_rx"
+#define PVAR_RESTART_Y			"crl2_ry"
+#define PVAR_RESTART_Z			"crl2_rz"
+#define PVAR_RESTART_ANGLE		"crl2_ra"
+#define PVAR_RESTART_INTERIOR	"crl2_rint"
+#define PVAR_RESTART_WORLD		"crl2_rvw"
+#define PVAR_RESTART_DRIVING	"crl2_rcar"
 
 #include "support/i18n.pwn"
 #include "db/sqlite.pwn"
@@ -113,7 +135,10 @@ new
 	gPlayers[MAX_PLAYERS][Player];
 
 new
-	gSpawnDetachTries[MAX_PLAYERS];
+	gSpawnDetachTries[MAX_PLAYERS],
+	// The fallback spawn waiting for this player (SpawnPlayerDelayed), or 0.
+	// A spawn, a new death or a disconnect cancels it.
+	gRespawnTimer[MAX_PLAYERS];
 
 //
 //
@@ -1184,16 +1209,39 @@ stock SetPlayerSkinEx(playerid, skinid)
 	return 1;
 }
 
-public SpawnPlayerDelayed(playerid)
+// OnPlayerDeath: the fallback spawn for this death, in place of any an
+// earlier death left waiting.
+stock ScheduleFallbackRespawn(playerid)
 {
-	if (!IsPlayerConnected(playerid))
+	CancelFallbackRespawn(playerid);
+	gRespawnTimer[playerid] = SetTimerEx("SpawnPlayerDelayed", RESPAWN_FALLBACK_MS, false, "i", playerid);
+
+	return 1;
+}
+
+// The client spawns (or asks to) by itself, or is gone: no fallback.
+stock CancelFallbackRespawn(playerid)
+{
+	if (gRespawnTimer[playerid])
 	{
-		gSpawnDetachTries[playerid] = 0;
-		return 1;
+		KillTimer(gRespawnTimer[playerid]);
+		gRespawnTimer[playerid] = 0;
 	}
 
-	if (IsPlayerAlive(playerid))
+	gSpawnDetachTries[playerid] = 0;
+
+	return 1;
+}
+
+public SpawnPlayerDelayed(playerid)
+{
+	// Only a death's fallback (and its detach retries below) spawns anybody.
+	// When the client has spawned by itself since, that cancelled it, and
+	// IsPlayerAlive() alone would not tell: it is false from the client's spawn
+	// until its first on-foot sync.
+	if (!gRespawnTimer[playerid] || !IsPlayerConnected(playerid) || IsPlayerAlive(playerid))
 	{
+		gRespawnTimer[playerid] = 0;
 		gSpawnDetachTries[playerid] = 0;
 		return 1;
 	}
@@ -1210,7 +1258,7 @@ public SpawnPlayerDelayed(playerid)
 			gSpawnDetachTries[playerid]++;
 
 			RemovePlayerFromVehicle(playerid);
-			SetTimerEx("SpawnPlayerDelayed", 250, false, "i", playerid);
+			gRespawnTimer[playerid] = SetTimerEx("SpawnPlayerDelayed", 250, false, "i", playerid);
 
 			return 1;
 		}
@@ -1227,6 +1275,7 @@ public SpawnPlayerDelayed(playerid)
 		SetPlayerPos(playerid, playerX, playerY, playerZ);
 	}
 
+	gRespawnTimer[playerid] = 0;
 	gSpawnDetachTries[playerid] = 0;
 
 	ApplyPlayerSpawnInfo(playerid);
@@ -1234,6 +1283,112 @@ public SpawnPlayerDelayed(playerid)
 	SpawnPlayer(playerid);
 
 	return 1;
+}
+
+//
+//  Across a gamemode restart
+//
+
+// OnGameModeExit, a gmx or the server's end: every player hears that the
+// server is restarting.
+stock AnnounceRestart()
+{
+	for (new i = 0; i < MAX_PLAYERS; i++)
+	{
+		if (!IsPlayerConnected(i) || IsPlayerNPC(i))
+		{
+			continue;
+		}
+
+		SendClientMessageLocalized(i, I18N_SERVER_RESTARTING);
+		GameTextForPlayer(i, gI18nMessages[I18N_SERVER_RESTARTING_GAMETEXT][gPlayers[i][Locale]], 5000, 3);
+	}
+
+	return 1;
+}
+
+// OnGameModeExit: where every logged-in player is, for the next mode to put
+// them back after a gmx (RestorePlayerAfterRestart).
+stock KeepPlayersForRestart()
+{
+	for (new i = 0; i < MAX_PLAYERS; i++)
+	{
+		if (!IsPlayerConnected(i) || IsPlayerNPC(i) || !gPlayers[i][IsLogged])
+		{
+			continue;
+		}
+
+		new
+			Float: x,
+			Float: y,
+			Float: z,
+			Float: angle;
+
+		GetPlayerPos(i, x, y, z);
+		GetPlayerFacingAngle(i, angle);
+
+		SetPVarInt(i, PVAR_RESTART_X, _: x);
+		SetPVarInt(i, PVAR_RESTART_Y, _: y);
+		SetPVarInt(i, PVAR_RESTART_Z, _: z);
+		SetPVarInt(i, PVAR_RESTART_ANGLE, _: angle);
+		SetPVarInt(i, PVAR_RESTART_INTERIOR, GetPlayerInterior(i));
+		SetPVarInt(i, PVAR_RESTART_WORLD, GetPlayerVirtualWorld(i));
+		SetPVarInt(i, PVAR_RESTART_DRIVING, IsPlayerInAnyVehicle(i));
+		SetPVarInt(i, PVAR_RESTART_POS, 1);
+	}
+
+	return 1;
+}
+
+stock ForgetPlayerRestartPos(playerid)
+{
+	DeletePVar(playerid, PVAR_RESTART_POS);
+	DeletePVar(playerid, PVAR_RESTART_X);
+	DeletePVar(playerid, PVAR_RESTART_Y);
+	DeletePVar(playerid, PVAR_RESTART_Z);
+	DeletePVar(playerid, PVAR_RESTART_ANGLE);
+	DeletePVar(playerid, PVAR_RESTART_INTERIOR);
+	DeletePVar(playerid, PVAR_RESTART_WORLD);
+	DeletePVar(playerid, PVAR_RESTART_DRIVING);
+
+	return 1;
+}
+
+// OnPlayerSpawn: the first spawn after a gmx puts the player back where the
+// mode before left them. Their vehicle went with that mode's world, so one
+// who was in one is put on the ground there (the client finds it). False,
+// and nothing done, when there is no such spot.
+stock bool: RestorePlayerAfterRestart(playerid)
+{
+	if (!GetPVarInt(playerid, PVAR_RESTART_POS))
+	{
+		return false;
+	}
+
+	new
+		Float: x = Float: GetPVarInt(playerid, PVAR_RESTART_X),
+		Float: y = Float: GetPVarInt(playerid, PVAR_RESTART_Y),
+		Float: z = Float: GetPVarInt(playerid, PVAR_RESTART_Z),
+		Float: angle = Float: GetPVarInt(playerid, PVAR_RESTART_ANGLE),
+		bool: driving = bool: GetPVarInt(playerid, PVAR_RESTART_DRIVING);
+
+	SetPlayerInterior(playerid, GetPVarInt(playerid, PVAR_RESTART_INTERIOR));
+	SetPlayerVirtualWorld(playerid, GetPVarInt(playerid, PVAR_RESTART_WORLD));
+
+	if (driving)
+	{
+		SetPlayerPosFindZ(playerid, x, y, z);
+	}
+	else
+	{
+		SetPlayerPos(playerid, x, y, z);
+	}
+
+	SetPlayerFacingAngle(playerid, angle);
+	ForgetPlayerRestartPos(playerid);
+	printf("[restart] %s put back at %.1f, %.1f, %.1f (interior %d)", gPlayers[playerid][Name], x, y, z, GetPlayerInterior(playerid));
+
+	return true;
 }
 
 #include "modules/real.pwn"

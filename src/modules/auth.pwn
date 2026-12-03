@@ -46,7 +46,17 @@ stock SetPlayerAccountLogin(playerid, const text[])
 		return 0;
 	}
 
+	return CompletePlayerLogin(playerid);
+}
+
+// The account (gPlayers[playerid][OrmID]) is the player's: their data loaded,
+// their world drawn, and spawned. Also remembered in a PVar, which the server
+// keeps across a gamemode restart, so the next mode logs them in again
+// (ResumePlayerAfterRestart).
+stock CompletePlayerLogin(playerid)
+{
 	gPlayers[playerid][IsLogged] = true;
+	SetPVarInt(playerid, PVAR_LOGIN_ORMID, gPlayers[playerid][OrmID]);
 
 	LoadPlayerData(playerid);
 	LoadPlayerProperties(playerid);
@@ -150,6 +160,7 @@ stock SetPlayerAccountRegistration(playerid, const text[])
 	DB_FreeResultSet(result);
 
 	gPlayers[playerid][IsLogged] = true;
+	SetPVarInt(playerid, PVAR_LOGIN_ORMID, gPlayers[playerid][OrmID]);
 	LoadPlayerData(playerid);
 	
 	RedrawRealZones(playerid);
@@ -171,8 +182,56 @@ stock SetPlayerAccountRegistration(playerid, const text[])
 
 forward ShowAuthDialog(playerid);
 
+// Still connected across a gamemode restart (gmx) and logged in before it:
+// logged in again with no password asked, and welcomed back. The PVar is
+// the server's alone (no client can set one), but the account still has to
+// be there under this name. False for anybody else, who logs in as usual.
+stock bool: ResumePlayerAfterRestart(playerid)
+{
+	new
+		ormid = GetPVarInt(playerid, PVAR_LOGIN_ORMID);
+
+	if (ormid <= 0)
+	{
+		return false;
+	}
+
+	new
+		query[160];
+
+	format(query, sizeof(query), "SELECT id FROM users WHERE id = %d AND nickname = '%q'", ormid, gPlayers[playerid][Name]);
+
+	new
+		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query),
+		bool: found = result && DB_GetRowCount(result) > 0;
+
+	if (result)
+	{
+		DB_FreeResultSet(result);
+	}
+
+	if (!found)
+	{
+		DeletePVar(playerid, PVAR_LOGIN_ORMID);
+		ForgetPlayerRestartPos(playerid);
+		return false;
+	}
+
+	gPlayers[playerid][OrmID] = ormid;
+	CompletePlayerLogin(playerid);
+	SendClientMessageLocalized(playerid, I18N_SERVER_RESTARTED_WELCOME);
+	printf("[restart] %s (user %d) logged in again after a gamemode restart", gPlayers[playerid][Name], ormid);
+
+	return true;
+}
+
 public ShowAuthDialog(playerid)
 {
+	if (ResumePlayerAfterRestart(playerid))
+	{
+		return 1;
+	}
+
 	new
 		query[256],
 		stringToPrint[256];

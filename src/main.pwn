@@ -31,7 +31,14 @@ main()
 
 public OnGameModeInit()
 {
-	SetGameModeText(GAMEMODE_NAME);
+	// Show the release version in the server browser / query (e.g. "CrazyRaceLife2 v0.13.0").
+	new modeText[32];
+	format(modeText, sizeof(modeText), "%s v%d.%d.%d", GAMEMODE_NAME,
+			CRAZY_RACE_LIFE_2_VERSION_MAJOR,
+			CRAZY_RACE_LIFE_2_VERSION_MINOR,
+			CRAZY_RACE_LIFE_2_VERSION_PATCH
+	      );
+	SetGameModeText(modeText);
 
 	AllowAdminTeleport(true);
 	AllowInteriorWeapons(true);
@@ -77,6 +84,9 @@ public OnGameModeInit()
 	InitNPCs();
 	InitTaxiStops();
 
+	// What a restart waits for (tmp/r2-qemu/samp.sh).
+	printf(" * Up and running.");
+
 	return 1;
 }
 
@@ -87,6 +97,16 @@ public OnGameModeExit()
 	printf(" * Shutting down...");
 
 	KillTimers();
+
+	// A gmx or the server's end. Everyone hears it and is saved now, while
+	// the database is open: the server disconnects nobody before this (and
+	// after a gmx not at all), so OnPlayerDisconnect would save into a closed
+	// one. After a gmx the players still here come back logged in, where they
+	// were (ResumePlayerAfterRestart, RestorePlayerAfterRestart).
+	AnnounceRestart();
+	BatchSavePlayerData();
+	SaveRealEstateData();
+	KeepPlayersForRestart();
 
 	SaveGasStationData();
 
@@ -207,7 +227,7 @@ public OnPlayerDisconnect(playerid, reason)
 	// Drop any /kill or respawn still waiting on a timer, so it cannot fire
 	// against whoever takes this slot next.
 	gKillDetachTries[playerid] = 0;
-	gSpawnDetachTries[playerid] = 0;
+	CancelFallbackRespawn(playerid);
 
 	gLastPickupID[playerid] = 0;
 	gLastPickupTick[playerid] = 0;
@@ -273,22 +293,14 @@ public OnPlayerDisconnect(playerid, reason)
 public OnPlayerRequestClass(playerid, classid)
 {
 #pragma unused classid
-	//SetPlayerPos(playerid, 2323.73, 1283.18, 97.60);
-	/*SetPlayerPos(playerid, 1966.1, 1936.1, 127.5);
-	SetPlayerCameraPos(playerid, 1871.3, 1933.6, 127.5);
-	SetPlayerCameraLookAt(playerid, 1966.1, 1936.1, 127.5);*/
-
-	/*if (!gPlayers[playerid][IsLogged])
-	{
-		return 0;
-	}*/
-
 	if (gPlayers[playerid][IsLogged])
 	{
 		// Refresh first: skin, team and spawn point can all have changed since
 		// login (joining a team, /skin, moving house), and this is the only
 		// spawn on the respawn path, so stale info would show as the old skin
-		// or the old position on every death.
+		// or the old position on every death. The client asking means it has
+		// finished dying, so the fallback spawn must not follow this one.
+		CancelFallbackRespawn(playerid);
 		ApplyPlayerSpawnInfo(playerid);
 		SpawnPlayer(playerid);
 	}
@@ -311,6 +323,10 @@ public OnPlayerRequestSpawn(playerid)
 
 public OnPlayerSpawn(playerid)
 {
+	// Spawned, however: a fallback spawn still waiting would spawn a live
+	// player, which makes the client reload the world.
+	CancelFallbackRespawn(playerid);
+
 	if (IsPlayerNPC(playerid) || NPC_IsValid(playerid))
 	{
 		NPC_SetSkin(playerid, 89);
@@ -365,6 +381,12 @@ public OnPlayerSpawn(playerid)
 	{
 		DestroyPropertyInterior(playerid);
 		gPlayers[playerid][InsideProperty] = false;
+	}
+
+	// Back after a gamemode restart: where the mode before left them.
+	if (RestorePlayerAfterRestart(playerid))
+	{
+		return 1;
 	}
 
 	// An admin leaving spectate mode goes back to where they started it.
@@ -502,7 +524,14 @@ public OnNPCDeath(npcid, killerid, WEAPON:reason)
 		return 1;
 	}
 
-	if (killerIsNPC)
+	// A combat gunman stays down whoever got him, crossfire from another
+	// gunman included: the respawn below would stand him back up where he
+	// fell, no longer shooting, and leave him there for the rest of the
+	// mission.
+	new
+		bool: combatNPC = bool: ReleaseCombatNPC(npcid);
+
+	if (killerIsNPC && !combatNPC)
 	{
 		// A bystander NPC caught a stray bullet: bring it back as it was.
 		// Only mission NPCs fight, so nobody gets aimed at anyone here.
@@ -511,10 +540,9 @@ public OnNPCDeath(npcid, killerid, WEAPON:reason)
 		return 1;
 	}
 
-	ReleaseCombatNPC(npcid);
 	NPC_Destroy(npcid);
 
-	if (hasKiller)
+	if (hasKiller && !killerIsNPC)
 	{
 		AbortPlayerTaxiMission(killerid);
 	}
@@ -578,8 +606,9 @@ public OnPlayerDeath(playerid, killerid, WEAPON: reason)
 	// Health is deliberately NOT restored here. Setting it while the client is
 	// still playing its death sequence makes the two sides disagree about
 	// whether the player is alive; OnPlayerSpawn restores it once they actually
-	// are.
-	SetTimerEx("SpawnPlayerDelayed", RESPAWN_DELAY_MS, false, "i", playerid);
+	// are. The client spawns by itself (OnPlayerRequestClass); this is only the
+	// fallback for one that does not (RESPAWN_FALLBACK_MS).
+	ScheduleFallbackRespawn(playerid);
 
 	return 1;
 }

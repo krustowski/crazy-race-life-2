@@ -339,8 +339,15 @@ stock HandleDialogResponse(playerid, dialogid, response, listitem, inputtext[])
 					return 1;
 				}
 
+				if (listitem < 0 || listitem >= MAX_PLAYER_PROPERTIES)
+				{
+					return 1;
+				}
+
+				// The property that row showed (ShowPropertyListDialog), not
+				// the slot of that number
 				new 
-					propertyid = gPlayers[playerid][Properties][listitem];
+					propertyid = gPropertyListIDs[playerid][listitem];
 
 				if (!propertyid)
 				{
@@ -1748,6 +1755,10 @@ stock HandleDialogResponse(playerid, dialogid, response, listitem, inputtext[])
 							return AbortPlayerTaxiMission(playerid);
 						}
 				}
+			}
+		case DIALOG_TAXI_DRIVER_DEAL:
+			{
+				return ProcessTaxiDriverDeal(playerid, response != 0);
 			}
 		case DIALOG_HIGH_SCORES_OPTIONS:
 			{

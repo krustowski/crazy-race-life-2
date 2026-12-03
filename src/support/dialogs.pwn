@@ -168,7 +168,8 @@ enum
 enum
 {
 	DIALOG_TAXI_START_OPTIONS = 0xD0,
-	DIALOG_TAXI_OPTIONS
+	DIALOG_TAXI_OPTIONS,
+	DIALOG_TAXI_DRIVER_DEAL
 }
 
 enum
@@ -450,37 +451,54 @@ stock ShowRaceListDialog(playerid)
 	return ShowPlayerDialog(playerid, DIALOG_RACE_LIST, DIALOG_STYLE_TABLIST_HEADERS, "Race List", stringToPrint, "Join", "Cancel");
 }
 
+// The property each row of a player's DIALOG_PROPERTY_LIST shows, for the
+// response to act on that one.
+new
+	gPropertyListIDs[MAX_PLAYERS][MAX_PLAYER_PROPERTIES];
+
+// The player's personal properties, as gPlayers[playerid][Properties] has
+// them: the slots the property options act on. It used to list them from
+// the database, in its order (ascending id) and with no `occupied` filter,
+// while the response took the row's number as a slot: a house bought into a
+// slot after one with a higher id swapped rows, and its car went to the other
+// house. Now each row's property is kept in gPropertyListIDs.
 stock ShowPropertyListDialog(playerid)
 {
 	new 
 		stringToPrint[512] = "Property Name\tID", 
-		query[128];
+		query[96],
+		rows = 0;
 
-	format(query, sizeof(query), "select id, name from properties where user_id = %d and type = 1", gPlayers[playerid][OrmID]);
-
-	new 
-		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result)
+	for (new i = 0; i < MAX_PLAYER_PROPERTIES; i++)
 	{
-		print(query);
-		print("Database error: cannot fetch player's properties");
-		return 1;
+		gPropertyListIDs[playerid][i] = 0;
 	}
 
-	if (!DB_GetRowCount(result))
-	{
-		print("ShowPropertyListDialog: nothing to load from the database");
-		DB_FreeResultSet(result);
-		return 1;
-	}
-
-	do 
+	for (new i = 0; i < MAX_PLAYER_PROPERTIES; i++)
 	{
 		new 
-			propertyid = DB_GetFieldIntByName(result, "id"),
+			propertyid = gPlayers[playerid][Properties][i],
 			name[64];
 
-		DB_GetFieldStringByName(result, "name", name, sizeof(name));
+		if (!propertyid)
+		{
+			continue;
+		}
+
+		format(query, sizeof(query), "SELECT name FROM properties WHERE id = %d", propertyid);
+
+		new 
+			DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
+
+		if (result)
+		{
+			if (DB_GetRowCount(result))
+			{
+				DB_GetFieldStringByName(result, "name", name, sizeof(name));
+			}
+
+			DB_FreeResultSet(result);
+		}
 
 		format(stringToPrint, sizeof(stringToPrint), "%s\n%s\t%5d", 
 				stringToPrint,
@@ -488,10 +506,13 @@ stock ShowPropertyListDialog(playerid)
 				propertyid
 		      );
 
+		gPropertyListIDs[playerid][rows++] = propertyid;
 	}
-	while (DB_SelectNextRow(result));
 
-	DB_FreeResultSet(result);
+	if (!rows)
+	{
+		return 1;
+	}
 
 	return ShowPlayerDialog(playerid, DIALOG_PROPERTY_LIST, DIALOG_STYLE_TABLIST_HEADERS, "Property List", stringToPrint, "Select", "Cancel");
 }
@@ -521,7 +542,7 @@ stock ShowPortListDialog(playerid)
 			"San Fierro WangCars",
 			"Los Santos Airport",
 			"San Fierro Ship Parkour",
-			"Bone County Parkour (experimental)"
+			"Bone County Parkour"
 			//"Combat #2 (experimental)"
 		);
 
@@ -2482,6 +2503,25 @@ stock ShowDealConfirmationDialog(playerid)
 		);
 
 	return ShowPlayerDialog(playerid, DIALOG_DEAL_CONFIRMATION, DIALOG_STYLE_MSGBOX, "Deal Confirmation", stringToPrint, "Accept", "Decline");
+}
+
+// The NPC taxi driver's offer (modules/taxistop.pwn), with what that amount
+// is worth on the market for comparison.
+stock ShowTaxiDriverDealDialog(playerid, DrugType: type, amount, price)
+{
+	new
+		drugid = _: type - 1,
+		stringToPrint[512];
+
+	GetLocalizedString(playerid, I18N_TAXI_DEAL_OFFER_FMT, stringToPrint, sizeof(stringToPrint));
+	format(stringToPrint, sizeof(stringToPrint), stringToPrint,
+			gDrugz[drugid][DrugName],
+			amount,
+			price,
+			floatround(float(gDrugz[drugid][DrugPrice] * amount) * gBlackMarketRatio)
+		);
+
+	return ShowPlayerDialog(playerid, DIALOG_TAXI_DRIVER_DEAL, DIALOG_STYLE_MSGBOX, "Taxi Driver", stringToPrint, "Buy", "No thanks");
 }
 
 #include "modules/rampage.pwn"

@@ -1,0 +1,320 @@
+/* CrazyRaceLife2's look for these docs: the SA HUD colours, the Pricedown
+   face of the in-game logo, and the showcase blocks on the home page.
+
+   The font and the skyline are the portal gateway's public assets, so they load
+   when the docs are served behind it (/docs/). Under `mkdocs serve` they are
+   missing: Impact stands in for the font, and the skyline mask hides itself. */
+
+@font-face {
+  font-family: "Pricedown";
+  src: url("/assets/pricedown.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root {
+  --crl2-green: #36682c;
+  --crl2-red: #b4191d;
+  --crl2-blue: #323c7f;
+  --crl2-yellow: #e2c063;
+}
+
+/* primary: custom in mkdocs.yml: the header in the logo's blue. */
+:root > * {
+  --md-primary-fg-color: #2b3470;
+  --md-primary-fg-color--light: #3f4a94;
+  --md-primary-fg-color--dark: #1d2352;
+}
+
+.md-header__topic:first-child .md-ellipsis {
+  font-family: "Pricedown", Impact, "Arial Black", sans-serif;
+  font-weight: 400;
+  font-size: 1.15rem;
+  letter-spacing: .02em;
+}
+
+/* ---- the home page hero ---- */
+
+.md-typeset .crl2-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  margin: 0 0 2.2rem;
+  padding: 3rem 2rem 6.2rem;
+  border-radius: 18px;
+  color: #fff;
+  background:
+    linear-gradient(180deg, rgba(8, 10, 32, .8) 0%, rgba(20, 14, 48, .74) 50%, rgba(18, 8, 28, .94) 100%),
+    url("../img/crl2_racing_start.jpg") center 35% / cover;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, .22);
+}
+
+/* The portal's skyline along the bottom edge. */
+.md-typeset .crl2-hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 110px;
+  z-index: -1;
+  background: #07070f;
+  -webkit-mask: url("/assets/skyline.svg") repeat-x left bottom / auto 100%;
+          mask: url("/assets/skyline.svg") repeat-x left bottom / auto 100%;
+}
+
+.md-typeset .crl2-logo {
+  --o: 2.5px;
+  margin: 0 0 .4rem;
+  font-family: "Pricedown", Impact, "Arial Black", sans-serif;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 9vw, 4.6rem);
+  line-height: 1.05;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: #fff;
+  text-shadow:
+    var(--o) 0 #000, calc(-1 * var(--o)) 0 #000, 0 var(--o) #000, 0 calc(-1 * var(--o)) #000,
+    var(--o) var(--o) #000, calc(-1 * var(--o)) var(--o) #000,
+    var(--o) calc(-1 * var(--o)) #000, calc(-1 * var(--o)) calc(-1 * var(--o)) #000;
+}
+.crl2-logo .g { color: var(--crl2-green); }
+.crl2-logo .r { color: var(--crl2-red); }
+.crl2-logo .b { color: var(--crl2-blue); }
+.crl2-logo .y { color: var(--crl2-yellow); }
+
+.md-typeset .crl2-tagline {
+  max-width: 36rem;
+  margin: 0 0 1.2rem;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, .88);
+}
+
+/* The live badge: filled in from the gateway's /api/pulse. */
+.md-typeset .crl2-pulse {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3rem .55rem;
+  margin: 0 0 1.3rem;
+  padding: .35rem .85rem .35rem .7rem;
+  border-radius: 999px;
+  font-size: .72rem;
+  background: rgba(0, 0, 0, .38);
+  border: 1px solid rgba(255, 255, 255, .16);
+  backdrop-filter: blur(6px);
+}
+.md-typeset .crl2-pulse[hidden] { display: none; }
+.md-typeset .crl2-pulse b { font-weight: 700; }
+.md-typeset .crl2-pulse code {
+  color: #fff;
+  background: rgba(255, 255, 255, .14);
+  border-radius: 5px;
+}
+.crl2-dot {
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: #9a9a9a;
+  flex: none;
+}
+.crl2-dot.on {
+  background: #0ca30c;
+  animation: crl2-beat 2s ease-out infinite;
+}
+@keyframes crl2-beat {
+  0% { box-shadow: 0 0 0 0 rgba(12, 163, 12, .7); }
+  80%, 100% { box-shadow: 0 0 0 .5rem rgba(12, 163, 12, 0); }
+}
+
+.md-typeset .crl2-hero p { margin-top: 0; }
+.md-typeset .crl2-hero .md-button {
+  margin: 0 .4rem .5rem 0;
+  color: #fff;
+  border-color: rgba(255, 255, 255, .55);
+  border-radius: 10px;
+}
+.md-typeset .crl2-hero .md-button:hover {
+  background: rgba(255, 255, 255, .14);
+  border-color: #fff;
+}
+.md-typeset .crl2-hero .md-button--primary {
+  color: #111;
+  background: var(--crl2-yellow);
+  border-color: var(--crl2-yellow);
+}
+.md-typeset .crl2-hero .md-button--primary:hover {
+  color: #111;
+  background: #f0d283;
+  border-color: #f0d283;
+}
+
+/* ---- section titles in the mission-title face ---- */
+
+.md-typeset .crl2-section {
+  margin: 2.4rem 0 .4rem;
+  font-family: "Pricedown", Impact, "Arial Black", sans-serif;
+  font-weight: 400;
+  font-size: 1.9rem;
+  letter-spacing: .01em;
+  line-height: 1.1;
+}
+.md-typeset .crl2-lede {
+  margin: 0 0 1.1rem;
+  color: var(--md-default-fg-color--light);
+}
+
+/* ---- feature cards ---- */
+
+.md-typeset .crl2-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr));
+  gap: .9rem;
+  margin: 0 0 1rem;
+}
+.md-typeset .crl2-card {
+  padding: 1rem 1.1rem 1.05rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 14px;
+  background: var(--md-default-bg-color);
+  transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+.md-typeset .crl2-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--md-primary-fg-color--light);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .1);
+}
+.md-typeset .crl2-card > p { margin: 0; }
+.md-typeset .crl2-ico {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  margin-bottom: .6rem;
+  border-radius: 12px;
+  font-size: 1.3rem;
+  background: var(--md-default-fg-color--lightest);
+}
+.md-typeset .crl2-card h3 {
+  margin: 0 0 .3rem;
+  font-size: .92rem;
+  font-weight: 700;
+}
+.md-typeset .crl2-card .crl2-desc {
+  margin: 0 0 .55rem;
+  font-size: .74rem;
+  line-height: 1.55;
+  color: var(--md-default-fg-color--light);
+}
+.md-typeset .crl2-card .crl2-more { margin: 0; font-size: .7rem; }
+.md-typeset .crl2-card code,
+.md-typeset .crl2-step code { white-space: nowrap; }
+
+/* ---- how to join ---- */
+
+.md-typeset .crl2-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: .9rem;
+  margin: 0 0 1rem;
+  counter-reset: crl2-step;
+}
+.md-typeset .crl2-step {
+  position: relative;
+  padding: 1rem 1.1rem 1rem 3.3rem;
+  border-radius: 14px;
+  background: var(--md-code-bg-color);
+  counter-increment: crl2-step;
+}
+.md-typeset .crl2-step::before {
+  content: counter(crl2-step);
+  position: absolute;
+  left: 1rem;
+  top: .9rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: .75rem;
+  color: #111;
+  background: var(--crl2-yellow);
+}
+.md-typeset .crl2-step p {
+  margin: 0;
+  font-size: .74rem;
+}
+.md-typeset .crl2-step strong { display: block; margin-bottom: .15rem; font-size: .8rem; }
+
+/* ---- screenshot gallery ---- */
+
+.md-typeset .crl2-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: .8rem;
+  margin: 0 0 1rem;
+}
+.md-typeset .crl2-shot {
+  position: relative;
+  display: block;
+  /* Material makes figures fit-content, which collapses a lazy image that has
+     not loaded yet to nothing. The grid cell sets the width instead. */
+  width: auto;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #000;
+}
+.md-typeset .crl2-shot p { margin: 0; }
+.md-typeset .crl2-shot img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  transition: transform .45s ease;
+}
+.md-typeset .crl2-shot:hover img { transform: scale(1.045); }
+.md-typeset .crl2-shot figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: none;
+  margin: 0;
+  padding: 1.6rem .8rem .55rem;
+  font-size: .7rem;
+  font-style: normal;
+  text-align: left;
+  color: #fff;
+  background: linear-gradient(0deg, rgba(0, 0, 0, .78), transparent);
+}
+.md-typeset .crl2-shot figcaption b { display: block; font-size: .78rem; }
+
+/* ---- the portal teaser ---- */
+
+.md-typeset .crl2-portal {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 1.4rem;
+  align-items: center;
+  margin: 0 0 1rem;
+}
+.md-typeset .crl2-portal img {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .2);
+}
+.md-typeset .crl2-portal ul { margin-top: .4rem; }
+
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .crl2-hero { padding: 2rem 1.2rem 5rem; border-radius: 14px; }
+  .md-typeset .crl2-portal { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crl2-dot.on { animation: none; }
+  .md-typeset .crl2-card,
+  .md-typeset .crl2-shot img { transition: none; }
+}

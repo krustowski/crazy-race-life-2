@@ -146,7 +146,7 @@ When you set a team colour:
 
 ### Data & integration
 
-`gPlayers[playerid][TeamID]` holds the team id; `main.pwn` and `modules/player.pwn` write it (see [Player Core](player.md)). `gTeams[]` is read by `support/pickups.pwn` (pickups and menus), `support/dialogs.pwn` (account dialog), `modules/player.pwn` (join, salary, login colour), `modules/npcs.pwn` (NPC marker colours) and `main.pwn` (spawn, team chat, menus). `real.pwn` reads `teams.color` straight from the database for the druggery zones, and so does the map UI in `utils/mapui`. Tables: `teams` and `team_coords`, see [Database Schema](../database.md).
+`gPlayers[playerid][TeamID]` holds the team id; `main.pwn` and `modules/player.pwn` write it (see [Player Core](player.md)). `gTeams[]` is read by `support/pickups.pwn` (pickups and menus), `support/dialogs.pwn` (account dialog), `modules/player.pwn` (join, salary, login colour), `modules/npcs.pwn` (NPC marker colours) and `main.pwn` (spawn, team chat, menus). `real.pwn` reads `teams.color` straight from the database for the druggery zones, and so does the portal's map UI (`mapui` in crl2-web-portal). Tables: `teams` and `team_coords`, see [Database Schema](../database.md).
 
 ## Notes
 

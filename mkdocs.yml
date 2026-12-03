@@ -8,13 +8,13 @@ theme:
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: indigo
+      primary: custom
       toggle:
         icon: material/weather-night
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: indigo
+      primary: custom
       toggle:
         icon: material/weather-sunny
         name: Switch to light mode
@@ -27,8 +27,17 @@ theme:
     - search.suggest
     - content.code.copy
 
+# The CRL2 look (SA HUD colours, the Pricedown logo face) and the home page's
+# showcase and live server badge. See docs/assets/stylesheets/crl2.css.
+extra_css:
+  - assets/stylesheets/crl2.css
+extra_javascript:
+  - assets/javascripts/crl2.js
+
 markdown_extensions:
   - tables
+  - attr_list
+  - md_in_html
   - toc:
       permalink: true
   - admonition

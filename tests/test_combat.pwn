@@ -1,9 +1,11 @@
 //
 //  test_combat.pwn
 //
-//  One full run of the outdoor Rockshore mission. Each run creates its two
-//  dozen gunmen for real, and a destroyed NPC only leaves on a later tick, so
-//  more runs would bring the suite near the server's NPC limit (maxnpc).
+//  One full run of the outdoor Rockshore mission, and two cases where an NPC
+//  create fails. A run creates its two dozen gunmen for real, and a destroyed
+//  NPC only leaves on a later tick, so more runs would bring the suite near
+//  the server's NPC limit (maxnpc). The failing cases cost one NPC each, the
+//  one that takes the name.
 //
 
 #define COMBAT_TEST_MISSION_ID	4
@@ -82,6 +84,84 @@ stock FindBriefcaseMan(missionid)
 	}
 
 	return INVALID_NPC_ID;
+}
+
+// NPC_Create() fails on a name that is still taken, so taking the name the
+// next combat NPC with this prefix would get makes its create fail for real.
+// The caller destroys the returned blocker.
+stock BlockNextCombatNPCName(const prefix[])
+{
+	new
+		name[MAX_PLAYER_NAME];
+
+	format(name, sizeof(name), "[NPC]%s%d", prefix, gCombatNPCSeq);
+	return NPC_Create(name);
+}
+
+Test: CombatNPCCreateFails()
+{
+	TEST_START("CombatNPCCreateFails");
+
+	new
+		blocker = BlockNextCombatNPCName("combat"),
+		bool: blocked = NPC_IsValid(blocker);
+
+	ASSERT_TRUE(blocked);
+
+	// open.mp's NPC_Create answers a failure with INVALID_PLAYER_ID, not
+	// INVALID_NPC_ID; either way the caller gets INVALID_NPC_ID
+	// (INVALID_NPC_ID is "(-1)", which the ASSERT macros cannot take)
+	new
+		npcid = CreateCombatNPC(0, "combat", 0, 2650.0, 795.0, 5.32),
+		bool: refused = (npcid == INVALID_NPC_ID),
+		bool: slotUntouched = (gCombatNPC[0] == INVALID_NPC_ID);
+
+	ASSERT_TRUE(refused);
+	ASSERT_TRUE(slotUntouched);
+
+	if (blocked)
+	{
+		NPC_Destroy(blocker);
+	}
+
+	TEST_END("CombatNPCCreateFails");
+}
+
+Test: CombatMissionNeedsBriefcaseMan()
+{
+	TEST_START("CombatMissionNeedsBriefcaseMan");
+
+	new
+		playerid = CreateTestPlayer();
+
+	gCombatOccupant = INVALID_PLAYER_ID;
+
+	// Short of NPC slots, the briefcase man is the one NPC the mission cannot
+	// do without. His row is made first, so nothing else has been made when
+	// his create fails and the mission gives up.
+	new
+		blocker = BlockNextCombatNPCName("bcman"),
+		bool: blocked = NPC_IsValid(blocker);
+
+	ASSERT_TRUE(blocked);
+
+	SetCombatMission(playerid, COMBAT_TEST_MISSION_ID);
+
+	ASSERT_FALSE(gCombatMission[playerid][Active]);
+	ASSERT_FALSE(gPlayers[playerid][InMinigame]);
+	ASSERT_EQ(gCombatOccupant, INVALID_PLAYER_ID);
+	ASSERT_EQ(CountCombatNPCs(), 0);
+	ASSERT_EQ(CountCombatPickups(TYPE_BRIEFCASE), 0);
+	ASSERT_EQ(gCombatVehicles[0], INVALID_VEHICLE_ID);
+
+	if (blocked)
+	{
+		NPC_Destroy(blocker);
+	}
+
+	DestroyTestPlayer(playerid);
+
+	TEST_END("CombatMissionNeedsBriefcaseMan");
 }
 
 Test: CombatMissionRun()
@@ -180,6 +260,9 @@ Test: CombatMissionRun()
 		bool: foundMan = (man != INVALID_NPC_ID);
 
 	ASSERT_TRUE(foundMan);
+
+	// Made ahead of the gunmen, so a server short of NPC slots still has him
+	ASSERT_EQ(man, gCombatNPC[0]);
 
 	if (man != INVALID_NPC_ID)
 	{

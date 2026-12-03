@@ -257,7 +257,7 @@ stock CheckCombatPickup(playerid, pickupid)
 
 // Creates one armed combat NPC for array slot `slot`. Returns INVALID_NPC_ID
 // (leaving the slot untouched) when the slots are exhausted or the NPC
-// component refuses the create.
+// component refuses the create (the server's maxnpc is used up).
 stock CreateCombatNPC(slot, const prefix[], interior, Float: X, Float: Y, Float: Z)
 {
 	if (slot >= MAX_COMBAT_NPCS)
@@ -271,10 +271,12 @@ stock CreateCombatNPC(slot, const prefix[], interior, Float: X, Float: Y, Float:
 
 	format(npc_name, sizeof(npc_name), "[NPC]%s%d", prefix, gCombatNPCSeq++);
 
-	new 
+	new
 		npcid = NPC_Create(npc_name);
 
-	if (npcid == INVALID_NPC_ID)
+	// open.mp's NPC_Create returns INVALID_PLAYER_ID when it fails, not the
+	// documented INVALID_NPC_ID (r2 samp returns that one)
+	if (!NPC_IsValid(npcid))
 	{
 		printf("Combat: NPC_Create failed for %s", npc_name);
 		return INVALID_NPC_ID;
@@ -319,8 +321,10 @@ stock PrepareCombatInterior(playerid, missionid)
 	new 
 		query[256];
 
-	// ORDER BY id: a ROOF row fills in the EXIT pickups created before it.
-	format(query, sizeof(query), "SELECT type, x, y, z, interior, target_x, target_y, target_z, IFNULL(target_interior, -1) AS target_interior FROM combat_coords WHERE mission_id = %d ORDER BY id", missionid);
+	// The NPC_MAN row first: when the server is short of NPC slots, the
+	// gunmen go without, not the briefcase man the mission ends at. Then by
+	// id: a ROOF row fills in the EXIT pickups created before it.
+	format(query, sizeof(query), "SELECT type, x, y, z, interior, target_x, target_y, target_z, IFNULL(target_interior, -1) AS target_interior FROM combat_coords WHERE mission_id = %d ORDER BY type = %d DESC, id", missionid, COMBAT_COORD_NPC_MAN);
 
 	new 
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
@@ -433,14 +437,21 @@ stock PrepareCombatInterior(playerid, missionid)
 					new 
 						id = CreateCombatNPC(npcid, "bcman", interior, X, Y, Z);
 
-					if (id != INVALID_NPC_ID)
+					// Without him the briefcases cannot be handed in, so the
+					// mission does not start. His row comes first, so nothing
+					// else has been created yet.
+					if (id == INVALID_NPC_ID)
 					{
-						SetPlayerMarkerForPlayer(playerid, id, COLOR_YELLOW);
-
-						gCombatMission[playerid][TimerBriefcaseMan] = Timer: SetTimerEx("CheckBriefcaseManProximity", 2000, true, "i,i", playerid, id);
-
-						gCombatNPC[npcid++] = id;
+						DB_FreeResultSet(result);
+						printf("Combat mission %d: no NPC slot left for the briefcase man", missionid);
+						return 0;
 					}
+
+					SetPlayerMarkerForPlayer(playerid, id, COLOR_YELLOW);
+
+					gCombatMission[playerid][TimerBriefcaseMan] = Timer: SetTimerEx("CheckBriefcaseManProximity", 2000, true, "i,i", playerid, id);
+
+					gCombatNPC[npcid++] = id;
 				}
 			case COMBAT_COORD_DOOR:
 				{

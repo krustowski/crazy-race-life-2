@@ -498,7 +498,7 @@ stock SetTaxiMissionCustomer(playerid)
 	new
 		npcid = NPC_Create(npc_name);
 
-	if (npcid == INVALID_NPC_ID)
+	if (!NPC_IsValid(npcid))
 	{
 		print(npc_name);
 		SendClientMessageLocalized(playerid, I18N_TAXI_MISS_TOO_MANY_CUSTOMERS);

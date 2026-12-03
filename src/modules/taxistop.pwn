@@ -7,7 +7,7 @@
 //  taxistop.pwn
 //  Rides in the ambient NPC taxis (npcs.pwn): calling a taxi on the phone
 //  navigates the player to the nearest stop, and the driver tells a passenger
-//  where he pulls up next.
+//  where he pulls up next. Now and then he deals drugz on the side.
 //
 
 #define MAX_TAXI_STOPS				256
@@ -27,6 +27,15 @@
 #define TAXI_STOP_CP_SIZE			3.0
 
 #define TAXI_RIDE_TICK_MS			1000
+
+// On this share of rides (percent) the driver offers the passenger drugz,
+// this many ride ticks after they got in: up to TAXI_DEAL_MAX_AMOUNT units of
+// one of sTaxiDealDrugs[], at the market price (drug_prices.price times
+// gBlackMarketRatio) times the markup. He doesn't deal to the police.
+#define TAXI_DEAL_CHANCE			20
+#define TAXI_DEAL_DELAY_TICKS		5
+#define TAXI_DEAL_MAX_AMOUNT		10
+#define TAXI_DEAL_MARKUP			1.5
 
 enum TaxiStop
 {
@@ -56,8 +65,28 @@ enum TaxiPassenger
 	RideNextStop,
 	RideLastETA,
 
-	Timer: RideTimer
+	Timer: RideTimer,
+
+	// The driver's drug deal: ride ticks until he offers it (-1: not this
+	// ride), then what he offers and for how much until the passenger answers
+	// (DealAmount 0: no offer open)
+	DealTicks,
+	DrugType: DealDrug,
+	DealAmount,
+	DealPrice
 }
+
+// What the driver deals: the drugz, none of the smoking supplies
+static const DrugType: sTaxiDealDrugs[] =
+{
+	TYPE_ZAZA,
+	TYPE_JOINT,
+	TYPE_COCAINE,
+	TYPE_HEROIN,
+	TYPE_METH,
+	TYPE_FENT,
+	TYPE_PCP
+};
 
 new
 	gTaxiStops[MAX_TAXI_STOPS][TaxiStop],
@@ -99,6 +128,12 @@ public UpdateTaxiRide(playerid)
 	if (eta == -1)
 	{
 		return StopTaxiRide(playerid);
+	}
+
+	// A few ticks into the ride, the driver may have something for sale
+	if (gTaxiPassenger[playerid][DealTicks] > 0 && --gTaxiPassenger[playerid][DealTicks] == 0)
+	{
+		OfferTaxiDriverDeal(playerid);
 	}
 
 	// Counting down until the cab gets there, then a whole loop again
@@ -432,6 +467,11 @@ stock StartTaxiRide(playerid, vehicleid)
 	SendClientMessageLocalized(playerid, I18N_TAXI_RIDE_WELCOME);
 	SendTaxiNextStopMessage(playerid, stopid);
 
+	if (random(100) < TAXI_DEAL_CHANCE && gPlayers[playerid][TeamID] != TEAM_POLICE)
+	{
+		gTaxiPassenger[playerid][DealTicks] = TAXI_DEAL_DELAY_TICKS;
+	}
+
 	return 1;
 }
 
@@ -445,6 +485,101 @@ stock StopTaxiRide(playerid)
 
 	gTaxiPassenger[playerid][RideTaxi] = -1;
 	gTaxiPassenger[playerid][RideNextStop] = -1;
+
+	// Out of the cab, the deal is off
+	if (gTaxiPassenger[playerid][DealAmount] && GetPlayerDialogID(playerid) == DIALOG_TAXI_DRIVER_DEAL)
+	{
+		HidePlayerDialog(playerid);
+	}
+
+	return ClearTaxiDriverDeal(playerid);
+}
+
+//
+//  The driver's deal.
+//
+
+// What the driver asks for <amount> units: the market price with his markup,
+// and never less than $1.
+stock GetTaxiDealPrice(DrugType: type, amount)
+{
+	new
+		price = floatround(float(gDrugz[_: type - 1][DrugPrice] * amount) * gBlackMarketRatio * TAXI_DEAL_MARKUP);
+
+	return max(price, 1);
+}
+
+// The ride tick's offer: a random amount of one of sTaxiDealDrugs[]. He keeps
+// it to himself this ride when the passenger has another dialog open.
+stock OfferTaxiDriverDeal(playerid)
+{
+	gTaxiPassenger[playerid][DealTicks] = -1;
+
+	if (GetPlayerDialogID(playerid) != INVALID_DIALOG_ID)
+	{
+		return 0;
+	}
+
+	new
+		DrugType: type = sTaxiDealDrugs[random(sizeof(sTaxiDealDrugs))],
+		amount = 1 + random(TAXI_DEAL_MAX_AMOUNT),
+		price = GetTaxiDealPrice(type, amount);
+
+	gTaxiPassenger[playerid][DealDrug] = type;
+	gTaxiPassenger[playerid][DealAmount] = amount;
+	gTaxiPassenger[playerid][DealPrice] = price;
+
+	SendClientMessageLocalized(playerid, I18N_TAXI_DEAL_PSST);
+
+	return ShowTaxiDriverDealDialog(playerid, type, amount, price);
+}
+
+// The passenger's answer to the offer (DIALOG_TAXI_DRIVER_DEAL). The money
+// goes nowhere: the driver is an NPC.
+stock ProcessTaxiDriverDeal(playerid, bool: accepted)
+{
+	new
+		DrugType: type = gTaxiPassenger[playerid][DealDrug],
+		amount = gTaxiPassenger[playerid][DealAmount],
+		price = gTaxiPassenger[playerid][DealPrice];
+
+	// One answer per offer. StopTaxiRide() has already cleared the offer of
+	// a passenger who got out, so a late answer buys nothing.
+	ClearTaxiDriverDeal(playerid);
+
+	if (amount <= 0 || type <= DrugType: TYPE_NONE || _: type > MAX_DRUG_TYPES)
+	{
+		return 0;
+	}
+
+	if (!accepted)
+	{
+		return SendClientMessageLocalized(playerid, I18N_TAXI_DEAL_DECLINED);
+	}
+
+	if (GetPlayerMoney(playerid) < price)
+	{
+		return SendClientMessageLocalized(playerid, I18N_TAXI_DEAL_NO_MONEY);
+	}
+
+	GivePlayerMoney(playerid, -price);
+	gPlayers[playerid][Drugs][_: type - 1] += amount;
+
+	new
+		stringToPrint[144];
+
+	GetLocalizedString(playerid, I18N_TAXI_DEAL_DONE_FMT, stringToPrint, sizeof(stringToPrint));
+	format(stringToPrint, sizeof(stringToPrint), stringToPrint, amount, gDrugz[_: type - 1][DrugName], price);
+
+	return SendClientMessage(playerid, COLOR_ORANGE, stringToPrint);
+}
+
+stock ClearTaxiDriverDeal(playerid)
+{
+	gTaxiPassenger[playerid][DealTicks] = -1;
+	gTaxiPassenger[playerid][DealDrug] = DrugType: TYPE_NONE;
+	gTaxiPassenger[playerid][DealAmount] = 0;
+	gTaxiPassenger[playerid][DealPrice] = 0;
 
 	return 1;
 }

@@ -2,7 +2,8 @@
 //  test_taxistop.pwn
 //  Where an ambient taxi is along its loop of recordings, and so when it pulls
 //  up at its stops. A test NPC stands in for the taxi driver; the driver is
-//  never really driving, the loop clock is all made up.
+//  never really driving, the loop clock is all made up. And the drugz the
+//  driver deals to a passenger on the side.
 //
 
 #define TAXI_TEST_IDX		0
@@ -105,4 +106,111 @@ Test: TaxiStopSchedule()
 	DestroyTestPlayer(driverid);
 
 	TEST_END("TaxiStopSchedule");
+}
+
+// The offer the driver has made <playerid>, as OfferTaxiDriverDeal() leaves it
+stock SetUpTaxiDriverDeal(playerid, DrugType: type, amount, price)
+{
+	gTaxiPassenger[playerid][DealTicks] = -1;
+	gTaxiPassenger[playerid][DealDrug] = type;
+	gTaxiPassenger[playerid][DealAmount] = amount;
+	gTaxiPassenger[playerid][DealPrice] = price;
+
+	return 1;
+}
+
+Test: TaxiDriverDeal()
+{
+	TEST_START("TaxiDriverDeal");
+
+	new
+		playerid = CreateTestPlayer(),
+		price = gDrugz[COCAINE][DrugPrice];
+
+	gDrugz[COCAINE][DrugPrice] = 100;
+	gBlackMarketRatio = 1.0;
+	gPlayers[playerid][Drugs][COCAINE] = 0;
+
+	// The market price with his markup, and never for nothing
+	ASSERT_EQ(GetTaxiDealPrice(TYPE_COCAINE, 4), 600);
+
+	gDrugz[COCAINE][DrugPrice] = 1;
+	gBlackMarketRatio = MARKET_RATIO_MIN;
+	ASSERT_EQ(GetTaxiDealPrice(TYPE_COCAINE, 1), 1);
+
+	gDrugz[COCAINE][DrugPrice] = 100;
+	gBlackMarketRatio = 1.0;
+
+	// Busy with another dialog, he keeps it to himself
+	ResetTaxiPassenger(playerid);
+	ShowPlayerDialog(playerid, DIALOG_DEAL_CONFIRMATION, DIALOG_STYLE_MSGBOX, "Test", "Test", "OK", "");
+	OfferTaxiDriverDeal(playerid);
+	ASSERT_EQ(gTaxiPassenger[playerid][DealAmount], 0);
+	HidePlayerDialog(playerid);
+
+	// Otherwise some of the drugz he carries, at his price
+	OfferTaxiDriverDeal(playerid);
+
+	new
+		DrugType: type = gTaxiPassenger[playerid][DealDrug],
+		amount = gTaxiPassenger[playerid][DealAmount];
+
+	ASSERT_TRUE(amount >= 1 && amount <= TAXI_DEAL_MAX_AMOUNT);
+	ASSERT_TRUE(type != TYPE_TOBACCO && type != TYPE_PAPER && type != TYPE_LIGHTER);
+	ASSERT_TRUE(_: type > 0 && _: type <= MAX_DRUG_TYPES);
+	ASSERT_EQ(gTaxiPassenger[playerid][DealPrice], GetTaxiDealPrice(type, amount));
+	ASSERT_EQ(GetPlayerDialogID(playerid), DIALOG_TAXI_DRIVER_DEAL);
+
+	// Out of the cab the offer is off, and an answer after that buys nothing
+	StopTaxiRide(playerid);
+	ASSERT_EQ(gTaxiPassenger[playerid][DealAmount], 0);
+
+	new
+		const noDialog = INVALID_DIALOG_ID;
+
+	ASSERT_EQ(GetPlayerDialogID(playerid), noDialog);
+
+	ResetPlayerMoney(playerid);
+	GivePlayerMoney(playerid, 1000);
+
+	ProcessTaxiDriverDeal(playerid, true);
+	ASSERT_EQ(GetPlayerMoney(playerid), 1000);
+
+	// Declined
+	SetUpTaxiDriverDeal(playerid, TYPE_COCAINE, 4, 600);
+	ProcessTaxiDriverDeal(playerid, false);
+	ASSERT_EQ(GetPlayerMoney(playerid), 1000);
+	ASSERT_EQ(gPlayers[playerid][Drugs][COCAINE], 0);
+	ASSERT_EQ(gTaxiPassenger[playerid][DealAmount], 0);
+
+	// Short of cash
+	ResetPlayerMoney(playerid);
+	GivePlayerMoney(playerid, 599);
+
+	SetUpTaxiDriverDeal(playerid, TYPE_COCAINE, 4, 600);
+	ProcessTaxiDriverDeal(playerid, true);
+	ASSERT_EQ(GetPlayerMoney(playerid), 599);
+	ASSERT_EQ(gPlayers[playerid][Drugs][COCAINE], 0);
+
+	// Paid for, and once only
+	GivePlayerMoney(playerid, 401);
+
+	SetUpTaxiDriverDeal(playerid, TYPE_COCAINE, 4, 600);
+	ProcessTaxiDriverDeal(playerid, true);
+	ASSERT_EQ(GetPlayerMoney(playerid), 400);
+	ASSERT_EQ(gPlayers[playerid][Drugs][COCAINE], 4);
+
+	ProcessTaxiDriverDeal(playerid, true);
+	ASSERT_EQ(GetPlayerMoney(playerid), 400);
+	ASSERT_EQ(gPlayers[playerid][Drugs][COCAINE], 4);
+
+	gDrugz[COCAINE][DrugPrice] = price;
+	gBlackMarketRatio = MARKET_RATIO_EQULIBRIUM;
+
+	gPlayers[playerid][Drugs][COCAINE] = 0;
+	ResetTaxiPassenger(playerid);
+	ResetPlayerMoney(playerid);
+	DestroyTestPlayer(playerid);
+
+	TEST_END("TaxiDriverDeal");
 }

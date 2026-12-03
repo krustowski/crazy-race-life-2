@@ -236,6 +236,36 @@ new advertList[][PlayerLocale][] =
 		"[ TIP ] Hrajes HD (widescreen) verzi GTA SA? Napis /hd a hodiny se presunou tak, aby sedely do tveho HUD",
 		"[ TIP ] Igras HD (widescreen) verziju GTA SA? Upisi /hd i sat ce se pomjeriti da odgovara tvom HUD-u"
 	},
+	{
+		"[ NEW ] Race prizes: the winner takes it all, a solo run pays 60%. Beat the record shown at the start and the prize doubles!",
+		"[ NOVINKA ] Odmeny v zavodech: vitez bere vse, jizda bez soupere da 60%. Prekonej rekord ze startu a odmena se zdvojnasobi!",
+		"[ NOVO ] Nagrade u utrkama: pobjednik nosi sve, voznja bez protivnika daje 60%. Obori rekord sa starta i nagrada se duplira!"
+	},
+	{
+		"[ NEW ] When somebody starts a race, everyone hears about it and has 20 seconds to join with /race. Don't race alone!",
+		"[ NOVINKA ] Kdyz nekdo zahaji zavod, dozvi se to vsichni a maji 20 sekund na prihlaseni pres /race. Nejezdi sam!",
+		"[ NOVO ] Kad neko pokrene utrku, svi to saznaju i imaju 20 sekundi da se prijave preko /race. Ne utrkuj se sam!"
+	},
+	{
+		"[ NEW ] The Bone County Parkour Park has its own race! Grab a bike at the start (/port) and ride the Bike Challenge from /race",
+		"[ NOVINKA ] Bone County Parkour Park ma vlastni zavod! Vezmi si kolo na startu (/port) a jed Bike Challenge z /race",
+		"[ NOVO ] Bone County Parkour Park ima svoju utrku! Uzmi bicikl na startu (/port) i vozi Bike Challenge iz /race"
+	},
+	{
+		"[ NEW ] Psst... NPC taxi drivers sometimes offer their passengers drugz - pricier than the market, and never to the police",
+		"[ NOVINKA ] Psst... NPC taxikari obcas nabidnou pasazerum drogy - drazsi nez na trhu, a policii nikdy",
+		"[ NOVO ] Psst... NPC taksisti ponekad ponude putnicima droge - skuplje nego na trzistu, a policiji nikad"
+	},
+	{
+		"[ NEW ] The server can now restart without kicking you: you stay logged in, your progress is saved and you're put back where you were",
+		"[ NOVINKA ] Server se ted umi restartovat bez vyhozeni: zustanes prihlaseny, postup se ulozi a vratis se tam, kde jsi byl",
+		"[ NOVO ] Server se sada moze restartovati bez izbacivanja: ostajes prijavljen, napredak se cuva i vracas se gdje si bio"
+	},
+	{
+		"[ NEW ] Another $1.5M Pumpkin has been hidden in Bone County. Look high up among the desert rocks!",
+		"[ NOVINKA ] V Bone County byla schovana dalsi Pumpkin soska za 1.5M dolaru. Hledej vysoko mezi skalami v pousti!",
+		"[ NOVO ] U Bone Countyju je sakriven jos jedan Pumpkin vrijedan $1.5M. Trazi visoko medju pustinjskim stijenama!"
+	},
 	//
 	//  Coming soon
 	//
@@ -258,11 +288,6 @@ new advertList[][PlayerLocale][] =
 		"[ SOON ] Combat missions are in testing: grab briefcases from armed gangs, like in the new Sherman Dam heist, then escape by chopper",
 		"[ CHYSTAME ] Testujeme bojove mise: seber kufriky ozbrojenym gangum, treba v nove misi na Sherman Dam, a unikni vrtulnikem",
 		"[ USKORO ] Testiramo borbene misije: pokupi kofere od naoruzanih bandi, kao u novoj pljacki na Sherman Dam, i pobjegni helikopterom"
-	},
-	{
-		"[ SOON ] A second parkour course is being built in Bone County. Until then, try the San Fierro Ship Parkour from /port",
-		"[ CHYSTAME ] V Bone County stavime druhou parkourovou trat. Do te doby zkus San Fierro Ship Parkour z /port",
-		"[ USKORO ] U Bone Countyju gradimo drugu parkour stazu. Do tada probaj San Fierro Ship Parkour iz /port"
 	},
 	//
 	//  Endtip

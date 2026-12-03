@@ -276,6 +276,74 @@ stock DestroyDeathMoneyPickup(i)
 	return 1;
 }
 
+// A money bag is as high above the ground as a standing player's position.
+#define DEATH_BAG_ABOVE_GROUND		1.0
+// Higher than this above where the bag would go is in the air: a jump or a
+// step is not.
+#define DEATH_BAG_IN_THE_AIR		1.0
+
+new
+	bool: gGroundZMissing;
+
+// The ground at x, y: the topmost collision surface in r2 samp's height map
+// (SAMP.CFG heightmap), which its databases give as ground_z(x, y) in SQL.
+// A database function rather than a native, so that the gamemode still
+// loads on open.mp: there the first query fails, and nothing is asked again.
+stock bool: FindGroundZ(Float: x, Float: y, &Float: z)
+{
+	if (gGroundZMissing)
+	{
+		return false;
+	}
+
+	new
+		query[96];
+
+	format(query, sizeof(query), "SELECT IFNULL(ground_z(%f, %f), -10000.0) AS z", x, y);
+
+	new
+		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
+
+	if (!result)
+	{
+		gGroundZMissing = true;
+		print("No ground_z() in SQL (not r2 samp): money bags stay where players die");
+		return false;
+	}
+
+	new
+		Float: ground = DB_GetFieldFloatByName(result, "z");
+
+	DB_FreeResultSet(result);
+
+	// NULL: no height map, or no surface there.
+	if (ground < -9999.0)
+	{
+		return false;
+	}
+
+	z = ground;
+	return true;
+}
+
+// Where a dead player's money bag goes, given the top surface under them:
+// down to it from the air (a fall, a shot-down plane), where they died
+// otherwise. A player below the top surface is under a bridge, a roof or a
+// tunnel's ceiling, which is no ground of theirs. Over the sea the map has
+// its bed, and the bag floats on the water instead.
+stock Float: GetDeathBagZ(Float: z, Float: ground)
+{
+	if (ground < 0.0)
+	{
+		ground = 0.0;
+	}
+
+	new
+		Float: bag = ground + DEATH_BAG_ABOVE_GROUND;
+
+	return (z > bag + DEATH_BAG_IN_THE_AIR) ? bag : z;
+}
+
 stock CreateDeathMoneyPickup(playerid)
 {
 	if (GetPlayerMoney(playerid) > 0)
@@ -283,9 +351,16 @@ stock CreateDeathMoneyPickup(playerid)
 		new
 			Float: X,
 			Float: Y,
-			Float: Z;
+			Float: Z,
+			Float: ground;
 
 		GetPlayerPos(playerid, X, Y, Z);
+
+		// The height map is of the world outside: an interior has none.
+		if (!GetPlayerInterior(playerid) && FindGroundZ(X, Y, ground))
+		{
+			Z = GetDeathBagZ(Z, ground);
+		}
 
 		if (gDeathMoneyPickupsPointer == MAX_DEATH_MONEY_PICKUPS)
 		{

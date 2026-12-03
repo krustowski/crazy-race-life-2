@@ -88,3 +88,45 @@ Test: DeathMoneyPickups()
 
 	TEST_END("DeathMoneyPickups");
 }
+
+Test: DeathBagZ()
+{
+	TEST_START("DeathBagZ");
+
+	// (The ASSERT macros split their arguments at commas: locals first)
+	new
+		Float: fromTheAir = GetDeathBagZ(150.0, 100.0),
+		Float: standing = GetDeathBagZ(101.0, 100.0),
+		Float: jumping = GetDeathBagZ(101.8, 100.0),
+		Float: underBridge = GetDeathBagZ(12.0, 40.0),
+		Float: overSea = GetDeathBagZ(80.0, -30.0),
+		Float: swimming = GetDeathBagZ(0.2, -30.0);
+
+	// From the air down to the ground, a standing player's height above it
+	ASSERT_FLOAT_EQ(fromTheAir, 101.0);
+	// On the ground, or a jump above it: where they died
+	ASSERT_FLOAT_EQ(standing, 101.0);
+	ASSERT_FLOAT_EQ(jumping, 101.8);
+	// Below the map's top surface is under a bridge, a roof or a ceiling
+	ASSERT_FLOAT_EQ(underBridge, 12.0);
+	// The map has the sea's bed: the bag floats on the water
+	ASSERT_FLOAT_EQ(overSea, 1.0);
+	ASSERT_FLOAT_EQ(swimming, 0.2);
+
+	// ground_z() is r2 samp's: open.mp has none, and then nothing is found
+	// (nor asked for again). Found, it is on the map.
+	new
+		Float: ground = -12345.0,
+		bool: found = FindGroundZ(-281.0, 2170.9, ground),
+		bool: again = FindGroundZ(-281.0, 2170.9, ground);
+
+	new
+		bool: untouched = found || ground == -12345.0,
+		bool: onTheMap = !found || (ground > 100.0 && ground < 120.0);
+
+	ASSERT_TRUE(found == again);
+	ASSERT_TRUE(untouched);
+	ASSERT_TRUE(onTheMap);
+
+	TEST_END("DeathBagZ");
+}

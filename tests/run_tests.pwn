@@ -54,11 +54,14 @@ main()
 	
 	RUN_TEST(PickupCreate);
 	RUN_TEST(DeathMoneyPickups);
+	RUN_TEST(DeathBagZ);
     
 	RUN_TEST(PlayerConnect);
 	RUN_TEST(PlayerRegistration);
 	RUN_TEST(PlayerDealConfirmation);
 	RUN_TEST(PlayerSaveAndLoad);
+	RUN_TEST(RespawnFallback);
+	RUN_TEST(RestartKeepsPlayers);
 
 	RUN_TEST(BlackMarketRatioTrend);
 	RUN_TEST(BlackMarketRatioBounds);
@@ -92,6 +95,7 @@ main()
 
 	RUN_TEST(PrizeTypes);
 	RUN_TEST(PrizesLoadAndPayOut);
+	RUN_TEST(PrizesSeeded);
 
 	RUN_TEST(GasStationsLoadFromDB);
 	RUN_TEST(GasStationRangeAndPumping);
@@ -108,15 +112,21 @@ main()
 
 	RUN_TEST(RealEstateOwnership);
 	RUN_TEST(TaxiStopSchedule);
+	RUN_TEST(TaxiDriverDeal);
 	RUN_TEST(TowModelBonus);
 
 	RUN_TEST(RealEstateAutosave);
+	RUN_TEST(PropertyListPicksListedRow);
+	RUN_TEST(CommercialLabelDropsExpiredLock);
 	RUN_TEST(PlayersAutosave);
 
 	RUN_TEST(RacesLoadFromDB);
 	RUN_TEST(RacePositions);
 	RUN_TEST(RaceCheckpointsToFinish);
+	RUN_TEST(RaceStaleCancelled);
+	RUN_TEST(RacePrizes);
 	RUN_TEST(RaceSaveFromEditor);
+	RUN_TEST(RaceAfkBlocked);
 
 	RUN_TEST(TruckingPointsLoadFromDB);
 	RUN_TEST(TruckingNextDestination);
@@ -131,6 +141,8 @@ main()
 	RUN_TEST(RampageStartAndAbort);
 	RUN_TEST(RampageTimeRunsOut);
 
+	RUN_TEST(CombatNPCCreateFails);
+	RUN_TEST(CombatMissionNeedsBriefcaseMan);
 	RUN_TEST(CombatMissionRun);
 
 	RUN_TEST(AdminLevelByRconAdmin);

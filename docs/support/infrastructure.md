@@ -47,13 +47,13 @@ Owns the `gClockText` and `gClockTextHD` TextDraw handles (declared here; actual
 
 ## Advertisement (`src/support/advert.pwn`, ~300 lines)
 
-`advertList[][PlayerLocale][]` is a localized (English/Czech/Bosnian) table of 45 tip/info/trivia strings grouped by topic (general tips, racing, drugz, housing, teams, missions, police & wanted, trivia, what's new, coming soon, an "endtip"). The "what's new" entries carry a `[ NEW ]` tag (`[ NOVINKA ]`/`[ NOVO ]`) and the "coming soon" ones `[ SOON ]` (`[ CHYSTAME ]`/`[ USKORO ]`). The coming-soon entries announce features that are only stubs or prototypes in the code today (fuel consumption, paid pizza deliveries, phone calls to mechanics and pizza players, combat missions for everyone, the Bone County parkour), so drop each one when its feature ships. Chat lines are cut at 144 characters, and every string in all three locales is shorter than that. `ShowAdvert()`, fired every 2 minutes by `TIMER_SHOW_ADVERT`, picks one random advert index and sends it to every connected player using each player's own `gPlayers[i][Locale]`.
+`advertList[][PlayerLocale][]` is a localized (English/Czech/Bosnian) table of 50 tip/info/trivia strings grouped by topic (general tips, racing, drugz, housing, teams, missions, police & wanted, trivia, what's new, coming soon, an "endtip"). The "what's new" entries carry a `[ NEW ]` tag (`[ NOVINKA ]`/`[ NOVO ]`) and the "coming soon" ones `[ SOON ]` (`[ CHYSTAME ]`/`[ USKORO ]`). The coming-soon entries announce features that are only stubs or prototypes in the code today (fuel consumption, paid pizza deliveries, phone calls to mechanics and pizza players, combat missions for everyone), so drop each one when its feature ships. Chat lines are cut at 144 characters, and every string in all three locales is shorter than that. `ShowAdvert()`, fired every 2 minutes by `TIMER_SHOW_ADVERT`, picks one random advert index and sends it to every connected player using each player's own `gPlayers[i][Locale]`.
 
 **Key functions:**
 
 | Function | Description |
 |---|---|
-| `public ShowAdvert()` (`src/support/advert.pwn:277`) | Sends one random localized advertisement/tip message to every connected player. |
+| `public ShowAdvert()` (`src/support/advert.pwn:302`) | Sends one random localized advertisement/tip message to every connected player. |
 
 ## Used By
 

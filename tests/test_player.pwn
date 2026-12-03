@@ -274,3 +274,123 @@ Test: PlayerSaveAndLoad()
 
 	TEST_END("PlayerSaveAndLoad");
 }
+
+Test: RespawnFallback()
+{
+	TEST_START("RespawnFallback");
+
+	new
+		playerid = CreateTestPlayer();
+
+	// A death (OnPlayerDeath) leaves the fallback spawn waiting
+	ScheduleFallbackRespawn(playerid);
+
+	new
+		first = gRespawnTimer[playerid];
+
+	ASSERT_TRUE(first != 0);
+	ASSERT_TRUE(IsValidTimer(first));
+
+	// Another death replaces it rather than adding one
+	ScheduleFallbackRespawn(playerid);
+
+	new
+		second = gRespawnTimer[playerid];
+
+	ASSERT_TRUE(second != 0);
+	ASSERT_TRUE(second != first);
+	ASSERT_FALSE(IsValidTimer(first));
+
+	// The client spawning by itself (OnPlayerSpawn, OnPlayerRequestClass)
+	// cancels it: spawning a live player is the "Loading..." loop
+	CancelFallbackRespawn(playerid);
+	ASSERT_EQ(gRespawnTimer[playerid], 0);
+	ASSERT_FALSE(IsValidTimer(second));
+
+	// With nothing waiting, the timer's callback spawns nobody
+	SpawnPlayerDelayed(playerid);
+	ASSERT_EQ(gRespawnTimer[playerid], 0);
+
+	DestroyTestPlayer(playerid);
+
+	TEST_END("RespawnFallback");
+}
+
+Test: RestartKeepsPlayers()
+{
+	TEST_START("RestartKeepsPlayers");
+
+	new
+		playerid = CreateTestPlayer(),
+		userid = InsertTestUser("restart_tester"),
+		otherid = InsertTestUser("restart_other");
+
+	format(gPlayers[playerid][Name], MAX_PLAYER_NAME, "restart_tester");
+	gPlayers[playerid][IsLogged] = false;
+	DeletePVar(playerid, PVAR_LOGIN_ORMID);
+
+	// Nobody logged in before: the login dialog, as usual
+	new
+		bool: resumed = ResumePlayerAfterRestart(playerid);
+
+	ASSERT_FALSE(resumed);
+	ASSERT_FALSE(gPlayers[playerid][IsLogged]);
+
+	// Logging in leaves the account in a PVar, which the server keeps
+	// across a gmx
+	gPlayers[playerid][OrmID] = userid;
+	CompletePlayerLogin(playerid);
+
+	new
+		kept = GetPVarInt(playerid, PVAR_LOGIN_ORMID);
+
+	ASSERT_EQ(kept, userid);
+
+	// The new mode logs them in again, no password asked
+	gPlayers[playerid][IsLogged] = false;
+	gPlayers[playerid][OrmID] = 0;
+	resumed = ResumePlayerAfterRestart(playerid);
+	ASSERT_TRUE(resumed);
+	ASSERT_TRUE(gPlayers[playerid][IsLogged]);
+	ASSERT_EQ(gPlayers[playerid][OrmID], userid);
+
+	// Not for an account under another name: that one is forgotten
+	gPlayers[playerid][IsLogged] = false;
+	SetPVarInt(playerid, PVAR_LOGIN_ORMID, otherid);
+	resumed = ResumePlayerAfterRestart(playerid);
+	ASSERT_FALSE(resumed);
+	ASSERT_FALSE(gPlayers[playerid][IsLogged]);
+	kept = GetPVarInt(playerid, PVAR_LOGIN_ORMID);
+	ASSERT_EQ(kept, 0);
+
+	// The spot kept for them goes back, Floats through integer PVars, once
+	new
+		Float: x = 1234.5;
+
+	SetPVarInt(playerid, PVAR_RESTART_X, _: x);
+	SetPVarInt(playerid, PVAR_RESTART_Y, _: x);
+	SetPVarInt(playerid, PVAR_RESTART_Z, _: x);
+	SetPVarInt(playerid, PVAR_RESTART_POS, 1);
+
+	new
+		Float: keptX = Float: GetPVarInt(playerid, PVAR_RESTART_X);
+
+	ASSERT_FLOAT_EQ(keptX, 1234.5);
+
+	new
+		bool: restored = RestorePlayerAfterRestart(playerid),
+		bool: again = RestorePlayerAfterRestart(playerid);
+
+	ASSERT_TRUE(restored);
+	ASSERT_FALSE(again);
+	kept = GetPVarInt(playerid, PVAR_RESTART_X);
+	ASSERT_EQ(kept, 0);
+
+	DeletePVar(playerid, PVAR_LOGIN_ORMID);
+	gPlayers[playerid][IsLogged] = false;
+	DeleteTestUserByID(userid);
+	DeleteTestUserByID(otherid);
+	DestroyTestPlayer(playerid);
+
+	TEST_END("RestartKeepsPlayers");
+}

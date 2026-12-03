@@ -84,8 +84,10 @@ utils/*
 # the portal's make targets, kept out with its sources for now (see Makefile)
 Makefile.local
 
-# local compose override, wired up from .env (see docker/README.md)
+# local compose overrides, wired up from .env (see docker/README.md)
 compose.local.yml
+compose.omp-local.yml
+compose.r2-qemu.yml
 
 # the portal's compose layer and swarm settings, kept out with its sources
 compose.portal.yml

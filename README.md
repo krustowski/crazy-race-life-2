@@ -147,25 +147,6 @@ Live servers:
 *^ Detail of a detached trailer (decomposing in the sea waters). Custom information text is shown until the trailer is reattached back to the truck registered for the mission.*
 
 
-### MapUI (legacy)
-
-MapUI is an util to parse and visualize the database data (coords) on the high-res GTA SA map (source: [reddit](https://www.reddit.com/r/sanandreas/comments/9856u1/high_resolution_map_for_grand_theft_auto_san/)): every place the gamemode puts on the map with its details (race routes and best times, owners, team pay, mission records), map-side stats, and — given the live map — every player and NPC as they move. To run it, go to `utils/mapui` and just run it in console like this:
-
-```shell
-cd utils/mapui && go run .
-```
-
-The MapUI tool is then available at [http://localhost:8082](http://localhost:8082); see [utils/mapui/README.md](utils/mapui/README.md).
-
-![](.github/img/crl2_mapui_detail.jpg)
-
-*^ Detailed tooltip for a commercial property in the MapUI util (legacy).*
-
-### Web portal
-
-MapUI also runs as part of a web portal, together with a stats dashboard (statsui: leaderboards, live server info, RCON for admins) and these docs, behind a gateway where players sign in with their game account. `make portal` runs it locally at [http://127.0.0.1:8070](http://127.0.0.1:8070); `compose.portal.yml`, a layer on `compose.yml`, runs it in containers, and `make stack-deploy` runs it as a Docker swarm stack. Its sources, these Make targets and that compose file are kept out of the repository for now (the targets in a gitignored `Makefile.local`, which `Makefile` includes when present). See [docs/portal.md](docs/portal.md).
-
-
 ## How to build and run
 
 The gamemode runs on an [open.mp](https://open.mp) server, or on r2 samp, which the live server uses. Its NPC drivers are open.mp's server-side NPCs, so a plain SA-MP 0.3.7 server (`samp03svr`) cannot load it: it lacks the `NPC_*` natives.

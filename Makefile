@@ -34,7 +34,7 @@ airline:
 		-Z+ \
 		-i${PWD}/dependencies/omp-stdlib
 
-.PHONY: tests docs docs-check
+.PHONY: tests docs docs-check fmt
 
 # The tests run on ./omp-server against the real natives (NPCs as players) and
 # on a DB built fresh from the migrations. Results land in log.txt; the target
@@ -88,6 +88,18 @@ docs:
 # VERBOSE=1 also lists the references it cannot check.
 docs-check:
 	@python3 -I utils/docscheck/check_line_refs.py $(if $(FIX),--fix) $(if $(VERBOSE),--verbose)
+
+# Formats the Pawn sources (src/, tests/) to the open.mp style guide: tabs,
+# Allman braces, case braces level with their case (the style is described at
+# the top of utils/pawnfmt/pawnfmt.py). Only whitespace changes and no line
+# moves, and a file is written only once the gamemode (plain and DEBUG=1) and
+# the tests compile to the same .amx with it formatted as without. DRY=1
+# lists the files it would change and writes nothing, failing while any are
+# left; DIFF=1 also prints the changes; FILES= picks files or directories.
+PAWNCC_DIR		?= ${HOME}/.config/sampctl/pawn/openmultiplayer/compiler/v3.10.11
+
+fmt:
+	@python3 -I utils/pawnfmt/pawnfmt.py --compiler-dir $(PAWNCC_DIR) $(if $(DRY),--dry-run) $(if $(DIFF),--diff) $(FILES)
 
 # The portal (portal, stats, images, stack-*) is in Makefile.local, kept out of
 # git for now with its sources; its targets exist only where that file does.

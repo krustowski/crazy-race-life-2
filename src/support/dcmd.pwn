@@ -120,8 +120,15 @@ dcmd_afk(playerid, const params[])
 		return SendClientMessageLocalized(playerid, I18N_AFK_CMD_DEATHMATCH_BLOCK);
 	}
 
-	new 
-		stringToPrint[256], 
+	// A racer is frozen on the grid until the countdown ends, and coming back
+	// from AFK unfreezes: /afk twice would let them leave before the start.
+	if (gPlayerRace[playerid][IsRegistered])
+	{
+		return SendClientMessageLocalized(playerid, I18N_AFK_CMD_RACE_BLOCK);
+	}
+
+	new
+		stringToPrint[256],
 		stringID;
 
 	if (!gPlayers[playerid][AFK])

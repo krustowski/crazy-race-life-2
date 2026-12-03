@@ -190,6 +190,9 @@ enum
 	I18N_RACE_INFO_TEXT_FMT,
 	I18N_RACE_DATABASE_ERROR,
 	I18N_RACE_ALREADY_RUNNING,
+	I18N_RACE_FINISHED_PLACE_FMT,
+	I18N_RACE_SOLO_PRIZE_FMT,
+	I18N_RACE_NEW_RECORD_FMT,
 	// Deathmatch
 	I18N_DEATHMATCH_STARTED,
 	I18N_DEATHMATCH_INGAME_BLOCK,
@@ -280,6 +283,11 @@ enum
 	I18N_TAXI_RIDE_WELCOME,
 	I18N_TAXI_RIDE_ARRIVED_FMT,
 	I18N_TAXI_RIDE_NEXT_STOP_FMT,
+	I18N_TAXI_DEAL_PSST,
+	I18N_TAXI_DEAL_OFFER_FMT,
+	I18N_TAXI_DEAL_DECLINED,
+	I18N_TAXI_DEAL_NO_MONEY,
+	I18N_TAXI_DEAL_DONE_FMT,
 	// Trucking
 	I18N_TRUCK_MISS_INFO_FMT,
 	I18N_TRUCK_MISS_COMMISSION_FMT,
@@ -353,7 +361,17 @@ enum
 	// Rampage
 	I18N_RAMPAGE_MISS_TAKEN,
 	// Admin
-	I18N_ADMIN_LVL_SET_NOT_LOGGED
+	I18N_ADMIN_LVL_SET_NOT_LOGGED,
+	// Server restart
+	I18N_SERVER_RESTARTING,
+	I18N_SERVER_RESTARTING_GAMETEXT,
+	I18N_SERVER_RESTARTED_WELCOME,
+	// AFK while racing
+	I18N_AFK_CMD_RACE_BLOCK,
+	I18N_RACE_AFK_BLOCK,
+	// Race start announcement and the stale race cancel
+	I18N_RACE_COUNTDOWN_STARTED_FMT,
+	I18N_RACE_STALE_CANCELLED_FMT
 }
 
 new gI18nMessageColor[] = 
@@ -504,6 +522,9 @@ new gI18nMessageColor[] =
 	COLOR_LIGHTGREEN,
 	COLOR_RED,
 	COLOR_RED,
+	COLOR_LIGHTGREEN,
+	COLOR_YELLOW,
+	COLOR_LIGHTGREEN,
 	// Deathmatch
 	COLOR_YELLOW,
 	COLOR_RED,
@@ -594,6 +615,11 @@ new gI18nMessageColor[] =
 	COLOR_YELLOW,
 	COLOR_YELLOW,
 	COLOR_YELLOW,
+	COLOR_YELLOW,
+	COLOR_INVISIBLE,
+	COLOR_YELLOW,
+	COLOR_RED,
+	COLOR_ORANGE,
 	// Trucking
 	COLOR_INVISIBLE,
 	COLOR_LIGHTGREEN,
@@ -667,6 +693,16 @@ new gI18nMessageColor[] =
 	// Rampage
 	COLOR_ORANGE,
 	// Admin
+	COLOR_RED,
+	// Server restart
+	COLOR_YELLOW,
+	COLOR_YELLOW,
+	COLOR_LIGHTGREEN,
+	// AFK while racing
+	COLOR_RED,
+	COLOR_RED,
+	// Race start announcement and the stale race cancel
+	COLOR_LIGHTGREEN,
 	COLOR_RED
 };
 
@@ -1371,6 +1407,21 @@ new gI18nMessages[][PlayerLocale][MAX_MESSAGE_LEN] =
 		"[ ZAVOD ] Tento zavod je prave v plnem proudu. Zkus se zaregistrovat pozdeji",
 		"[ UTRKA ] Ova utrka je trenutno u toku. Pokusaj se prijaviti kasnije"
 	},
+	{
+		"[ RACE ] %s finished the '%s' race in place %d. Only the winner gets the prize!",
+		"[ ZAVOD ] %s dokoncil zavod '%s' na %d. miste. Odmenu dostava jen vitez!",
+		"[ UTRKA ] %s je zavrsio utrku '%s' na %d. mjestu. Nagradu dobija samo pobjednik!"
+	},
+	{
+		"[ RACE ] Racing alone pays %d%% of the prize. Race someone else to win all of it!",
+		"[ ZAVOD ] Zavod bez soupere vyplaci jen %d%% odmeny. Zavod s nekym dalsim o celou!",
+		"[ UTRKA ] Utrka bez protivnika isplacuje samo %d%% nagrade. Utrkuj se s nekim za cijelu!"
+	},
+	{
+		"[ RACE ] New record! %s won the '%s' race in %d:%02d, the prize doubled: $%d!",
+		"[ ZAVOD ] Novy rekord! %s vyhral zavod '%s' za %d:%02d, odmena dvojnasobna: $%d!",
+		"[ UTRKA ] Novi rekord! %s je pobijedio u '%s' za %d:%02d, nagrada dvostruka: $%d!"
+	},
 	//
 	//  Deathmatch
 	//
@@ -1808,6 +1859,31 @@ new gI18nMessages[][PlayerLocale][MAX_MESSAGE_LEN] =
 		"[ TAXI ] Ridic: Pristi zastavka %s, budeme tam za %d:%02d.",
 		"[ TAXI ] Vozac: Sljedeca stanica %s, stizemo za %d:%02d."
 	},
+	{
+		"[ TAXI ] Driver: Psst... I've got something for you, if you're interested.",
+		"[ TAXI ] Ridic: Psst... neco pro tebe mam, jestli mas zajem.",
+		"[ TAXI ] Vozac: Psst... imam nesto za tebe, ako te zanima."
+	},
+	{
+		"{FFD700}The driver eyes you in the mirror{FFFFFF}\n\n\"Psst... want some {FFD700}%s{FFFFFF}? I've got %d g on me, yours for {00FF00}$%d{FFFFFF}.\"\n\nMarket price: $%d",
+		"{FFD700}Ridic si te prohlizi ve zpetnem zrcatku{FFFFFF}\n\n\"Psst... nechces trochu {FFD700}%s{FFFFFF}? Mam u sebe %d g, tvoje za {00FF00}$%d{FFFFFF}.\"\n\nCena na trhu: $%d",
+		"{FFD700}Vozac te posmatra u retrovizoru{FFFFFF}\n\n\"Psst... hoces malo {FFD700}%s{FFFFFF}? Imam kod sebe %d g, tvoje za {00FF00}$%d{FFFFFF}.\"\n\nCijena na trzistu: $%d"
+	},
+	{
+		"[ TAXI ] Driver: Suit yourself. Forget I said anything.",
+		"[ TAXI ] Ridic: Jak chces. Nic jsem nerikal.",
+		"[ TAXI ] Vozac: Kako hoces. Nisam nista rekao."
+	},
+	{
+		"[ TAXI ] Driver: No cash, no stash. Forget I said anything.",
+		"[ TAXI ] Ridic: Bez penez nic nebude. Nic jsem nerikal.",
+		"[ TAXI ] Vozac: Nema para, nema robe. Nisam nista rekao."
+	},
+	{
+		"[ TAXI ] Driver: Pleasure doing business. You got %d g of %s for $%d.",
+		"[ TAXI ] Ridic: Rad jsem s tebou obchodoval. Mas %d g %s za $%d.",
+		"[ TAXI ] Vozac: Zadovoljstvo je poslovati s tobom. Dobio si %d g %s za $%d."
+	},
 	//
 	//  Trucking
 	//
@@ -2146,6 +2222,43 @@ new gI18nMessages[][PlayerLocale][MAX_MESSAGE_LEN] =
 		"[ ADMIN ] The player is not logged in, the admin level could not be saved!",
 		"[ ADMIN ] Hrac neni prihlasen, admin level by nesel ulozit!",
 		"[ ADMIN ] Igrac nije prijavljen, admin level se ne bi mogao sacuvati!"
+	},
+	//  Server restart
+	{
+		"[ SERVER ] The server is restarting, back in a moment. Your progress is saved.",
+		"[ SERVER ] Server se restartuje, za chvili je zpet. Tvuj postup je ulozen.",
+		"[ SERVER ] Server se restartuje, za trenutak je nazad. Tvoj napredak je sacuvan."
+	},
+	{
+		"~y~Server restarting~n~~w~please wait",
+		"~y~Restart serveru~n~~w~chvili strpeni",
+		"~y~Restart servera~n~~w~sacekaj trenutak"
+	},
+	{
+		"[ SERVER ] Welcome back! The server restarted and kept you logged in.",
+		"[ SERVER ] Vitej zpet! Server se restartoval a nechal te prihlaseneho.",
+		"[ SERVER ] Dobrodosao nazad! Server se restartovao i zadrzao te prijavljenim."
+	},
+	//  AFK while racing
+	{
+		"[ AFK ] Cannot go to AFK mode while racing!",
+		"[ AFK ] Nesmis pouzit /afk kdyz jsi v zavode!",
+		"[ AFK ] Ne mozes koristiti /afk dok si u utrci!"
+	},
+	{
+		"[ RACE ] You are AFK, use /afk to come back before joining a race!",
+		"[ ZAVOD ] Jsi AFK, pred prihlasenim do zavodu se vrat pres /afk!",
+		"[ UTRKA ] AFK si, vrati se preko /afk prije prijave na utrku!"
+	},
+	{
+		"[ RACE ] %s started the '%s' race! You have %d seconds to join it with /race.",
+		"[ ZAVOD ] %s zahajil zavod '%s'! Mas %d sekund na prihlaseni pres /race.",
+		"[ UTRKA ] %s je pokrenuo utrku '%s'! Imas %d sekundi da se prijavis preko /race."
+	},
+	{
+		"[ RACE ] Nobody took a checkpoint for %d minutes, the race was called off!",
+		"[ ZAVOD ] Nikdo neprojel checkpointem %d minut, zavod byl zrusen!",
+		"[ UTRKA ] Niko nije prosao checkpoint %d minuta, utrka je otkazana!"
 	}
 };
 

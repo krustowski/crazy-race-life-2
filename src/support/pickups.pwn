@@ -8,7 +8,7 @@
 #define PICKUP_TYPE_ALWAYS					1
 #define PICKUP_TYPE_RESPAWN_30_SECONDS		2
 #define PICKUP_TYPE_RESPAWN_AFTER_DEATH		3
-#define PICKUP_TYPE_NO_RESPAWN				19 
+#define PICKUP_TYPE_NO_RESPAWN				19
 
 #define PICKUP_BRIEFCASE			1210
 #define PICKUP_INFO					1239
@@ -51,18 +51,18 @@ new
 	gLastPickupID[MAX_PLAYERS],
 	gLastPickupTick[MAX_PLAYERS];
 
-new 
+new
 	gAdminRoomHealth,
 	gAdminDoorDown,
 	gAdminDoorUp;
 
-new 
+new
 	gHackerzInteriorEntrance,
 	gHackerzInteriorExit,
 	gHackerzMoneyBag,
 	gHackerBlackMarket;
 
-new 
+new
 	//gDruggery,
 	gDruggeryMarket,
 	//gDruggeryEntrance,
@@ -71,7 +71,7 @@ new
 
 //new gPlayerWeaponPickup[MAX_PLAYERS];
 
-new 
+new
 	gPickupSFCentrumEnter,
 	gPickupSFCentrumExit,
 	gPickupBankLSEnter,
@@ -145,14 +145,14 @@ public InitPickups()
 	//  Jobs/Teams.
 	//
 
-	new 
+	new
 		query[256];
 
 	format(query, sizeof(query), "SELECT c.team_id, c.x, c.y, c.z FROM team_coords AS c JOIN teams AS t ON t.id = c.team_id ORDER BY c.team_id ASC");
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		printf("Database error: cannot list team coords");
 		print(query);
@@ -160,15 +160,15 @@ public InitPickups()
 		return 0;
 	}
 
-	new 
-		team_id = 0, 
+	new
+		team_id = 0,
 		pickupid = 0;
 
 	do
 	{
-		new 
-			id = 0, 
-		    name[64],
+		new
+			id = 0,
+			name[64],
 			Float: X,
 			Float: Y,
 			Float: Z;
@@ -214,18 +214,18 @@ public InitPickups()
 	CreatePickup(1318,1,1801.60,-2125.57,10.9);  //z baraku
 	CreatePickup(1273,1,1804.33,-2124.37,13.94); //do baraku
 	//CreatePickup(1254,1,); //zdravi a naboje
- 	//5.barak
- 	CreatePickup(1318,1,-1063.29,-1193.96,120.53); //z baraku   //farma
- 	CreatePickup(1273,1,-1059.74,-1205.56,129.22); //do baraku
+	//5.barak
+	CreatePickup(1318,1,-1063.29,-1193.96,120.53); //z baraku   //farma
+	CreatePickup(1273,1,-1059.74,-1205.56,129.22); //do baraku
 
 	// Bank LS
 	gPickupBankLSExit = CreatePickup(1318, 1, 1484.13, -1778.76, 6.70);
 	gPickupBankLSEnter = CreatePickup(1318, 1, 1481.20, -1770.62, 18.80);
- 	//CreatePickup(1274,1,1470.34,-1806.61,6.70); //bankomat
+	//CreatePickup(1274,1,1470.34,-1806.61,6.70); //bankomat
 
- 	// Centrum SF
- 	gPickupSFCentrumExit = CreatePickup(1318, 1, -1903.26, 486.28, 21.93); 
- 	gPickupSFCentrumEnter = CreatePickup(1318, 1, -1899.01, 486.52, 35.17);
+	// Centrum SF
+	gPickupSFCentrumExit = CreatePickup(1318, 1, -1903.26, 486.28, 21.93);
+	gPickupSFCentrumEnter = CreatePickup(1318, 1, -1899.01, 486.52, 35.17);
 
 	return 1;
 }
@@ -433,9 +433,9 @@ stock CheckGenericPickup(playerid, pickupid)
 {
 	// if (pickupid == gDruggeryEntrance)
 	// {
-	// 	new 
-	// 		Float: dX, 
-	// 		Float: dY, 
+	// 	new
+	// 		Float: dX,
+	// 		Float: dY,
 	// 		Float: dZ;
 
 	// 	GetObjectPos(gDruggery, dX, dY, dZ);
@@ -449,7 +449,7 @@ stock CheckGenericPickup(playerid, pickupid)
 
 	if (pickupid == gPickupSFCentrumEnter)
 	{
-		SetPlayerPos(playerid, -1898.89, 486.52, 21.93); 
+		SetPlayerPos(playerid, -1898.89, 486.52, 21.93);
 		return 1;
 	}
 	else if (pickupid == gPickupSFCentrumExit)

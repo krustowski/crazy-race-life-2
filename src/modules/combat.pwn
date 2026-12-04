@@ -13,7 +13,7 @@
 #define COMBAT_ACCURACY				0.15
 #define COMBAT_BRIEFCASE_DOLLARS	50000
 
-enum 
+enum
 {
 	COMBAT_COORD_NONE,
 	COMBAT_COORD_BRIEFCASE,
@@ -70,7 +70,7 @@ enum CombatMission
 	Timer: TimerBriefcaseMan
 }
 
-new 
+new
 	gCombatNPC[MAX_COMBAT_NPCS] = {INVALID_NPC_ID, ...},
 	gCombatMission[MAX_PLAYERS][CombatMission],
 	gCombatPickups[MAX_COMBAT_PICKUPS][CombatPickup],
@@ -88,27 +88,27 @@ forward UpdateCombatMissionInfoText(playerid);
 
 public CheckBriefcaseManProximity(playerid, npcid)
 {
-	new 
-		Float: pX, 
-		Float: pY, 
+	new
+		Float: pX,
+		Float: pY,
 		Float: pZ;
 
 	GetPlayerPos(npcid, pX, pY, pZ);
 
-	new 
+	new
 		interior = GetPlayerInterior(playerid);
 
 	if (interior == 0 && IsPlayerInSphere(playerid, pX, pY, pZ, 4.0))
 	{
 		KillTimer(_: gCombatMission[playerid][TimerBriefcaseMan]);
 
-		new 
-			prize = gCombatMission[playerid][BriefcaseCount] * COMBAT_BRIEFCASE_DOLLARS, 
+		new
+			prize = gCombatMission[playerid][BriefcaseCount] * COMBAT_BRIEFCASE_DOLLARS,
 			stringToPrint[128];
 
 		GetLocalizedString(playerid, I18N_COMBAT_BRIEFCASES_EXCHANGED_FMT, stringToPrint, sizeof(stringToPrint));
 		format(stringToPrint, sizeof(stringToPrint), stringToPrint, prize);
-		SendClientMessage(playerid, COLOR_LIGHTGREEN, stringToPrint); 
+		SendClientMessage(playerid, COLOR_LIGHTGREEN, stringToPrint);
 
 		GivePlayerMoney(playerid, prize);
 		PlayerPlaySound(playerid, 1147, 0, 0, 0);
@@ -121,17 +121,17 @@ public CheckBriefcaseManProximity(playerid, npcid)
 
 public UpdateCombatMissionInfoText(playerid)
 {
-	new 
+	new
 		stringToPrint[256];
 
 	gCombatMission[playerid][TimeElapsed] += 1000;
 
 	GetLocalizedString(playerid, I18N_COMBAT_INFO_FMT, stringToPrint, sizeof(stringToPrint));
 	format(stringToPrint, sizeof(stringToPrint), stringToPrint,
-			gCombatMission[playerid][BriefcaseCount], 
-			floatround(floatround(gCombatMission[playerid][TimeElapsed] / 1000) / 60), 
-			floatround(gCombatMission[playerid][TimeElapsed] / 1000) % 60
-		);
+		gCombatMission[playerid][BriefcaseCount],
+		floatround(floatround(gCombatMission[playerid][TimeElapsed] / 1000) / 60),
+		floatround(gCombatMission[playerid][TimeElapsed] / 1000) % 60
+	);
 
 	TextDrawSetString(gCombatMission[playerid][InfoText], stringToPrint);
 	TextDrawShowForPlayer(playerid, gCombatMission[playerid][InfoText]);
@@ -211,44 +211,44 @@ stock CheckCombatPickup(playerid, pickupid)
 		switch (gCombatPickups[i][Type])
 		{
 			case TYPE_BRIEFCASE:
-				{
-					gCombatMission[playerid][BriefcaseCount]++;
+			{
+				gCombatMission[playerid][BriefcaseCount]++;
 
-					new 
-						stringToPrint[128];
+				new
+					stringToPrint[128];
 
-					GetLocalizedString(playerid, I18N_COMBAT_FOUND_BRIEFCASE_FMT, stringToPrint, sizeof(stringToPrint));
-					format(stringToPrint, sizeof(stringToPrint), stringToPrint, 
-							gCombatMission[playerid][BriefcaseCount]
-						);
+				GetLocalizedString(playerid, I18N_COMBAT_FOUND_BRIEFCASE_FMT, stringToPrint, sizeof(stringToPrint));
+				format(stringToPrint, sizeof(stringToPrint), stringToPrint,
+					gCombatMission[playerid][BriefcaseCount]
+				);
 
-					return SendClientMessage(playerid, COLOR_ORANGE, stringToPrint);
-				}
+				return SendClientMessage(playerid, COLOR_ORANGE, stringToPrint);
+			}
 			case (CombatPickupType: TYPE_HEALTH):
-				{
-					return SetPlayerHealth(playerid, 100.0);
-				}
+			{
+				return SetPlayerHealth(playerid, 100.0);
+			}
 			case TYPE_EXIT:
-				{
-					SetPlayerInterior(playerid, 0);
-					SetPlayerPos(playerid, gCombatPickups[i][Point][CoordX], gCombatPickups[i][Point][CoordY], gCombatPickups[i][Point][CoordZ]);
+			{
+				SetPlayerInterior(playerid, 0);
+				SetPlayerPos(playerid, gCombatPickups[i][Point][CoordX], gCombatPickups[i][Point][CoordY], gCombatPickups[i][Point][CoordZ]);
 
-					return ShowCombatCheckpoint(playerid);
-				}
+				return ShowCombatCheckpoint(playerid);
+			}
 			case TYPE_DOOR:
+			{
+				if (gCombatPickups[i][Interior] < 0)
 				{
-					if (gCombatPickups[i][Interior] < 0)
-					{
-						return 1;
-					}
-
-					SetPlayerInterior(playerid, gCombatPickups[i][Interior]);
-					SetPlayerPos(playerid, gCombatPickups[i][Point][CoordX], gCombatPickups[i][Point][CoordY], gCombatPickups[i][Point][CoordZ]);
-
 					return 1;
 				}
+
+				SetPlayerInterior(playerid, gCombatPickups[i][Interior]);
+				SetPlayerPos(playerid, gCombatPickups[i][Point][CoordX], gCombatPickups[i][Point][CoordY], gCombatPickups[i][Point][CoordZ]);
+
+				return 1;
+			}
 			default:
-				{}
+			{}
 		}
 	}
 
@@ -266,7 +266,7 @@ stock CreateCombatNPC(slot, const prefix[], interior, Float: X, Float: Y, Float:
 		return INVALID_NPC_ID;
 	}
 
-	new 
+	new
 		npc_name[MAX_PLAYER_NAME];
 
 	format(npc_name, sizeof(npc_name), "[NPC]%s%d", prefix, gCombatNPCSeq++);
@@ -318,7 +318,7 @@ stock PrepareCombatInterior(playerid, missionid)
 		return 0;
 	}
 
-	new 
+	new
 		query[256];
 
 	// The NPC_MAN row first: when the server is short of NPC slots, the
@@ -326,7 +326,7 @@ stock PrepareCombatInterior(playerid, missionid)
 	// id: a ROOF row fills in the EXIT pickups created before it.
 	format(query, sizeof(query), "SELECT type, x, y, z, interior, target_x, target_y, target_z, IFNULL(target_interior, -1) AS target_interior FROM combat_coords WHERE mission_id = %d ORDER BY type = %d DESC, id", missionid, COMBAT_COORD_NPC_MAN);
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
 	if (!result)
 	{
@@ -344,7 +344,7 @@ stock PrepareCombatInterior(playerid, missionid)
 		return 0;
 	}
 
-	new 
+	new
 		npcid = 0,
 		pickupid = 0,
 		vehicleid = 0;
@@ -353,11 +353,11 @@ stock PrepareCombatInterior(playerid, missionid)
 
 	do
 	{
-		new 
+		new
 			type = DB_GetFieldIntByName(result, "type"),
 			interior = DB_GetFieldIntByName(result, "interior"),
-			Float: X, 
-			Float: Y, 
+			Float: X,
+			Float: Y,
 			Float: Z;
 
 		X = DB_GetFieldFloatByName(result, "x");
@@ -367,109 +367,109 @@ stock PrepareCombatInterior(playerid, missionid)
 		switch (type)
 		{
 			case COMBAT_COORD_BRIEFCASE:
-				{
-					gCombatPickups[pickupid][Pickup] = EnsurePickupCreated(PICKUP_BRIEFCASE, PICKUP_TYPE_NO_RESPAWN, X, Y, Z);
-					gCombatPickups[pickupid][Type] = TYPE_BRIEFCASE;
-					pickupid++;
-				}
+			{
+				gCombatPickups[pickupid][Pickup] = EnsurePickupCreated(PICKUP_BRIEFCASE, PICKUP_TYPE_NO_RESPAWN, X, Y, Z);
+				gCombatPickups[pickupid][Type] = TYPE_BRIEFCASE;
+				pickupid++;
+			}
 			case COMBAT_COORD_NPC:
+			{
+				new
+					id = CreateCombatNPC(npcid, "combat", interior, X, Y, Z);
+
+				if (id != INVALID_NPC_ID)
 				{
-					new 
-						id = CreateCombatNPC(npcid, "combat", interior, X, Y, Z);
+					new
+						Float: pX,
+						Float: pY,
+						Float: pZ;
 
-					if (id != INVALID_NPC_ID)
-					{
-						new 
-							Float: pX, 
-							Float: pY, 
-							Float: pZ;
+					GetPlayerPos(playerid, pX, pY, pZ);
 
-						GetPlayerPos(playerid, pX, pY, pZ);
-
-						NPC_AimAtPlayer(id, playerid, true, 0, true, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
-						NPC_Shoot(id, WEAPON:29, playerid, 0, pX, pY, pZ, 0.0, 0.0, 0.0, true);
-
-						gCombatNPC[npcid++] = id;
-					}
-				}
-			case COMBAT_COORD_HEALTH:
-				{
-					gCombatPickups[pickupid][Pickup] = EnsurePickupCreated(PICKUP_HEART, PICKUP_TYPE_RESPAWN_30_SECONDS, X, Y, Z);
-					gCombatPickups[pickupid][Type] = CombatPickupType: TYPE_HEALTH;
-					pickupid++;
-				}
-			case COMBAT_COORD_HELI:
-				{
-					gCombatVehicles[vehicleid] = CreateVehicle(487, X, Y, Z, 0.0, 12, 0, -1);
-					SetVehicleParamsForPlayer(gCombatVehicles[vehicleid], playerid, true, false);
-					vehicleid++;
-				}
-			case COMBAT_COORD_EXIT:
-				{
-					gCombatPickups[pickupid][Pickup] = EnsurePickupCreated(PICKUP_ARROW, 1, X, Y, Z);
-					gCombatPickups[pickupid][Type] = CombatPickupType: TYPE_EXIT;
-					pickupid++;
-				}
-			case COMBAT_COORD_ROOF:
-				{
-					for (new j = 0; j < MAX_COMBAT_PICKUPS; j++)
-					{
-						if (gCombatPickups[j][Type] != TYPE_EXIT)
-						{
-							continue;
-						}
-
-						gCombatPickups[j][Point][CoordX] = X;
-						gCombatPickups[j][Point][CoordY] = Y;
-						gCombatPickups[j][Point][CoordZ] = Z;
-					}
-				}
-			case COMBAT_COORD_CP:
-				{
-					gCombatPickups[pickupid][Type] = TYPE_CP;
-					gCombatPickups[pickupid][Point][CoordX] = X;
-					gCombatPickups[pickupid][Point][CoordY] = Y;
-					gCombatPickups[pickupid][Point][CoordZ] = Z;
-					pickupid++;
-				}
-			case COMBAT_COORD_NPC_MAN:
-				{
-					new 
-						id = CreateCombatNPC(npcid, "bcman", interior, X, Y, Z);
-
-					// Without him the briefcases cannot be handed in, so the
-					// mission does not start. His row comes first, so nothing
-					// else has been created yet.
-					if (id == INVALID_NPC_ID)
-					{
-						DB_FreeResultSet(result);
-						printf("Combat mission %d: no NPC slot left for the briefcase man", missionid);
-						return 0;
-					}
-
-					SetPlayerMarkerForPlayer(playerid, id, COLOR_YELLOW);
-
-					gCombatMission[playerid][TimerBriefcaseMan] = Timer: SetTimerEx("CheckBriefcaseManProximity", 2000, true, "i,i", playerid, id);
+					NPC_AimAtPlayer(id, playerid, true, 0, true, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+					NPC_Shoot(id, WEAPON:29, playerid, 0, pX, pY, pZ, 0.0, 0.0, 0.0, true);
 
 					gCombatNPC[npcid++] = id;
 				}
+			}
+			case COMBAT_COORD_HEALTH:
+			{
+				gCombatPickups[pickupid][Pickup] = EnsurePickupCreated(PICKUP_HEART, PICKUP_TYPE_RESPAWN_30_SECONDS, X, Y, Z);
+				gCombatPickups[pickupid][Type] = CombatPickupType: TYPE_HEALTH;
+				pickupid++;
+			}
+			case COMBAT_COORD_HELI:
+			{
+				gCombatVehicles[vehicleid] = CreateVehicle(487, X, Y, Z, 0.0, 12, 0, -1);
+				SetVehicleParamsForPlayer(gCombatVehicles[vehicleid], playerid, true, false);
+				vehicleid++;
+			}
+			case COMBAT_COORD_EXIT:
+			{
+				gCombatPickups[pickupid][Pickup] = EnsurePickupCreated(PICKUP_ARROW, 1, X, Y, Z);
+				gCombatPickups[pickupid][Type] = CombatPickupType: TYPE_EXIT;
+				pickupid++;
+			}
+			case COMBAT_COORD_ROOF:
+			{
+				for (new j = 0; j < MAX_COMBAT_PICKUPS; j++)
+				{
+					if (gCombatPickups[j][Type] != TYPE_EXIT)
+					{
+						continue;
+					}
+
+					gCombatPickups[j][Point][CoordX] = X;
+					gCombatPickups[j][Point][CoordY] = Y;
+					gCombatPickups[j][Point][CoordZ] = Z;
+				}
+			}
+			case COMBAT_COORD_CP:
+			{
+				gCombatPickups[pickupid][Type] = TYPE_CP;
+				gCombatPickups[pickupid][Point][CoordX] = X;
+				gCombatPickups[pickupid][Point][CoordY] = Y;
+				gCombatPickups[pickupid][Point][CoordZ] = Z;
+				pickupid++;
+			}
+			case COMBAT_COORD_NPC_MAN:
+			{
+				new
+					id = CreateCombatNPC(npcid, "bcman", interior, X, Y, Z);
+
+				// Without him the briefcases cannot be handed in, so the
+				// mission does not start. His row comes first, so nothing
+				// else has been created yet.
+				if (id == INVALID_NPC_ID)
+				{
+					DB_FreeResultSet(result);
+					printf("Combat mission %d: no NPC slot left for the briefcase man", missionid);
+					return 0;
+				}
+
+				SetPlayerMarkerForPlayer(playerid, id, COLOR_YELLOW);
+
+				gCombatMission[playerid][TimerBriefcaseMan] = Timer: SetTimerEx("CheckBriefcaseManProximity", 2000, true, "i,i", playerid, id);
+
+				gCombatNPC[npcid++] = id;
+			}
 			case COMBAT_COORD_DOOR:
-				{
-					gCombatPickups[pickupid][Pickup] = EnsurePickupCreated(PICKUP_ARROW, 1, X, Y, Z);
-					gCombatPickups[pickupid][Type] = CombatPickupType: TYPE_DOOR;
-					gCombatPickups[pickupid][Point][CoordX] = DB_GetFieldFloatByName(result, "target_x");
-					gCombatPickups[pickupid][Point][CoordY] = DB_GetFieldFloatByName(result, "target_y");
-					gCombatPickups[pickupid][Point][CoordZ] = DB_GetFieldFloatByName(result, "target_z");
-					gCombatPickups[pickupid][Interior] = DB_GetFieldIntByName(result, "target_interior");
-					pickupid++;
-				}
+			{
+				gCombatPickups[pickupid][Pickup] = EnsurePickupCreated(PICKUP_ARROW, 1, X, Y, Z);
+				gCombatPickups[pickupid][Type] = CombatPickupType: TYPE_DOOR;
+				gCombatPickups[pickupid][Point][CoordX] = DB_GetFieldFloatByName(result, "target_x");
+				gCombatPickups[pickupid][Point][CoordY] = DB_GetFieldFloatByName(result, "target_y");
+				gCombatPickups[pickupid][Point][CoordZ] = DB_GetFieldFloatByName(result, "target_z");
+				gCombatPickups[pickupid][Interior] = DB_GetFieldIntByName(result, "target_interior");
+				pickupid++;
+			}
 			case COMBAT_COORD_SPAWN:
-				{
-					gCombatMission[playerid][Spawn][CoordX] = X;
-					gCombatMission[playerid][Spawn][CoordY] = Y;
-					gCombatMission[playerid][Spawn][CoordZ] = Z;
-					gCombatMission[playerid][SpawnInterior] = interior;
-				}
+			{
+				gCombatMission[playerid][Spawn][CoordX] = X;
+				gCombatMission[playerid][Spawn][CoordY] = Y;
+				gCombatMission[playerid][Spawn][CoordZ] = Z;
+				gCombatMission[playerid][SpawnInterior] = interior;
+			}
 		}
 	}
 	while (DB_SelectNextRow(result));
@@ -524,11 +524,11 @@ stock SetCombatMission(playerid, missionid)
 
 	gCombatMission[playerid][TimerUpdate] = Timer: SetTimerEx("UpdateCombatMissionInfoText", 1000, true, "i", playerid);
 
-	new 
+	new
 		gameText[32];
 
 	GetLocalizedString(playerid, I18N_COMBAT_MISS_START, gameText, sizeof(gameText));
-	GameTextForPlayer(playerid, gameText, 3000, 3); 
+	GameTextForPlayer(playerid, gameText, 3000, 3);
 
 	if (gCombatMission[playerid][SpawnInterior] >= 0)
 	{
@@ -546,17 +546,17 @@ stock SaveCombatMissionScore(playerid)
 		return 1;
 	}
 
-	new 
+	new
 		query[256];
 
 	format(query, sizeof(query), "INSERT INTO high_scores (type, spec_id, value, user_id) VALUES (%d, %d, %d, %d)",
-			5,
-			gCombatMission[playerid][MissionID],
-			gCombatMission[playerid][BriefcaseCount],
-			gPlayers[playerid][OrmID]
-	      );
+		5,
+		gCombatMission[playerid][MissionID],
+		gCombatMission[playerid][BriefcaseCount],
+		gPlayers[playerid][OrmID]
+	);
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
 	if (!result)
 	{
@@ -632,13 +632,13 @@ stock AbortCombatMission(playerid, bool: success)
 
 	TextDrawHideForPlayer(playerid, gCombatMission[playerid][InfoText]);
 
-	new 
+	new
 		gameText[32];
 
 	if (success)
 	{
 		GetLocalizedString(playerid, I18N_COMBAT_MISS_FINISHED, gameText, sizeof(gameText));
-		GameTextForPlayer(playerid, gameText, 3000, 3); 
+		GameTextForPlayer(playerid, gameText, 3000, 3);
 
 		FireQuestEvent(playerid, QUEST_EVT_COMBAT_DONE);
 
@@ -648,7 +648,7 @@ stock AbortCombatMission(playerid, bool: success)
 	{
 		GetLocalizedString(playerid, I18N_COMBAT_MISS_ABORT, gameText, sizeof(gameText));
 
-		GameTextForPlayer(playerid, gameText, 3000, 3); 
+		GameTextForPlayer(playerid, gameText, 3000, 3);
 	}
 
 	gPlayers[playerid][InMinigame] = false;

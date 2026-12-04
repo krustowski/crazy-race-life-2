@@ -16,7 +16,7 @@ enum BreditType
 	BREDIT_DELETE
 }
 
-enum BribeEdit 
+enum BribeEdit
 {
 	BreditType: Type,
 	Float: CoordX,
@@ -32,10 +32,10 @@ enum BribePickup
 	Timer: HiddenTimer
 }
 
-new 
+new
 	gBribeEdit[MAX_PLAYERS][BribeEdit];
 
-new 
+new
 	gPoliceBribeStars[MAX_BRIBE_COUNT][BribePickup],
 	gPoliceBribeStarCount = 0,
 	gPoliceBribeStarLastOrmID = 0;
@@ -43,21 +43,21 @@ new
 forward HidePoliceBribeTimer(bribeid);
 public HidePoliceBribeTimer(bribeid)
 {
-	new 
+	new
 		ormid = gPoliceBribeStars[bribeid][OrmID],
 		query[64];
 
 	format(query, sizeof(query), "SELECT x, y, z FROM police_bribe_coords WHERE id = %d", ormid);
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		printf("Database error: cannot read hidden police bribe (OrmID: %d)", ormid);
 		return 0;
 	}
 
-	new 
+	new
 		Float: X = DB_GetFieldFloatByName(result, "x"),
 		Float: Y = DB_GetFieldFloatByName(result, "y"),
 		Float: Z = DB_GetFieldFloatByName(result, "z");
@@ -74,20 +74,20 @@ public HidePoliceBribeTimer(bribeid)
 
 stock InitPoliceBribePickups()
 {
-	new 
+	new
 		query[64] = "SELECT id, x, y, z FROM police_bribe_coords";
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		print("Database error: cannot load police bribe pickups");
 		return 0;
 	}
 
-	do 
+	do
 	{
-		new 
+		new
 			ormid = DB_GetFieldIntByName(result, "id"),
 			Float: X = DB_GetFieldFloatByName(result, "x"),
 			Float: Y = DB_GetFieldFloatByName(result, "y"),
@@ -106,20 +106,20 @@ stock InitPoliceBribePickups()
 
 stock SaveNewPoliceBribePickup(playerid)
 {
-	new 
+	new
 		query[256];
 
 	// %q: the note is typed in by an admin and may contain an apostrophe
 	format(query, sizeof(query), "INSERT INTO police_bribe_coords (x, y, z, note) VALUES (%.2f, %.2f, %.2f, '%q')",
-			gBribeEdit[playerid][CoordX],
-			gBribeEdit[playerid][CoordY],
-			gBribeEdit[playerid][CoordZ],
-			gBribeEdit[playerid][Note]
-		);
+		gBribeEdit[playerid][CoordX],
+		gBribeEdit[playerid][CoordY],
+		gBribeEdit[playerid][CoordZ],
+		gBribeEdit[playerid][Note]
+	);
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		printf("Database error: cannot write new police bribe (user_id: %d)", playerid);
 		return 0;

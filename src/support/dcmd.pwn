@@ -63,21 +63,21 @@ public LoadDcmdAll(playerid, cmdtext[]) {
 	dcmd(acmd, 4, cmdtext);           //rcon + lvl 1
 	dcmd(admincol, 8, cmdtext);       //rcon +
 	dcmd(ban, 3, cmdtext);            //rcon + lvl 4
-	dcmd(cam, 3, cmdtext); 		  //rcon + 
+	dcmd(cam, 3, cmdtext); 		  //rcon +
 	dcmd(casino, 6, cmdtext);	  ///    + lvl 3
 	dcmd(ccmd, 4, cmdtext);           //rcon + lvl 1
 	dcmd(clear, 5, cmdtext);          //rcon +
 	dcmd(combat, 6, cmdtext);	  //rcon + lvl 4
-	dcmd(countdown, 9, cmdtext);      //rcon + 
+	dcmd(countdown, 9, cmdtext);      //rcon +
 	dcmd(crime, 5, cmdtext);	  //rcon
 	dcmd(drunk, 5, cmdtext);          //rcon +
 	dcmd(edit, 4, cmdtext);		  //rcon + lvl 4
 	dcmd(elevator, 8, cmdtext);	  //rcon + lvl 4
 	dcmd(fakechat, 8, cmdtext);       //rcon + lvl 2
-	dcmd(flip, 4, cmdtext);           //rcon + 
+	dcmd(flip, 4, cmdtext);           //rcon +
 	dcmd(get, 3, cmdtext);            //rcon + lvl 3
 	dcmd(goto, 4, cmdtext);           //rcon + lvl 3
-	dcmd(hp, 2, cmdtext); 		  //rcon + 
+	dcmd(hp, 2, cmdtext); 		  //rcon +
 	dcmd(kick, 4, cmdtext);           //rcon +
 	dcmd(lvl, 3, cmdtext);            //rcon + lvl 4
 	dcmd(nitro, 5, cmdtext);          //rcon + lvl 3
@@ -239,28 +239,28 @@ dcmd_dance(playerid, const params[])
 		return SendClientMessageLocalized(playerid, I18N_ANIMATION_VEHICLE_BLOCK);
 	}
 
-	switch (strval(params)) 
+	switch (strval(params))
 	{
 		case 1:
-			{
-				SetPlayerSpecialAction(playerid, SPECIAL_ACTION_DANCE1);
-			}
+		{
+			SetPlayerSpecialAction(playerid, SPECIAL_ACTION_DANCE1);
+		}
 		case 2:
-			{
-				SetPlayerSpecialAction(playerid, SPECIAL_ACTION_DANCE2);
-			}
+		{
+			SetPlayerSpecialAction(playerid, SPECIAL_ACTION_DANCE2);
+		}
 		case 3:
-			{
-				SetPlayerSpecialAction(playerid, SPECIAL_ACTION_DANCE3);
-			}
+		{
+			SetPlayerSpecialAction(playerid, SPECIAL_ACTION_DANCE3);
+		}
 		case 4:
-			{
-				SetPlayerSpecialAction(playerid, SPECIAL_ACTION_DANCE4);
-			}
+		{
+			SetPlayerSpecialAction(playerid, SPECIAL_ACTION_DANCE4);
+		}
 		default:
-			{
-				return SendUsageMessage(playerid, "/dance [1-4]");
-			}
+		{
+			return SendUsageMessage(playerid, "/dance [1-4]");
+		}
 	}
 
 	return 1;
@@ -322,7 +322,7 @@ dcmd_dwarp(playerid, const params[])
 		SendClientMessage(i, COLOR_YELLOW, stringToPrint);
 	}
 
-	if (IsPlayerInVehicle(playerid, vehicleId) && playerState == PLAYER_STATE_DRIVER) 
+	if (IsPlayerInVehicle(playerid, vehicleId) && playerState == PLAYER_STATE_DRIVER)
 	{
 		SetVehiclePos(vehicleId, 2635.67, 1171.51, 10.37);
 	}
@@ -354,7 +354,7 @@ dcmd_fix(playerid, const params[])
 		return SendUsageMessage(playerid, "/fix [playerID]");
 	}
 
-	new 
+	new
 		targetid = strval(params);
 
 	if (!IsPlayerConnected(targetid))
@@ -367,7 +367,7 @@ dcmd_fix(playerid, const params[])
 		return SendClientMessageLocalized(playerid, I18N_FIX_CMD_TARGET_NOT_IN_VEHICLE);
 	}
 
-	new 
+	new
 		Float: vehicleHealth;
 	GetVehicleHealth(GetPlayerVehicleID(targetid), vehicleHealth);
 
@@ -376,9 +376,9 @@ dcmd_fix(playerid, const params[])
 		return SendClientMessageLocalized(playerid, I18N_FIX_CMD_NO_REPAIRING);
 	}
 
-	new 
-		Float: pX, 
-		Float: pY, 
+	new
+		Float: pX,
+		Float: pY,
 		Float: pZ;
 	GetPlayerPos(playerid, pX, pY, pZ);
 
@@ -386,12 +386,12 @@ dcmd_fix(playerid, const params[])
 	{
 		return SendClientMessageLocalized(playerid, I18N_FIX_CMD_TARGET_TOO_FAR);
 	}
-	
+
 	SetVehicleHealth(GetPlayerVehicleID(targetid), 1000.0);
 	RepairVehicle(GetPlayerVehicleID(targetid));
 
-	new 
-		commission = 1500 + random(1000), 
+	new
+		commission = 1500 + random(1000),
 		stringToPrint[128];
 	GivePlayerMoney(playerid, commission);
 
@@ -487,7 +487,7 @@ dcmd_help(playerid, const params[])
 	return ShowServerHelpListDialog(playerid);
 }
 
-dcmd_hide(playerid, const params[]) 
+dcmd_hide(playerid, const params[])
 {
 #pragma unused params
 	if (gPlayers[playerid][TeamID] != TEAM_ADMINZ)
@@ -621,11 +621,11 @@ dcmd_locate(playerid, const params[])
 {
 #pragma unused params
 	new
-		stringToPrint[256], 
-		interiorNo = GetPlayerInterior(playerid), 
-		Float: X, 
-		Float: Y, 
-		Float: Z, 
+		stringToPrint[256],
+		interiorNo = GetPlayerInterior(playerid),
+		Float: X,
+		Float: Y,
+		Float: Z,
 		Float: angle;
 
 	GetPlayerPos(playerid, X, Y, Z);
@@ -771,7 +771,7 @@ dcmd_scores(playerid, const params[])
 	return ShowHighScoresOptionsDialog(playerid);
 }
 
-dcmd_search(playerid, const params[]) 
+dcmd_search(playerid, const params[])
 {
 	if (gPlayers[playerid][TeamID] != TEAM_POLICE)
 	{
@@ -788,7 +788,7 @@ dcmd_search(playerid, const params[])
 
 	new targetId = strval(token1);
 
-	if (!IsPlayerConnected(targetId)) 
+	if (!IsPlayerConnected(targetId))
 	{
 		return SendClientMessageLocalized(playerid, I18N_PLAYER_NOT_CONNECTED);
 	}
@@ -801,7 +801,7 @@ dcmd_search(playerid, const params[])
 	new Float:X, Float:Y, Float:Z;
 	GetPlayerPos(targetId, X, Y, Z);
 
-	if (!IsPlayerInSphere(playerid, X, Y, Z, _: 15.0)) 
+	if (!IsPlayerInSphere(playerid, X, Y, Z, _: 15.0))
 	{
 		return SendClientMessageLocalized(playerid, I18N_SEARCH_CMD_PROXIMITY);
 	}
@@ -880,7 +880,7 @@ dcmd_text(playerid, const params[])
 
 	new targetId = strval(token1);
 
-	if (!IsPlayerConnected(targetId)) 
+	if (!IsPlayerConnected(targetId))
 	{
 		return SendClientMessageLocalized(playerid, I18N_PLAYER_NOT_CONNECTED);
 	}
@@ -979,7 +979,7 @@ dcmd_unlock(playerid, const params[])
 	return 1;
 }
 
-dcmd_wanted(playerid, const params[]) 
+dcmd_wanted(playerid, const params[])
 {
 #pragma unused params
 	if (gPlayers[playerid][TeamID] != TEAM_POLICE && !IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 1)
@@ -998,7 +998,7 @@ dcmd_wanted(playerid, const params[])
 dcmd_acmd(playerid, const params[])
 {
 #pragma unused params
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 1) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 1)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
@@ -1008,12 +1008,12 @@ dcmd_acmd(playerid, const params[])
 
 dcmd_admincol(playerid, const params[])
 {
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 1) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 1)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
 
-	if (!strlen(params) || !IsNumeric(params)) 
+	if (!strlen(params) || !IsNumeric(params))
 	{
 		return SendUsageMessage(playerid, "/admincol [1-5]");
 	}
@@ -1027,34 +1027,34 @@ dcmd_admincol(playerid, const params[])
 	switch (adminColToSet)
 	{
 		case 1:
-			{
-				SetPlayerColor(playerid, COLOR_LIGHTGREEN);
-				SendClientMessage(playerid, COLOR_LIGHTGREEN, msg);
-			}
+		{
+			SetPlayerColor(playerid, COLOR_LIGHTGREEN);
+			SendClientMessage(playerid, COLOR_LIGHTGREEN, msg);
+		}
 		case 2:
-			{
-				SetPlayerColor(playerid, COLOR_BLUE);
-				SendClientMessage(playerid, COLOR_BLUE, msg);
-			}
+		{
+			SetPlayerColor(playerid, COLOR_BLUE);
+			SendClientMessage(playerid, COLOR_BLUE, msg);
+		}
 		case 3:
-			{
-				SetPlayerColor(playerid, COLOR_RED);
-				SendClientMessage(playerid, COLOR_RED, msg);
-			}
+		{
+			SetPlayerColor(playerid, COLOR_RED);
+			SendClientMessage(playerid, COLOR_RED, msg);
+		}
 		case 4:
-			{
-				SetPlayerColor(playerid, COLOR_ORANGE);
-				SendClientMessage(playerid, COLOR_ORANGE, msg);
-			}
+		{
+			SetPlayerColor(playerid, COLOR_ORANGE);
+			SendClientMessage(playerid, COLOR_ORANGE, msg);
+		}
 		case 5:
-			{
-				SetPlayerColor(playerid, COLOR_WHITE);
-				SendClientMessage(playerid, COLOR_WHITE, msg);
-			}
+		{
+			SetPlayerColor(playerid, COLOR_WHITE);
+			SendClientMessage(playerid, COLOR_WHITE, msg);
+		}
 		default:
-			{
-				return SendUsageMessage(playerid, "/admincol [1-5]");
-			}
+		{
+			return SendUsageMessage(playerid, "/admincol [1-5]");
+		}
 	}
 
 	return 1;
@@ -1062,12 +1062,12 @@ dcmd_admincol(playerid, const params[])
 
 dcmd_ban(playerid, const params[])
 {
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 4) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 4)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
 
-	if (!strlen(params) || !IsNumeric(params)) 
+	if (!strlen(params) || !IsNumeric(params))
 	{
 		return SendUsageMessage(playerid, "/ban [playerID]");
 	}
@@ -1104,7 +1104,7 @@ dcmd_ban(playerid, const params[])
 
 dcmd_cam(playerid, const params[])
 {
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 2) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 2)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
@@ -1123,39 +1123,39 @@ dcmd_cam(playerid, const params[])
 	switch (camid)
 	{
 		case 1:
-			{
-				SetPlayerCameraPos(playerid, 2219.87, 1266.13, 12.53);
-				SetPlayerCameraLookAt(playerid, 2219.89, 1266.13, 12.53);
+		{
+			SetPlayerCameraPos(playerid, 2219.87, 1266.13, 12.53);
+			SetPlayerCameraLookAt(playerid, 2219.89, 1266.13, 12.53);
 
-				return SendClientMessage(playerid, COLOR_BLUE, msg);
-			}
+			return SendClientMessage(playerid, COLOR_BLUE, msg);
+		}
 		case 2:
-			{
-				SetPlayerCameraPos(playerid, 2035.62, 1303.53, 10.41);
-				SetPlayerCameraLookAt(playerid, 2056.07, 1318.53, 10.41);
+		{
+			SetPlayerCameraPos(playerid, 2035.62, 1303.53, 10.41);
+			SetPlayerCameraLookAt(playerid, 2056.07, 1318.53, 10.41);
 
-				return SendClientMessage(playerid, COLOR_BLUE, msg);
-			}
-		case 3: 
-			{
-				SetPlayerCameraPos(playerid, 2254.22, 1207.01, 10.38);
-				SetPlayerCameraLookAt(playerid, 2254.22, 1207.01, 10.38);
+			return SendClientMessage(playerid, COLOR_BLUE, msg);
+		}
+		case 3:
+		{
+			SetPlayerCameraPos(playerid, 2254.22, 1207.01, 10.38);
+			SetPlayerCameraLookAt(playerid, 2254.22, 1207.01, 10.38);
 
-				return SendClientMessage(playerid, COLOR_BLUE, msg);
-			}
+			return SendClientMessage(playerid, COLOR_BLUE, msg);
+		}
 		default:
-			{
-				SetCameraBehindPlayer(playerid);
+		{
+			SetCameraBehindPlayer(playerid);
 
-				return SendClientMessageLocalized(playerid, I18N_CAM_DETACHED);
-			}
+			return SendClientMessageLocalized(playerid, I18N_CAM_DETACHED);
+		}
 	}
 }
 
 dcmd_casino(playerid, const params[])
 {
 #pragma unused params
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 1) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 1)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
@@ -1169,7 +1169,7 @@ dcmd_casino(playerid, const params[])
 dcmd_ccmd(playerid, const params[])
 {
 #pragma unused params
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 1) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 1)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
@@ -1180,12 +1180,12 @@ dcmd_ccmd(playerid, const params[])
 dcmd_clear(playerid, const params[])
 {
 #pragma unused params
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 1) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 1)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
 
-	for (new c = 0; c < 60; c++) 
+	for (new c = 0; c < 60; c++)
 	{
 		SendClientMessageToAll(COLOR_INVISIBLE, " ");
 	}
@@ -1209,7 +1209,7 @@ dcmd_clear(playerid, const params[])
 dcmd_combat(playerid, const params[])
 {
 #pragma unused params
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 1) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 1)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
@@ -1224,7 +1224,7 @@ dcmd_combat(playerid, const params[])
 
 dcmd_countdown(playerid, const params[])
 {
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 2) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 2)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
@@ -1250,7 +1250,7 @@ dcmd_countdown(playerid, const params[])
 
 dcmd_crime(playerid, const params[])
 {
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 3) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 3)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
@@ -1274,7 +1274,7 @@ dcmd_crime(playerid, const params[])
 
 dcmd_drunk(playerid, const params[])
 {
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 3) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 3)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
@@ -1289,7 +1289,7 @@ dcmd_drunk(playerid, const params[])
 
 	new targetId = strval(token1), level = strval(token2);
 
-	if (!IsPlayerConnected(targetId)) 
+	if (!IsPlayerConnected(targetId))
 	{
 		return SendClientMessageLocalized(playerid, I18N_PLAYER_NOT_CONNECTED);
 	}
@@ -1309,7 +1309,7 @@ dcmd_drunk(playerid, const params[])
 dcmd_edit(playerid, const params[])
 {
 #pragma unused params
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 4) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 4)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
@@ -1376,7 +1376,7 @@ dcmd_elevator(playerid, const params[])
 
 dcmd_fakechat(playerid, const params[])
 {
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 4) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 4)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
@@ -1391,7 +1391,7 @@ dcmd_fakechat(playerid, const params[])
 
 	new targetId = strval(token1);
 
-	if (!IsPlayerConnected(targetId)) 
+	if (!IsPlayerConnected(targetId))
 	{
 		return SendClientMessageLocalized(playerid, I18N_PLAYER_NOT_CONNECTED);
 	}
@@ -1403,14 +1403,14 @@ dcmd_fakechat(playerid, const params[])
 
 dcmd_flip(playerid, const params[])
 {
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 1) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 1)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
 
 	new Float: z;
 
-	if (!strlen(params) || !IsNumeric(params)) 
+	if (!strlen(params) || !IsNumeric(params))
 	{
 		// Flip and fix player's self vehicle.
 		GetVehicleZAngle(GetPlayerVehicleID(playerid), z);
@@ -1424,17 +1424,17 @@ dcmd_flip(playerid, const params[])
 
 	new targetId = strval(params);
 
-	if (!IsPlayerConnected(targetId)) 
+	if (!IsPlayerConnected(targetId))
 	{
 		return SendClientMessageLocalized(playerid, I18N_PLAYER_NOT_CONNECTED);
 	}
 
-	if (!IsPlayerInAnyVehicle(targetId)) 
+	if (!IsPlayerInAnyVehicle(targetId))
 	{
 		return SendClientMessageLocalized(playerid, I18N_PLAYER_NOT_IN_VEHICLE);
 	}
 
-	if (GetPlayerState(targetId) != PLAYER_STATE_DRIVER) 
+	if (GetPlayerState(targetId) != PLAYER_STATE_DRIVER)
 	{
 		return SendClientMessageLocalized(playerid, I18N_PLAYER_NOT_DRIVER);
 	}
@@ -1451,12 +1451,12 @@ dcmd_flip(playerid, const params[])
 
 dcmd_get(playerid, const params[])
 {
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 2) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 2)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
 
-	if (!strlen(params) || !IsNumeric(params)) 
+	if (!strlen(params) || !IsNumeric(params))
 	{
 		return ShowGetPlayerListDialog(playerid);
 	}
@@ -1469,12 +1469,12 @@ dcmd_get(playerid, const params[])
 
 dcmd_goto(playerid, const params[])
 {
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 2) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 2)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
 
-	if (!strlen(params) || !IsNumeric(params)) 
+	if (!strlen(params) || !IsNumeric(params))
 	{
 		return ShowGotoPlayerListDialog(playerid);
 	}
@@ -1486,7 +1486,7 @@ dcmd_goto(playerid, const params[])
 
 dcmd_hp(playerid, const params[])
 {
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 1) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 1)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
@@ -1518,19 +1518,19 @@ dcmd_hp(playerid, const params[])
 
 dcmd_kick(playerid, const params[])
 {
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 3) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 3)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
 
-	if (!strlen(params) || !IsNumeric(params)) 
+	if (!strlen(params) || !IsNumeric(params))
 	{
 		return SendUsageMessage(playerid, "/kick [playerID]");
 	}
 
 	new adminName[MAX_PLAYER_NAME], playerIdToKick = strval(params), playerName[MAX_PLAYER_NAME];
 
-	if (!IsPlayerConnected(playerIdToKick)) 
+	if (!IsPlayerConnected(playerIdToKick))
 	{
 		return SendClientMessageLocalized(playerid, I18N_PLAYER_NOT_CONNECTED);
 	}
@@ -1560,13 +1560,13 @@ dcmd_kick(playerid, const params[])
 dcmd_lvl(playerid, const params[])
 {
 	// RCON admins may run it whatever their account's level, see SetPlayerAdminLevel()
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 4) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 4)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
 
-	new 
-		token1[32], 
+	new
+		token1[32],
 		token2[32],
 		count = SplitIntoTwo(params, token1, token2, sizeof(token1));
 
@@ -1582,7 +1582,7 @@ dcmd_lvl(playerid, const params[])
 
 dcmd_nitro(playerid, const params[])
 {
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 1) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 1)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
@@ -1600,7 +1600,7 @@ dcmd_nitro(playerid, const params[])
 dcmd_npcrec(playerid, const params[])
 {
 #pragma unused params
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 4) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 4)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
@@ -1675,7 +1675,7 @@ dcmd_reset(playerid, const params[])
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
 
-	if (!strlen(params) || !IsNumeric(params)) 
+	if (!strlen(params) || !IsNumeric(params))
 	{
 		return SendUsageMessage(playerid, "/reset [playerID]");
 	}
@@ -1692,7 +1692,7 @@ dcmd_reset(playerid, const params[])
 	return 1;
 }
 
-new 
+new
 	bool: gServerRestartCountdown = false,
 	Timer: gServerRestartTimer = Timer: 0;
 
@@ -1705,11 +1705,11 @@ dcmd_restart(playerid, const params[])
 
 	new seconds = 0;
 
-	if (!strlen(params) || !IsNumeric(params)) 
+	if (!strlen(params) || !IsNumeric(params))
 	{
 		seconds = 60;
 	}
-	else 
+	else
 	{
 		seconds = strval(params);
 	}
@@ -1794,7 +1794,7 @@ dcmd_skin(playerid, const params[])
 
 dcmd_spectate(playerid, const params[])
 {
-	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 3) 
+	if (!IsPlayerAdmin(playerid) && gPlayers[playerid][AdminLevel] < 3)
 	{
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
@@ -1892,7 +1892,7 @@ dcmd_weapons(playerid, const params[])
 		return SendClientMessageLocalized(playerid, I18N_LOW_ADMIN_LEVEL);
 	}
 
-	if (!strlen(params) || !IsNumeric(params)) 
+	if (!strlen(params) || !IsNumeric(params))
 	{
 		return SendUsageMessage(playerid, "/weapons [playerID]");
 	}

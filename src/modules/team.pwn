@@ -46,20 +46,20 @@ enum Team
 	Menu: Menus[MAX_TEAM_MENUS]
 }
 
-new 
+new
 	PLAYER_TEAM: gTeams[MAX_TEAMS][Team];
 
 stock InitTeams()
 {
-	new 
-		i = 0, 
+	new
+		i = 0,
 		query[512];
 
 	format(query, sizeof(query), "SELECT id,name,color,skins,weapons,ammu,salary_base_dollars,salary_volatile_dollars FROM teams");
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		print("Database error: cannot fetch team data!");
 		return 0;
@@ -67,13 +67,13 @@ stock InitTeams()
 
 	while (DB_SelectNextRow(result))
 	{
-		new 
+		new
 			name[64],
-		       	ammo[MAX_TEAM_WEAPONS],	
-			ammoString[128], 
+			ammo[MAX_TEAM_WEAPONS],
+			ammoString[128],
 			colorString[128],
 			skins[5],
-			skinsString[128], 
+			skinsString[128],
 			weapons[MAX_TEAM_WEAPONS],
 			weaponsString[128];
 
@@ -116,30 +116,30 @@ stock InitTeams()
 
 stock HexToInt(const string[])
 {
-    if (!string[0])
-    {
-        return 0;
-    }
+	if (!string[0])
+	{
+		return 0;
+	}
 
-    new
-        cur = 1,
-        res = 0;
+	new
+		cur = 1,
+		res = 0;
 
-    for (new i = strlen(string); i > 0; i--)
-    {
-        res += cur * (string[i - 1] - ((string[i - 1] < 58) ? (48) : (55)));
-        cur = cur * 16;
-    }
+	for (new i = strlen(string); i > 0; i--)
+	{
+		res += cur * (string[i - 1] - ((string[i - 1] < 58) ? (48) : (55)));
+		cur = cur * 16;
+	}
 
-    return res;
+	return res;
 }
 
 stock ExtractSkinsFromString(const input[], ints[5])
 {
-	new 
-		i = 0, 
-		token1[128], 
-		token2[128], 
+	new
+		i = 0,
+		token1[128],
+		token2[128],
 		toSplit[128];
 
 	strcopy(toSplit, input);
@@ -157,10 +157,10 @@ stock ExtractSkinsFromString(const input[], ints[5])
 
 stock ExtractWeaponsAmmuFromString(const input[], ints[MAX_TEAM_WEAPONS])
 {
-	new 
-		i = 0, 
-		token1[128], 
-		token2[128], 
+	new
+		i = 0,
+		token1[128],
+		token2[128],
 		toSplit[128];
 
 	strcopy(toSplit, input);
@@ -190,4 +190,3 @@ stock CheckPizzaguysOnline()
 {
 	return 0;
 }
-

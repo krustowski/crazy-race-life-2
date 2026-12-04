@@ -101,7 +101,7 @@ Test: RacesLoadFromDB()
 	ASSERT_EQ(loaded, QueryTestInt(query));
 
 	format(query, sizeof(query), "SELECT COUNT(*) FROM races WHERE id = %d AND name = '%q' AND type = %d AND cost_dollars = %d AND prize_dollars = %d",
-			raceid, gRaces[raceid][Name], gRaces[raceid][Type], gRaces[raceid][CostDollars], gRaces[raceid][PrizeDollars]);
+		raceid, gRaces[raceid][Name], gRaces[raceid][Type], gRaces[raceid][CostDollars], gRaces[raceid][PrizeDollars]);
 	ASSERT_EQ(QueryTestInt(query), 1);
 
 	format(query, sizeof(query), "SELECT CAST(ROUND(start_x * 100) AS INTEGER) FROM races WHERE id = %d", raceid);

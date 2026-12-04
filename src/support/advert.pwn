@@ -301,7 +301,7 @@ new advertList[][PlayerLocale][] =
 
 public ShowAdvert()
 {
-	new 
+	new
 		advertId = random(sizeof(advertList));
 
 	if (advertId == lastAdvertNo)
@@ -324,4 +324,3 @@ public ShowAdvert()
 
 	return 1;
 }
-

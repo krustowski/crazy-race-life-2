@@ -7,7 +7,7 @@
 //  Texts.
 //
 
-new 
+new
 	Text: gGameModeText;
 
 forward AddTexts(playerid);

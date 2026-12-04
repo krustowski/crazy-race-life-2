@@ -168,4 +168,3 @@ new const GAMEMODE_CREDITS_NEW[] = "amdulka, cranyy, neosung, tack (2025-2026)";
 //
 
 #include "support/dcmd.pwn"
-

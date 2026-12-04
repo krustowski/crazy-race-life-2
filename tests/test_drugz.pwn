@@ -22,7 +22,7 @@ Test: BlackMarketRatioTrend()
 	for (new i = 0; i < MAX_RATIO_VALUES; i++)
 	{
 		CallRemoteFunction("UpdateBlackMarketRatio");
-		
+
 		format(stringToWrite, sizeof(stringToWrite), "%d %.3f\n", i, gBlackMarketRatio);
 		fwrite(handle, stringToWrite);
 	}
@@ -332,8 +332,8 @@ Test: FenceSaleWithinLimits()
 	// 4990 units sold within the hour leave 10; a sale from two hours ago no
 	// longer counts
 	format(query, sizeof(query), "INSERT INTO fence_sales (user_id, drug_type, amount, value, ratio, sold_at) VALUES (%d, %d, 4950, 0, 1.0, %d), (%d, %d, 5000, 0, 1.0, %d)",
-			userid, _: TYPE_ZAZA, gettime(),
-			userid, _: TYPE_ZAZA, gettime() - 2 * FENCE_WINDOW_S);
+		userid, _: TYPE_ZAZA, gettime(),
+		userid, _: TYPE_ZAZA, gettime() - 2 * FENCE_WINDOW_S);
 	ExecDBStatement(query);
 
 	gBlackMarketRatio = 1.0;

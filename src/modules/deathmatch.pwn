@@ -14,7 +14,7 @@ enum Deathmatch
 {
 	bool: InGame,
 	bool: IsRegistered,
-    Score
+	Score
 }
 
 enum DeathmatchTimers
@@ -38,7 +38,7 @@ enum DeathmatchPickupType
 	TYPE_ARMOUR
 }
 
-new 
+new
 	gDeathmatch[MAX_PLAYERS][Deathmatch],
 	gDeathmatchTimers[DeathmatchTimers],
 	gDeathmatchPickups[MAX_DEATHMATCH_PICKUPS][DeathmatchPickup],
@@ -46,12 +46,12 @@ new
 	gDeathmatchGangZone[MAX_PLAYERS];
 
 new Float: deathmatchPickups[6][3] = {
-    { -1380.62, -2346.69, 35.01 },
-    { -1334.16, -2352.38, 36.00 },
-    { -1307.00, -2308.74, 35.17 },
-    { -1314.60, -2255.89, 31.37 },
-    { -1361.84, -2235.61, 32.44 },
-    { -1412.34, -2243.93, 34.35 }
+	{ -1380.62, -2346.69, 35.01 },
+	{ -1334.16, -2352.38, 36.00 },
+	{ -1307.00, -2308.74, 35.17 },
+	{ -1314.60, -2255.89, 31.37 },
+	{ -1361.84, -2235.61, 32.44 },
+	{ -1412.34, -2243.93, 34.35 }
 };
 
 forward StartDeathmatch();
@@ -63,7 +63,7 @@ public StartDeathmatch()
 	KillTimer(_: gDeathmatchTimers[Start]);
 	gDeathmatchTimers[Start] = Timer: 0;
 
-	new 
+	new
 		totalPlayers;
 
 	for (new i = 0; i < MAX_PLAYERS; i++)
@@ -90,7 +90,7 @@ public StartDeathmatch()
 		SendClientMessageLocalized(i, I18N_DEATHMATCH_STARTED);
 
 		PlayerPlaySound(i, 1057, 0.0, 0.0, 0.0);
-		GameTextForPlayer(i, "~w~Deathmatch ~g~Started", 3000, 3); 
+		GameTextForPlayer(i, "~w~Deathmatch ~g~Started", 3000, 3);
 	}
 
 	if (totalPlayers)
@@ -216,11 +216,11 @@ public EndDeathmatch()
 
 public UpdateDeathmatchScoreboard()
 {
-	new 
-		stringToPrint[256], 
-		topPlayer, 
-		topPlayerName[MAX_PLAYER_NAME], 
-		topScore, 
+	new
+		stringToPrint[256],
+		topPlayer,
+		topPlayerName[MAX_PLAYER_NAME],
+		topScore,
 		totalPlayers;
 
 	gDeathmatchTimers[TimeElapsed] -= 1000;
@@ -255,13 +255,13 @@ public UpdateDeathmatchScoreboard()
 		}
 
 		GetLocalizedString(i, I18N_DEATHMATCH_INFO_FMT, stringToPrint, sizeof(stringToPrint));
-		format(stringToPrint, sizeof(stringToPrint), stringToPrint, 
-				totalPlayers, 
-				topPlayerName, 
-				topScore, 
-				floatround(floatround(gDeathmatchTimers[TimeElapsed] / 1000) / 60), 
-				floatround(gDeathmatchTimers[TimeElapsed] / 1000) % 60
-			);
+		format(stringToPrint, sizeof(stringToPrint), stringToPrint,
+			totalPlayers,
+			topPlayerName,
+			topScore,
+			floatround(floatround(gDeathmatchTimers[TimeElapsed] / 1000) / 60),
+			floatround(gDeathmatchTimers[TimeElapsed] / 1000) % 60
+		);
 
 		TextDrawSetString(gDeathmatchText[i], stringToPrint);
 		TextDrawShowForPlayer(i, gDeathmatchText[i]);
@@ -291,8 +291,8 @@ public UpdateDeathmatchScoreboard()
 
 stock SaveScores()
 {
-	new 
-		topScore = 0, 
+	new
+		topScore = 0,
 		topPlayerID,
 		topPlayerOrmID;
 
@@ -322,13 +322,13 @@ stock SaveScores()
 	new query[256];
 
 	format(query, sizeof(query), "INSERT INTO high_scores (type, spec_id, value, user_id) VALUES (%d, '%d', %d, %d)",
-			2,
-			1,
-			topScore,
-			topPlayerOrmID
-	      );
+		2,
+		1,
+		topScore,
+		topPlayerOrmID
+	);
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
 	if (!result)
 	{
@@ -390,11 +390,11 @@ stock RegisterToDeathmatch(playerid)
 
 	FireQuestEvent(playerid, QUEST_EVT_DEATHMATCH_PLAYED);
 
-	new 
+	new
 		gameText[64];
 
 	GetLocalizedString(playerid, I18N_DEATHMATCH_WAITING_FOR_OTHERS, gameText, sizeof(gameText));
-	GameTextForPlayer(playerid, gameText, 45000, 3); 
+	GameTextForPlayer(playerid, gameText, 45000, 3);
 
 	return 1;
 }
@@ -403,8 +403,8 @@ stock LeaveDeathmatch(playerid)
 {
 	if (gDeathmatch[playerid][InGame] || gDeathmatch[playerid][IsRegistered])
 	{
-		new 
-			playerName[MAX_PLAYER_NAME], 
+		new
+			playerName[MAX_PLAYER_NAME],
 			stringToPrint[128];
 
 		GetPlayerName(playerid, playerName, sizeof(playerName));

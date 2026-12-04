@@ -14,7 +14,7 @@
 #define MAX_VEHICLES_PER_FACILITY	10
 
 // Coordinate type
-enum 
+enum
 {
 	CT_STUB,
 	CT_CHECKPOINT,
@@ -100,14 +100,14 @@ enum MissionStats
 	TimerAttachedCheck
 }
 
-new 
+new
 	gPlayerMissions[MAX_PLAYERS][MissionStats],
 	Text: gMissionInfoText[MAX_PLAYERS],
 	gTrucking[MAX_PLAYERS],
 	gTruckingPoints[MAX_TRUCKING_POINTS][TruckingkPoint];
 
 // Those are used for the trucking editor
-new 
+new
 	gTruckingEdit[MAX_PLAYERS][TruckingkPoint],
 	gTruckingVehicles[MAX_PLAYERS][MAX_VEHICLES_PER_FACILITY][TruckingVehicle],
 	gTruckingVehiclesIndex = 0;
@@ -121,18 +121,18 @@ forward CheckPlayerTrailerAttached(playerid);
 
 public UpdateMissionInfoText(playerid)
 {
-	new 
+	new
 		stringToPrint[256];
 
 	gPlayerMissions[playerid][TimeElapsed] += 1000;
 
 	GetLocalizedString(playerid, I18N_TRUCK_MISS_INFO_FMT, stringToPrint, sizeof(stringToPrint));
 	format(stringToPrint, sizeof(stringToPrint), stringToPrint,
-			gPlayerMissions[playerid][DoneCount], 
-			gPlayerMissions[playerid][Earned], 
-			floatround(floatround(gPlayerMissions[playerid][TimeElapsed] / 1000) / 60), 
-			floatround(gPlayerMissions[playerid][TimeElapsed] / 1000) % 60
-		);
+		gPlayerMissions[playerid][DoneCount],
+		gPlayerMissions[playerid][Earned],
+		floatround(floatround(gPlayerMissions[playerid][TimeElapsed] / 1000) / 60),
+		floatround(gPlayerMissions[playerid][TimeElapsed] / 1000) % 60
+	);
 
 	TextDrawSetString(gMissionInfoText[playerid], stringToPrint);
 	TextDrawShowForPlayer(playerid, gMissionInfoText[playerid]);
@@ -149,8 +149,8 @@ stock CheckTruckingCheckpoint(playerid)
 
 	DisablePlayerRaceCheckpoint(playerid);
 
-	new 
-		commission, 
+	new
+		commission,
 		stringToPrint[128];
 
 	if (!gPlayerMissions[playerid][DoneCount])
@@ -184,7 +184,7 @@ stock CheckTruckingCheckpoint(playerid)
 
 public CheckPlayerTrailerAttached(playerid)
 {
-	new 
+	new
 		trailerid = gPlayerMissions[playerid][TrailerID],
 		vehicleid = gPlayerMissions[playerid][VehicleID];
 
@@ -213,14 +213,14 @@ public CheckPlayerTrailerAttached(playerid)
 		SetVehicleParamsForPlayer(vehicleid, playerid, true, false);
 
 		GetLocalizedString(playerid, I18N_TRUCK_RETURN_TO_TRUCK_FMT, gameText, sizeof(gameText));
-		GameTextForPlayer(playerid, gameText, 1000, 3); 
+		GameTextForPlayer(playerid, gameText, 1000, 3);
 		return 1;
 	}
 
 	SetVehicleParamsForPlayer(trailerid, playerid, true, false);
 
 	GetLocalizedString(playerid, I18N_TRUCK_TRAILER_DETACHED_FMT, gameText, sizeof(gameText));
-	GameTextForPlayer(playerid, gameText, 1000, 3); 
+	GameTextForPlayer(playerid, gameText, 1000, 3);
 	return 1;
 }
 
@@ -230,13 +230,13 @@ public CheckPlayerTrailerAttached(playerid)
 
 stock SetPlayerTruckingMission(playerid, MissionType: missionType)
 {
-	new 
+	new
 		query[640];
 
-	new 
-		Float: x0, 
-		Float: y0, 
-		Float: z0, 
+	new
+		Float: x0,
+		Float: y0,
+		Float: z0,
 		Float: pX,
 		Float: pY,
 		Float: pZ,
@@ -247,9 +247,9 @@ stock SetPlayerTruckingMission(playerid, MissionType: missionType)
 	// Prevent generating the same checkpoint twice for the current position by
 	// excluding nearby points in the query
 	format(query, sizeof(query), "select p.name, c.x, c.y, c.z from trucking_points as p join trucking_coords as c on c.trucking_id = p.id where c.type = 1 and p.type = %d and ((c.x - %.3f) * (c.x - %.3f) + (c.y - %.3f) * (c.y - %.3f) + (c.z - %.3f) * (c.z - %.3f)) >= %.1f order by random() limit 1",
-			_: missionType, pX, pX, pY, pY, pZ, pZ, TRUCKING_POINT_MIN_DIST * TRUCKING_POINT_MIN_DIST);
+		_: missionType, pX, pX, pY, pY, pZ, pZ, TRUCKING_POINT_MIN_DIST * TRUCKING_POINT_MIN_DIST);
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
 
 	if (!result)
@@ -289,9 +289,9 @@ stock SetPlayerTruckingMission(playerid, MissionType: missionType)
 
 	DB_FreeResultSet(result);
 
-	new 
-		Float: X, 
-		Float: Y, 
+	new
+		Float: X,
+		Float: Y,
 		Float: Z;
 
 	GetPlayerPos(playerid, X, Y, Z);
@@ -302,13 +302,13 @@ stock SetPlayerTruckingMission(playerid, MissionType: missionType)
 
 	gPlayerMissions[playerid][CommissionBonusWeight] = (floatabs(X - x0) / 3000 + floatabs(Y - y0) / 3000) / 2;
 
-	new 
+	new
 		gameText[128];
 
 	GetLocalizedString(playerid, I18N_TRUCK_NEXT_DESTINATION_FMT, gameText, sizeof(gameText));
 	format(gameText, sizeof(gameText), gameText, name);
 
-	GameTextForPlayer(playerid, gameText, 4000, 3); 
+	GameTextForPlayer(playerid, gameText, 4000, 3);
 	SetPlayerRaceCheckpoint(playerid, CP_TYPE_GROUND_FINISH, x0, y0, z0, x0, y0, z0, 12.0);
 
 	return 1;
@@ -316,7 +316,7 @@ stock SetPlayerTruckingMission(playerid, MissionType: missionType)
 
 stock GetRandomDestination()
 {
-	new 
+	new
 		pointIndex = 0;
 
 	for (new i = 0; i < MAX_TRUCKING_POINTS; i++)
@@ -332,14 +332,14 @@ stock GetRandomDestination()
 
 stock InitTrucking()
 {
-	new 
+	new
 		query[512];
 
-	format(query, sizeof(query), "SELECT id, name, type FROM trucking_points"); 
+	format(query, sizeof(query), "SELECT id, name, type FROM trucking_points");
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		printf("Database error: cannot read trucking points data");
 		print(query);
@@ -355,9 +355,9 @@ stock InitTrucking()
 		return 0;
 	}
 
-	do 
+	do
 	{
-		new 
+		new
 			id = DB_GetFieldIntByName(result, "id"),
 			type = DB_GetFieldIntByName(result, "type"),
 			name[64];
@@ -383,10 +383,10 @@ stock InitTrucking()
 	//  Type is its facility type from above, not a coord type.
 	//
 
-	format(query, sizeof(query), "SELECT type, x, y, z, rot, trucking_id FROM trucking_coords"); 
+	format(query, sizeof(query), "SELECT type, x, y, z, rot, trucking_id FROM trucking_coords");
 
 	result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		printf("Database error: cannot read trucking coords data");
 		print(query);
@@ -396,7 +396,7 @@ stock InitTrucking()
 
 	do
 	{
-		new 
+		new
 			type = DB_GetFieldIntByName(result, "type"),
 			Float: X = DB_GetFieldFloatByName(result, "x"),
 			Float: Y = DB_GetFieldFloatByName(result, "y"),
@@ -413,37 +413,37 @@ stock InitTrucking()
 		switch (type)
 		{
 			case CT_CHECKPOINT:
-				{
-					gTruckingPoints[pointid][LocationCheckpoint][CoordX] = X;
-					gTruckingPoints[pointid][LocationCheckpoint][CoordY] = Y;
-					gTruckingPoints[pointid][LocationCheckpoint][CoordZ] = Z;
-				}
+			{
+				gTruckingPoints[pointid][LocationCheckpoint][CoordX] = X;
+				gTruckingPoints[pointid][LocationCheckpoint][CoordY] = Y;
+				gTruckingPoints[pointid][LocationCheckpoint][CoordZ] = Z;
+			}
 			case CT_INFO_PICKUP:
-				{
-					gTruckingPoints[pointid][LocationInfoPickup][CoordX] = X;
-					gTruckingPoints[pointid][LocationInfoPickup][CoordY] = Y;
-					gTruckingPoints[pointid][LocationInfoPickup][CoordZ] = Z;
+			{
+				gTruckingPoints[pointid][LocationInfoPickup][CoordX] = X;
+				gTruckingPoints[pointid][LocationInfoPickup][CoordY] = Y;
+				gTruckingPoints[pointid][LocationInfoPickup][CoordZ] = Z;
 
-					gTruckingPoints[pointid][InfoPickup] = EnsurePickupCreated(1239, 1, X, Y, Z);
-					gTruckingPoints[pointid][InfoLabel] = Create3DTextLabel("%s", COLOR_ORANGE, X, Y, Z, 15.0, -1, false, gTruckingPoints[pointid][Name]);
-				}
+				gTruckingPoints[pointid][InfoPickup] = EnsurePickupCreated(1239, 1, X, Y, Z);
+				gTruckingPoints[pointid][InfoLabel] = Create3DTextLabel("%s", COLOR_ORANGE, X, Y, Z, 15.0, -1, false, gTruckingPoints[pointid][Name]);
+			}
 			case CT_JOB_PICKUP:
-				{
-					//
-				}
+			{
+				//
+			}
 			case CT_TRUCK_CAB:
-				{
-					CreateVehicle(515, X, Y, Z, R, 0, 0, -1);
-					//CreateVehicle(403, X, Y, Z, R, 0, 0, -1);
-				}
+			{
+				CreateVehicle(515, X, Y, Z, R, 0, 0, -1);
+				//CreateVehicle(403, X, Y, Z, R, 0, 0, -1);
+			}
 			case CT_TRAIL_FREIGHT:
-				{
-					CreateVehicle(450, X, Y, Z, R, 0, 0, -1);
-				}
+			{
+				CreateVehicle(450, X, Y, Z, R, 0, 0, -1);
+			}
 			case CT_TRAIL_GAS:
-				{
-					CreateVehicle(584, X, Y, Z, R, 0, 0, -1);
-				}
+			{
+				CreateVehicle(584, X, Y, Z, R, 0, 0, -1);
+			}
 		}
 	}
 	while (DB_SelectNextRow(result));
@@ -457,9 +457,9 @@ stock InitTrucking()
 
 stock SetTruckingPoint(playerid)
 {
-	new 
-		query[512], 
-		DBResult: result, 
+	new
+		query[512],
+		DBResult: result,
 		truckPointIndex = gTruckingEdit[playerid][ID];
 
 	if (!truckPointIndex)
@@ -467,7 +467,7 @@ stock SetTruckingPoint(playerid)
 		format(query, sizeof(query), "SELECT id FROM trucking_points ORDER BY id DESC LIMIT 1");
 
 		result = DB_ExecuteQuery(gDbConnectionHandle, query);
-		if (!result) 
+		if (!result)
 		{
 			printf("Database error: cannot write trucking point data");
 			print(query);
@@ -483,36 +483,36 @@ stock SetTruckingPoint(playerid)
 	// TODO: Make a batch query insead of sending multiple queries in loop
 	for (new i = 0; i < gTruckingVehiclesIndex; i++)
 	{
-		new 
+		new
 			type;
 
 		switch (gTruckingVehicles[playerid][i][Type])
 		{
 			case Truck:
-				{
-					type = CT_TRUCK_CAB;
-				}
+			{
+				type = CT_TRUCK_CAB;
+			}
 			case Freight:
-				{
-					type = CT_TRAIL_FREIGHT;
-				}
+			{
+				type = CT_TRAIL_FREIGHT;
+			}
 			case Gas:
-				{
-					type = CT_TRAIL_GAS;
-				}
+			{
+				type = CT_TRAIL_GAS;
+			}
 		}
 
 		format(query, sizeof(query), "INSERT INTO trucking_coords (type, x, y, z, rot, trucking_id) VALUES (%d, %.2f, %.2f, %.2f, %.2f, %d)",
-				type,
-				gTruckingVehicles[playerid][i][Location][CoordX],
-				gTruckingVehicles[playerid][i][Location][CoordY],
-				gTruckingVehicles[playerid][i][Location][CoordZ],
-				gTruckingVehicles[playerid][i][Location][CoordR],
-				truckPointIndex
-		      );
+			type,
+			gTruckingVehicles[playerid][i][Location][CoordX],
+			gTruckingVehicles[playerid][i][Location][CoordY],
+			gTruckingVehicles[playerid][i][Location][CoordZ],
+			gTruckingVehicles[playerid][i][Location][CoordR],
+			truckPointIndex
+		);
 
 		result = DB_ExecuteQuery(gDbConnectionHandle, query);
-		if (!result) 
+		if (!result)
 		{
 			printf("Database error: cannot write trucking coords data for vehicles");
 			print(query);
@@ -534,29 +534,29 @@ stock SetTruckingPoint(playerid)
 		return 1;
 	}
 
-	new 
+	new
 		pointId = gTruckingEdit[playerid][ID];
 
 	// %q: the name is typed in by an admin and may contain an apostrophe
 	if (pointId)
 	{
 		format(query, sizeof(query), "UPDATE trucking_points SET name = '%q', type = %d WHERE id = %d",
-				gTruckingEdit[playerid][Name],
-				FT_GAS_STATION,
-				pointId
-		      );
+			gTruckingEdit[playerid][Name],
+			FT_GAS_STATION,
+			pointId
+		);
 	}
 	else
 	{
 		format(query, sizeof(query), "INSERT INTO trucking_points (name, type) VALUES ('%q', %d)",
-				gTruckingEdit[playerid][Name],
-				FT_GAS_STATION
-				//gTruckingEdit[playerid][Type]
-		      );
+			gTruckingEdit[playerid][Name],
+			FT_GAS_STATION
+			//gTruckingEdit[playerid][Type]
+		);
 	}
 
 	result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		printf("Database error: cannot write trucking point data");
 		print(query);
@@ -571,16 +571,16 @@ stock SetTruckingPoint(playerid)
 	//
 
 	format(query, sizeof(query), "INSERT INTO trucking_coords (type, x, y, z, rot, trucking_id) VALUES (%d, %.2f, %.2f, %.2f, %.2f, %d)",
-			CT_CHECKPOINT,
-			gTruckingEdit[playerid][LocationCheckpoint][CoordX],
-			gTruckingEdit[playerid][LocationCheckpoint][CoordY],
-			gTruckingEdit[playerid][LocationCheckpoint][CoordZ],
-			0.0,
-			truckPointIndex
-	      );
+		CT_CHECKPOINT,
+		gTruckingEdit[playerid][LocationCheckpoint][CoordX],
+		gTruckingEdit[playerid][LocationCheckpoint][CoordY],
+		gTruckingEdit[playerid][LocationCheckpoint][CoordZ],
+		0.0,
+		truckPointIndex
+	);
 
 	result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		printf("Database error: cannot write trucking coords for checkpoint");
 		print(query);
@@ -600,16 +600,16 @@ stock SetTruckingPoint(playerid)
 	}
 
 	format(query, sizeof(query), "INSERT INTO trucking_coords (type, x, y, z, rot, trucking_id) VALUES (%d, %.2f, %.2f, %.2f, %.2f, %d)",
-			CT_INFO_PICKUP,
-			gTruckingEdit[playerid][LocationInfoPickup][CoordX],
-			gTruckingEdit[playerid][LocationInfoPickup][CoordY],
-			gTruckingEdit[playerid][LocationInfoPickup][CoordZ],
-			0.0,
-			truckPointIndex
-	      );
+		CT_INFO_PICKUP,
+		gTruckingEdit[playerid][LocationInfoPickup][CoordX],
+		gTruckingEdit[playerid][LocationInfoPickup][CoordY],
+		gTruckingEdit[playerid][LocationInfoPickup][CoordZ],
+		0.0,
+		truckPointIndex
+	);
 
 	result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		printf("Database error: cannot write trucking coords for info pickup");
 		print(query);
@@ -629,17 +629,17 @@ stock SaveTruckingMissionScore(playerid)
 		return 1;
 	}
 
-	new 
+	new
 		query[256];
 
 	format(query, sizeof(query), "INSERT INTO high_scores (type, spec_id, value, user_id) VALUES (%d, '%d', %d, %d)",
-			4,
-			1,
-			gPlayerMissions[playerid][DoneCount],
-			gPlayers[playerid][OrmID]
-	      );
+		4,
+		1,
+		gPlayerMissions[playerid][DoneCount],
+		gPlayers[playerid][OrmID]
+	);
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
 	if (!result)
 	{
@@ -678,7 +678,7 @@ stock AbortTruckingMission(playerid)
 		gameText[32];
 
 	GetLocalizedString(playerid, I18N_TRUCK_MISS_ABORT_FMT, gameText, sizeof(gameText));
-	GameTextForPlayer(playerid, gameText, 3000, 3); 
+	GameTextForPlayer(playerid, gameText, 3000, 3);
 
 	return SendClientMessageLocalized(playerid, I18N_TRUCK_MISS_ABORT);
 }
@@ -690,19 +690,19 @@ stock IsPlayerInTruck(playerid)
 		return 0;
 	}
 
-        new 
-		vehicleId = GetPlayerVehicleID(playerid), 
-		truckModels[3] = {403, 514, 515}, 
+	new
+		vehicleId = GetPlayerVehicleID(playerid),
+		truckModels[3] = {403, 514, 515},
 		bool:isTruck = false;
 
-        for (new i = 0; i < sizeof(truckModels); i++)
-        {
-                if (GetVehicleModel(vehicleId) == truckModels[i])
-                {
-                        isTruck = true;
-                        break;
-                }
-        }
+	for (new i = 0; i < sizeof(truckModels); i++)
+	{
+		if (GetVehicleModel(vehicleId) == truckModels[i])
+		{
+			isTruck = true;
+			break;
+		}
+	}
 
 	if (isTruck)
 	{
@@ -719,75 +719,72 @@ stock CheckPlayerForTruckingMission(playerid)
 		return SendClientMessageLocalized(playerid, I18N_TRUCK_IN_MINIGAME_BLOCK);
 	}
 
-        if (!IsPlayerInAnyVehicle(playerid) || GetPlayerState(playerid) != PLAYER_STATE_DRIVER)
-        {
-                return SendClientMessageLocalized(playerid, I18N_TRUCK_NOT_DRIVER);
-        }
+	if (!IsPlayerInAnyVehicle(playerid) || GetPlayerState(playerid) != PLAYER_STATE_DRIVER)
+	{
+		return SendClientMessageLocalized(playerid, I18N_TRUCK_NOT_DRIVER);
+	}
 
-        new 
+	new
 		vehicleId = GetPlayerVehicleID(playerid);
 
 	if (!IsPlayerInTruck(playerid))
 	{
-                return SendClientMessageLocalized(playerid, I18N_TRUCK_NOT_DRIVER);
+		return SendClientMessageLocalized(playerid, I18N_TRUCK_NOT_DRIVER);
 	}
 
-        if (!IsTrailerAttachedToVehicle(vehicleId))
+	if (!IsTrailerAttachedToVehicle(vehicleId))
 	{
-                return SendClientMessageLocalized(playerid, I18N_TRUCK_NO_TRAILER);
+		return SendClientMessageLocalized(playerid, I18N_TRUCK_NO_TRAILER);
 	}
 
-        new 
-		trailerId = GetVehicleTrailer(vehicleId), 
+	new
+		trailerId = GetVehicleTrailer(vehicleId),
 		MissionType: truckingMissionType;
 
-        switch (GetVehicleModel(trailerId))
-        {
-                case 584:
-                        {
-                                truckingMissionType = MT_PETROL;
-                        }
-                case 435, 450, 591:
-                        {
-                                truckingMissionType = MT_FREIGHT;
-                        }
-                default:
-                        {
-                                return SendClientMessageLocalized(playerid, I18N_TRUCK_UNKNOWN_TRAILER_MODEL);
-                        }
-        }
+	switch (GetVehicleModel(trailerId))
+	{
+		case 584:
+		{
+			truckingMissionType = MT_PETROL;
+		}
+		case 435, 450, 591:
+		{
+			truckingMissionType = MT_FREIGHT;
+		}
+		default:
+		{
+			return SendClientMessageLocalized(playerid, I18N_TRUCK_UNKNOWN_TRAILER_MODEL);
+		}
+	}
 
-        if (!gTrucking[playerid])
-        {
-                if (!SetPlayerTruckingMission(playerid, truckingMissionType))
-                {
-                        return SendClientMessageLocalized(playerid, I18N_TRUCK_NEW_MISS_ERROR);
-                }
+	if (!gTrucking[playerid])
+	{
+		if (!SetPlayerTruckingMission(playerid, truckingMissionType))
+		{
+			return SendClientMessageLocalized(playerid, I18N_TRUCK_NEW_MISS_ERROR);
+		}
 
 		gPlayers[playerid][InMinigame] = true;
 
-                gTrucking[playerid] = true;
+		gTrucking[playerid] = true;
 
-                gPlayerMissions[playerid][VehicleID] = GetPlayerVehicleID(playerid);
-                gPlayerMissions[playerid][TrailerID] = trailerId;
-                gPlayerMissions[playerid][Type] = truckingMissionType;
-                gPlayerMissions[playerid][DoneCount] = 0;
-                gPlayerMissions[playerid][Earned] = 0;
-                gPlayerMissions[playerid][TimeElapsed] = 0;
-                gPlayerMissions[playerid][TimerElapsed] = SetTimerEx("UpdateMissionInfoText", 1000, true, "i", playerid);
-                gPlayerMissions[playerid][TimerAttachedCheck] = SetTimerEx("CheckPlayerTrailerAttached", 1500, true, "i", playerid);
+		gPlayerMissions[playerid][VehicleID] = GetPlayerVehicleID(playerid);
+		gPlayerMissions[playerid][TrailerID] = trailerId;
+		gPlayerMissions[playerid][Type] = truckingMissionType;
+		gPlayerMissions[playerid][DoneCount] = 0;
+		gPlayerMissions[playerid][Earned] = 0;
+		gPlayerMissions[playerid][TimeElapsed] = 0;
+		gPlayerMissions[playerid][TimerElapsed] = SetTimerEx("UpdateMissionInfoText", 1000, true, "i", playerid);
+		gPlayerMissions[playerid][TimerAttachedCheck] = SetTimerEx("CheckPlayerTrailerAttached", 1500, true, "i", playerid);
 
 		new
 			gameText[32];
 
 		GetLocalizedString(playerid, I18N_TRUCK_MISS_START_FMT, gameText, sizeof(gameText));
-                GameTextForPlayer(playerid, gameText, 3000, 3); 
+		GameTextForPlayer(playerid, gameText, 3000, 3);
 
-                SendClientMessageLocalized(playerid, I18N_TRUCK_VEHICLES_REGISTERED);
-        }
+		SendClientMessageLocalized(playerid, I18N_TRUCK_VEHICLES_REGISTERED);
+	}
 
-        return 1;
+	return 1;
 }
-
-
-

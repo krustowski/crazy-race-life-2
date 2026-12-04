@@ -12,18 +12,18 @@
 // SetPlayerAccountLogin sets the IsLogged Player value to 'true' if the <text> input, hashed, is equal to the hash stored in database.
 stock SetPlayerAccountLogin(playerid, const text[])
 {
-	new 
-		hashedPwd[65], 
-		hashedPwdDb[65], 
+	new
+		hashedPwd[65],
+		hashedPwdDb[65],
 		saltDb[17],
 		query[256];
 
 	// Fetch the sha256 hash and salt from DB
 	format(query, sizeof(query), "SELECT id, pwdhash, salt FROM users WHERE nickname = '%s'", gPlayers[playerid][Name]);
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		print("Database error: cannot fetch user data!");
 		return 0;
@@ -104,12 +104,12 @@ stock SetPlayerAccountRegistration(playerid, const text[])
 
 	DB_FreeResultSet(result);
 
-	new 
-		hashedPwd[65], 
+	new
+		hashedPwd[65],
 		salt[17];
 
 	// 16 random characters from 33 to 126 (in ASCII) for the salt
-	for (new i = 0; i < 16; i++) 
+	for (new i = 0; i < 16; i++)
 	{
 		salt[i] = random(94) + 33;
 	}
@@ -121,23 +121,23 @@ stock SetPlayerAccountRegistration(playerid, const text[])
 	new
 		query[512];
 	format(query, sizeof(query), "INSERT INTO users (nickname, pwdhash, salt, cash, bank, adminlvl, wanted, team, class, health, armour, spawn, properties) VALUES ('%s', '%s', '%q', %d, %d, %d, %d, %d, %d, %.2f, %.2f, %d, '%s');",
-			gPlayers[playerid][Name], 
-			hashedPwd, 
-			salt, 
-			10000, 
-			0, 
-			0, 
-			0, 
-			0, 
-			0, 
-			100.0, 
-			100.0, 
-			0, 
-			"0,0,0,0,0"
+		gPlayers[playerid][Name],
+		hashedPwd,
+		salt,
+		10000,
+		0,
+		0,
+		0,
+		0,
+		0,
+		100.0,
+		100.0,
+		0,
+		"0,0,0,0,0"
 	);
 
 	result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		print(query);
 		print("Database error: cannot write (register) user data!");
@@ -149,7 +149,7 @@ stock SetPlayerAccountRegistration(playerid, const text[])
 	format(query, sizeof(query), "SELECT id FROM users WHERE nickname = '%s'", gPlayers[playerid][Name]);
 
 	result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		print("Database error: cannot read (register) user data!");
 		return 0;
@@ -162,7 +162,7 @@ stock SetPlayerAccountRegistration(playerid, const text[])
 	gPlayers[playerid][IsLogged] = true;
 	SetPVarInt(playerid, PVAR_LOGIN_ORMID, gPlayers[playerid][OrmID]);
 	LoadPlayerData(playerid);
-	
+
 	RedrawRealZones(playerid);
 
 	// Draw mapicons for the user.
@@ -177,7 +177,7 @@ stock SetPlayerAccountRegistration(playerid, const text[])
 	ApplyPlayerSpawnInfo(playerid);
 	SpawnPlayer(playerid);
 
-	return 1; 
+	return 1;
 }
 
 forward ShowAuthDialog(playerid);
@@ -255,9 +255,9 @@ public ShowAuthDialog(playerid)
 		ShowPlayerDialog(playerid, DIALOG_LOGIN, DIALOG_STYLE_PASSWORD, "Login", stringToPrint, "Log-in", "Cancel");
 
 		// from now on, the player has 30 seconds to login
-	 	//Player[playerid][LoginTimer] = SetTimerEx("OnLoginTimeout", SECONDS_TO_LOGIN * 1000, false, "d", playerid);
+		//Player[playerid][LoginTimer] = SetTimerEx("OnLoginTimeout", SECONDS_TO_LOGIN * 1000, false, "d", playerid);
 	}
-	else 
+	else
 	{
 		format(stringToPrint, sizeof(stringToPrint), "{FFD700}Register{FFFFFF}\n\nWelcome {00FF00}%s{FFFFFF}! Register your account by entering a password:", gPlayers[playerid][Name]);
 

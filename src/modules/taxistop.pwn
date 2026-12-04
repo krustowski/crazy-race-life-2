@@ -234,10 +234,10 @@ stock bool: IsSameTaxiStop(stopid, otherid)
 	}
 
 	return VectorSize(
-			gTaxiStops[stopid][Curb][CoordX] - gTaxiStops[otherid][Curb][CoordX],
-			gTaxiStops[stopid][Curb][CoordY] - gTaxiStops[otherid][Curb][CoordY],
-			gTaxiStops[stopid][Curb][CoordZ] - gTaxiStops[otherid][Curb][CoordZ]
-		) <= TAXI_STOP_MERGE_RANGE;
+		gTaxiStops[stopid][Curb][CoordX] - gTaxiStops[otherid][Curb][CoordX],
+		gTaxiStops[stopid][Curb][CoordY] - gTaxiStops[otherid][Curb][CoordY],
+		gTaxiStops[stopid][Curb][CoordZ] - gTaxiStops[otherid][Curb][CoordZ]
+	) <= TAXI_STOP_MERGE_RANGE;
 }
 
 // How long until any taxi pulls up at the stop next, in ms, or -1.
@@ -655,10 +655,10 @@ stock InitTaxiStops()
 		query[1024];
 
 	format(query, sizeof(query), "SELECT s.taxi_no, s.segment_no, s.time_ms, s.duration_ms, s.x, s.y, s.z, s.rot, p.id AS property_id, p.name, c.primary_x AS property_x, c.primary_y AS property_y, MIN((c.primary_x - s.x) * (c.primary_x - s.x) + (c.primary_y - s.y) * (c.primary_y - s.y) + (c.primary_z - s.z) * (c.primary_z - s.z)) AS distance FROM taxi_stops AS s JOIN property_coords AS c ON c.type = %d JOIN properties AS p ON p.id = c.property_id AND p.type = %d WHERE ((c.primary_x - s.x) * (c.primary_x - s.x) + (c.primary_y - s.y) * (c.primary_y - s.y) + (c.primary_z - s.z) * (c.primary_z - s.z)) <= %.1f GROUP BY s.id ORDER BY s.taxi_no, s.segment_no, s.time_ms",
-			_: OFFER_POINT,
-			_: PROPERTY_TYPE_COMMERCIAL,
-			TAXI_STOP_PROPERTY_RANGE * TAXI_STOP_PROPERTY_RANGE
-		);
+		_: OFFER_POINT,
+		_: PROPERTY_TYPE_COMMERCIAL,
+		TAXI_STOP_PROPERTY_RANGE * TAXI_STOP_PROPERTY_RANGE
+	);
 
 	result = DB_ExecuteQuery(gDbConnectionHandle, query);
 

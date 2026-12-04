@@ -136,7 +136,7 @@ new
 	gDruggeryPoints[MAX_DRUGGERY_POINTS][DruggeryPoint],
 	gDruggeryPointCount;
 
-new 
+new
 	gDrugMission[MAX_PLAYERS][DrugMission],
 	gDrugPickups[MAX_DRUG_PICKUPS][DrugPickup],
 	gDrugz[MAX_DRUG_TYPES][Drug];
@@ -145,7 +145,7 @@ stock InitDrugValues()
 {
 	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, "SELECT name, name_alt, price FROM drug_prices ORDER BY id ASC");
-	if (!result) 
+	if (!result)
 	{
 		print("Database error: cannot fetch drug prices!");
 		return;
@@ -160,8 +160,8 @@ stock InitDrugValues()
 
 	new
 		i = 1,
-		name[64], 
-		name_alt[64], 
+		name[64],
+		name_alt[64],
 		price;
 
 	DB_GetFieldStringByName(result, "name", name, sizeof(name));
@@ -193,20 +193,20 @@ stock InitDrugValues()
 
 stock InitDrugPickups()
 {
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, "SELECT type, x, y, z FROM drug_coords");
-	if (!result) 
+	if (!result)
 	{
 		print("Database error: cannot fetch drug coords!");
 		return;
 	}
 
-	new 
+	new
 		i = 0;
 
 	do
 	{
-		new 
+		new
 			DrugType: type = DrugType: DB_GetFieldIntByName(result, "type"),
 			Float: X,
 			Float: Y,
@@ -224,34 +224,34 @@ stock InitDrugPickups()
 		switch (type)
 		{
 			case TYPE_ZAZA:
-				{
-					gDrugPickups[i][Pickup] = EnsurePickupCreated(PICKUP_DRUG_GREEN, PICKUP_TYPE_RESPAWN_30_SECONDS, X, Y, Z);
-				}
+			{
+				gDrugPickups[i][Pickup] = EnsurePickupCreated(PICKUP_DRUG_GREEN, PICKUP_TYPE_RESPAWN_30_SECONDS, X, Y, Z);
+			}
 			case TYPE_COCAINE:
-				{
-					gDrugPickups[i][Pickup] = EnsurePickupCreated(PICKUP_DRUG_WHITE, PICKUP_TYPE_RESPAWN_30_SECONDS, X, Y, Z);
-				}
+			{
+				gDrugPickups[i][Pickup] = EnsurePickupCreated(PICKUP_DRUG_WHITE, PICKUP_TYPE_RESPAWN_30_SECONDS, X, Y, Z);
+			}
 			case TYPE_HEROIN:
-				{
-					gDrugPickups[i][Pickup] = EnsurePickupCreated(PICKUP_DRUG_YELLOW, PICKUP_TYPE_RESPAWN_30_SECONDS, X, Y, Z);
-				}
+			{
+				gDrugPickups[i][Pickup] = EnsurePickupCreated(PICKUP_DRUG_YELLOW, PICKUP_TYPE_RESPAWN_30_SECONDS, X, Y, Z);
+			}
 			case TYPE_METH:
-				{
-					gDrugPickups[i][Pickup] = EnsurePickupCreated(PICKUP_DRUG_BLUE, PICKUP_TYPE_RESPAWN_30_SECONDS, X, Y, Z);
-				}
+			{
+				gDrugPickups[i][Pickup] = EnsurePickupCreated(PICKUP_DRUG_BLUE, PICKUP_TYPE_RESPAWN_30_SECONDS, X, Y, Z);
+			}
 			case TYPE_FENT:
-				{
-					gDrugPickups[i][Pickup] = EnsurePickupCreated(PICKUP_DRUG_RED, PICKUP_TYPE_RESPAWN_30_SECONDS, X, Y, Z);
-				}
+			{
+				gDrugPickups[i][Pickup] = EnsurePickupCreated(PICKUP_DRUG_RED, PICKUP_TYPE_RESPAWN_30_SECONDS, X, Y, Z);
+			}
 			case TYPE_PCP:
-				{
-					gDrugPickups[i][Pickup] = EnsurePickupCreated(PICKUP_DRUG_ORANGE, PICKUP_TYPE_RESPAWN_30_SECONDS, X, Y, Z);
-				}
+			{
+				gDrugPickups[i][Pickup] = EnsurePickupCreated(PICKUP_DRUG_ORANGE, PICKUP_TYPE_RESPAWN_30_SECONDS, X, Y, Z);
+			}
 		}
 
 		i++;
 	}
-	while(DB_SelectNextRow(result));
+	while (DB_SelectNextRow(result));
 
 	DB_FreeResultSet(result);
 
@@ -329,9 +329,9 @@ stock bool: IsPlayerAtDruggeryPoint(playerid)
 	for (new i = 0; i < gDruggeryPointCount; i++)
 	{
 		if (IsPlayerInRangeOfPoint(playerid, DRUGGERY_POINT_RANGE,
-				gDruggeryPoints[i][PointCoords][CoordX],
-				gDruggeryPoints[i][PointCoords][CoordY],
-				gDruggeryPoints[i][PointCoords][CoordZ]))
+			gDruggeryPoints[i][PointCoords][CoordX],
+			gDruggeryPoints[i][PointCoords][CoordY],
+			gDruggeryPoints[i][PointCoords][CoordZ]))
 		{
 			return true;
 		}
@@ -429,40 +429,40 @@ public UpdateBlackMarketRatio()
 	switch (gMarketBoomPhase)
 	{
 		case BOOM_RISING:
+		{
+			level += MARKET_BOOM_STEP_LOG;
+
+			if (++gMarketBoomTicks >= MARKET_BOOM_MAX_TICKS)
 			{
-				level += MARKET_BOOM_STEP_LOG;
-
-				if (++gMarketBoomTicks >= MARKET_BOOM_MAX_TICKS)
-				{
-					level = floatlog(MARKET_RATIO_MAX);
-				}
-
-				if (level >= floatlog(MARKET_RATIO_MAX))
-				{
-					gMarketBoomPhase = BOOM_PEAK;
-					gMarketBoomTicks = 0;
-					peaked = true;
-				}
+				level = floatlog(MARKET_RATIO_MAX);
 			}
+
+			if (level >= floatlog(MARKET_RATIO_MAX))
+			{
+				gMarketBoomPhase = BOOM_PEAK;
+				gMarketBoomTicks = 0;
+				peaked = true;
+			}
+		}
 		case BOOM_PEAK:
+		{
+			if (++gMarketBoomTicks >= MARKET_BOOM_HOLD_TICKS)
 			{
-				if (++gMarketBoomTicks >= MARKET_BOOM_HOLD_TICKS)
-				{
-					gMarketBoomPhase = BOOM_NONE;
-				}
+				gMarketBoomPhase = BOOM_NONE;
 			}
+		}
 		default:
-			{
-				// Symmetric step, plus a pull toward equilibrium proportional to the distance
-				level += MARKET_STEP_LOG * RandomMarketUnit();
-				level += MARKET_REVERSION_RATE * (floatlog(MARKET_RATIO_EQULIBRIUM) - level);
+		{
+			// Symmetric step, plus a pull toward equilibrium proportional to the distance
+			level += MARKET_STEP_LOG * RandomMarketUnit();
+			level += MARKET_REVERSION_RATE * (floatlog(MARKET_RATIO_EQULIBRIUM) - level);
 
-				// An occasional shock for the faster swings
-				if (random(100) < MARKET_SHOCK_CHANCE)
-				{
-					level += MARKET_SHOCK_LOG * RandomMarketUnit();
-				}
+			// An occasional shock for the faster swings
+			if (random(100) < MARKET_SHOCK_CHANCE)
+			{
+				level += MARKET_SHOCK_LOG * RandomMarketUnit();
 			}
+		}
 	}
 
 	SetBlackMarketRatioLevel(level);
@@ -480,8 +480,8 @@ public UpdateBlackMarketRatio()
 		GetLocalizedString(i, I18N_BLACK_MARKET_RATIO_UPDATE, msg, sizeof(msg));
 
 		format(msg, sizeof(msg), msg,
-				gBlackMarketRatio
-			);
+			gBlackMarketRatio
+		);
 
 		SendClientMessage(i, COLOR_ORANGE, msg);
 
@@ -508,9 +508,9 @@ public UpdateDrugMissionInfoText(playerid)
 
 	gDrugMission[playerid][TimeElapsed] += 1000;
 
-	format(stringToPrint, sizeof(stringToPrint), gI18nMessages[I18N_DRUG_MISS_INFO][ gPlayers[playerid][Locale] ], 
-		gDrugMission[playerid][Count], 
-		floatround(floatround(gDrugMission[playerid][TimeElapsed] / 1000) / 60), 
+	format(stringToPrint, sizeof(stringToPrint), gI18nMessages[I18N_DRUG_MISS_INFO][ gPlayers[playerid][Locale] ],
+		gDrugMission[playerid][Count],
+		floatround(floatround(gDrugMission[playerid][TimeElapsed] / 1000) / 60),
 		floatround(gDrugMission[playerid][TimeElapsed] / 1000) % 60
 	);
 
@@ -529,9 +529,9 @@ stock CheckDrugzPickup(playerid, pickupid)
 			continue;
 		}
 
-		new 
-			amount = random(10), 
-			type = _: gDrugPickups[i][Type], 
+		new
+			amount = random(10),
+			type = _: gDrugPickups[i][Type],
 			stringToPrint[128];
 
 		gPlayers[playerid][Drugs][type - 1] += amount;
@@ -559,12 +559,12 @@ stock SaveDrugMissionScore(playerid)
 	new
 		query[256];
 	format(query, sizeof(query), "INSERT INTO high_scores (type, spec_id, value, user_id, time) VALUES (%d, '%d', %d, %d, %d)",
-			8,
-			1,
-			gDrugMission[playerid][Count],
-			gPlayers[playerid][OrmID],
-			gDrugMission[playerid][TimeElapsed]
-	      );
+		8,
+		1,
+		gDrugMission[playerid][Count],
+		gPlayers[playerid][OrmID],
+		gDrugMission[playerid][TimeElapsed]
+	);
 
 	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);

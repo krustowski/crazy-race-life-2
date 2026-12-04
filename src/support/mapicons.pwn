@@ -89,7 +89,7 @@ stock SetPlayerMapIconSafe(playerid, iconid, Float: x, Float: y, Float: z, marke
 
 public AddMapicons(playerid)
 {
-	new 
+	new
 		mapiconid = 0;
 
 	// The very global spawn point in LV.
@@ -120,7 +120,7 @@ public AddMapicons(playerid)
 			continue;
 		}
 
-		new 
+		new
 			Float: pX = gRaces[i][Start][CoordX],
 			Float: pY = gRaces[i][Start][CoordY],
 			Float: pZ = gRaces[i][Start][CoordZ];
@@ -148,7 +148,7 @@ public AddMapicons(playerid)
 	// Real Estate
 	//
 	// IsPlayerOwnerOfArrayID is a plain memory comparison, so checking every
-	// property slot here is free. 
+	// property slot here is free.
 	for (new i = 0; i < MAX_PROPERTIES; i++)
 	{
 		if (!IsPlayerOwnerOfArrayID(playerid, i))
@@ -156,9 +156,9 @@ public AddMapicons(playerid)
 			continue;
 		}
 
-		new 
-			Float: pX, 
-			Float: pY, 
+		new
+			Float: pX,
+			Float: pY,
 			Float: pZ;
 
 		for (new j = 0; j < MAX_PROPERTY_PICKUPS; j++)
@@ -185,14 +185,14 @@ public AddMapicons(playerid)
 
 	// Jobs.
 
-	new 
+	new
 		query[256];
 
 	format(query, sizeof(query), "SELECT c.team_id, c.x, c.y, c.z FROM team_coords AS c JOIN teams AS t ON t.id = c.team_id ORDER BY c.team_id ASC");
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		printf("Database error: cannot list team coords");
 		print(query);
@@ -202,10 +202,10 @@ public AddMapicons(playerid)
 
 	do
 	{
-		new 
-			Float: X, 
-			Float: Y, 
-			Float: Z, 
+		new
+			Float: X,
+			Float: Y,
+			Float: Z,
 			PLAYER_TEAM: team_id;
 
 		X = DB_GetFieldFloatByName(result, "x");
@@ -216,29 +216,29 @@ public AddMapicons(playerid)
 		switch (team_id)
 		{
 			case TEAM_MECHANICS:
-				{
-					SetPlayerMapIconSafe(playerid, mapiconid++, X, Y, Z, E_MAPICON_ID_PAY_N_SPRAY, 0, MAPICON_LOCAL);
-				}
+			{
+				SetPlayerMapIconSafe(playerid, mapiconid++, X, Y, Z, E_MAPICON_ID_PAY_N_SPRAY, 0, MAPICON_LOCAL);
+			}
 			case TEAM_POLICE:
-				{
-					SetPlayerMapIconSafe(playerid, mapiconid++, X, Y, Z, E_MAPICON_ID_POLICE, 0, MAPICON_LOCAL);
-				}
+			{
+				SetPlayerMapIconSafe(playerid, mapiconid++, X, Y, Z, E_MAPICON_ID_POLICE, 0, MAPICON_LOCAL);
+			}
 			case TEAM_TAXIMEN:
-				{
-					SetPlayerMapIconSafe(playerid, mapiconid++, X, Y, Z, E_MAPICON_ID_CAR_IMPOUND, 0, MAPICON_LOCAL);
-				}
+			{
+				SetPlayerMapIconSafe(playerid, mapiconid++, X, Y, Z, E_MAPICON_ID_CAR_IMPOUND, 0, MAPICON_LOCAL);
+			}
 			case TEAM_PIZZAGUYS:
-				{
-					SetPlayerMapIconSafe(playerid, mapiconid++, X, Y, Z, E_MAPICON_ID_PIZZA, 0, MAPICON_LOCAL);
-				}
+			{
+				SetPlayerMapIconSafe(playerid, mapiconid++, X, Y, Z, E_MAPICON_ID_PIZZA, 0, MAPICON_LOCAL);
+			}
 			case TEAM_DEALERS:
-				{
-					SetPlayerMapIconSafe(playerid, mapiconid++, X, Y, Z, E_MAPICON_ID_MADD_DOGG, 0, MAPICON_LOCAL);
-				}
+			{
+				SetPlayerMapIconSafe(playerid, mapiconid++, X, Y, Z, E_MAPICON_ID_MADD_DOGG, 0, MAPICON_LOCAL);
+			}
 			case TEAM_ROBBERS:
-				{
-					SetPlayerMapIconSafe(playerid, mapiconid++, X, Y, Z, E_MAPICON_ID_RYDER, 0, MAPICON_LOCAL);
-				}
+			{
+				SetPlayerMapIconSafe(playerid, mapiconid++, X, Y, Z, E_MAPICON_ID_RYDER, 0, MAPICON_LOCAL);
+			}
 		}
 	}
 	while (DB_SelectNextRow(result));
@@ -258,11 +258,11 @@ public AddMapicons(playerid)
 		return 0;
 	}
 
-	do 
+	do
 	{
-		new 
-			Float: X, 
-			Float: Y, 
+		new
+			Float: X,
+			Float: Y,
 			Float: Z;
 
 		X = DB_GetFieldFloatByName(result, "x");

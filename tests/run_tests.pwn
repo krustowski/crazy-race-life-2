@@ -51,11 +51,11 @@ main()
 
 	// Run all tests
 	RUN_TEST(MemoryInit);
-	
+
 	RUN_TEST(PickupCreate);
 	RUN_TEST(DeathMoneyPickups);
 	RUN_TEST(DeathBagZ);
-    
+
 	RUN_TEST(PlayerConnect);
 	RUN_TEST(PlayerRegistration);
 	RUN_TEST(PlayerDealConfirmation);
@@ -147,7 +147,7 @@ main()
 
 	RUN_TEST(AdminLevelByRconAdmin);
 	RUN_TEST(AdminLevelByAdmin);
-    
+
 	// Print summary
 	printf("\n\n=== Test Summary ===\n");
 	printf("Total Tests: %d", gTotalTests);
@@ -161,4 +161,3 @@ main()
 	// `make tests` stops it once the summary above is in log.txt.
 	return 1;
 }
-

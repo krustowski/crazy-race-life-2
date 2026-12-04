@@ -110,7 +110,7 @@ enum Player
 	Timer: PlayTimeTimer,
 
 	// Temporary and concurrent vars
-	ClickedPlayerID, 
+	ClickedPlayerID,
 	PMTargetID,
 	PropertyOwnedID,
 	DealPlayerTargetID,
@@ -131,7 +131,7 @@ enum Player
 	SkinOperation: SkinOp
 }
 
-new 
+new
 	gPlayers[MAX_PLAYERS][Player];
 
 new
@@ -191,13 +191,13 @@ stock LoadPlayerData(playerid)
 		SendClientMessageLocalized(playerid, I18N_USER_DATA_LOAD);
 		SetPlayerColor(playerid, COLOR_INVISIBLE);
 
-		new 
+		new
 			query[512];
 		format(query, sizeof(query), "SELECT id, cash, bank, adminlvl, wanted, team, class, health, armour, spawn, properties, locale, playtime, hd_version FROM users WHERE nickname = '%s';", gPlayers[playerid][Name]);
 
-		new 
+		new
 			DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-		if (!result) 
+		if (!result)
 		{
 			print("Database error: cannot fetch user data!");
 			return 0;
@@ -231,9 +231,9 @@ stock LoadPlayerData(playerid)
 
 		format(query, sizeof(query), "SELECT cocaine, heroin, meth, fent, zaza, tobacco, pcp, paper, lighter, joint FROM drugz WHERE owner_id = %d AND owner_type = 1", gPlayers[playerid][OrmID]);
 
-		new 
+		new
 			DBResult: result_drugz = DB_ExecuteQuery(gDbConnectionHandle, query);
-		if (!result_drugz) 
+		if (!result_drugz)
 		{
 			print("Database error: cannot fetch user data (drugz)!");
 		}
@@ -280,22 +280,22 @@ stock LoadPlayerData(playerid)
 
 stock ExtractPropperties(const input[], properties[MAX_PLAYER_PROPERTIES])
 {
-	new 
-		i = 0, 
-		token1[128], 
-		token2[128], 
+	new
+		i = 0,
+		token1[128],
+		token2[128],
 		toSplit[128];
 
 	strcopy(toSplit, input);
 
-	do 
+	do
 	{
 		SplitIntoTwo(toSplit, token1, token2, sizeof(token1), ",");
 		properties[i] = strval(token1);
 
 		strcopy(toSplit, token2);
 		i++;
-	} 
+	}
 	while (strcmp(token2, ""));
 
 	return properties;
@@ -307,8 +307,8 @@ stock SavePlayerData(playerid)
 	{
 		SendClientMessageLocalized(playerid, I18N_AUTOSAVE_START);
 
-		new 
-			Float: armour, 
+		new
+			Float: armour,
 			Float: health;
 
 		GetPlayerArmour(playerid, armour);
@@ -331,29 +331,29 @@ stock SavePlayerData(playerid)
 
 		//writecfg(gPlayers[playerid][Name], "", "properties", propertiesString);
 
-		new 
+		new
 			query[1024];
 
 		format(query, sizeof(query), "UPDATE users SET cash = %d, bank = %d, adminlvl = %d, wanted = %d, team = %d, class = %d, health = %d, armour = %d, spawn = %d, properties = '%s', locale = %d, playtime = %d, hd_version = %d WHERE nickname = '%s';",
-				GetPlayerMoney(playerid), 
-				gPlayers[playerid][Bank], 
-				gPlayers[playerid][AdminLevel], 
-				GetPlayerWantedLevel(playerid),
-				_: gPlayers[playerid][TeamID], 
-				GetPlayerSkin(playerid), 
-				floatround(health), 
-				floatround(armour), 
-				gPlayers[playerid][SpawnPoint], 
-				propertiesString, 
-				_: gPlayers[playerid][Locale],
-				gPlayers[playerid][PlayTime],
-				_: gPlayers[playerid][HDVersion],
-				gPlayers[playerid][Name]
+			GetPlayerMoney(playerid),
+			gPlayers[playerid][Bank],
+			gPlayers[playerid][AdminLevel],
+			GetPlayerWantedLevel(playerid),
+			_: gPlayers[playerid][TeamID],
+			GetPlayerSkin(playerid),
+			floatround(health),
+			floatround(armour),
+			gPlayers[playerid][SpawnPoint],
+			propertiesString,
+			_: gPlayers[playerid][Locale],
+			gPlayers[playerid][PlayTime],
+			_: gPlayers[playerid][HDVersion],
+			gPlayers[playerid][Name]
 		);
 
-		new 
+		new
 			DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-		if (!result) 
+		if (!result)
 		{
 			printf("Database error: cannot write user data (%s)!", gPlayers[playerid][Name]);
 			return 0;
@@ -366,30 +366,30 @@ stock SavePlayerData(playerid)
 		//
 
 		format(query, sizeof(query), "INSERT INTO drugz (owner_type, owner_id, cocaine, heroin, meth, fent, zaza, tobacco, pcp, paper, lighter, joint) VALUES (%d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d) ON CONFLICT(owner_id) DO UPDATE SET cocaine = excluded.cocaine, heroin = excluded.heroin, meth = excluded.meth, fent = excluded.fent, zaza = excluded.zaza, tobacco = excluded.tobacco, pcp = excluded.pcp, paper = excluded.paper, lighter = excluded.lighter, joint = excluded.joint",
-				1,
-				gPlayers[playerid][OrmID],
-				gPlayers[playerid][Drugs][COCAINE],
-				gPlayers[playerid][Drugs][HEROIN],
-				gPlayers[playerid][Drugs][METH],
-				gPlayers[playerid][Drugs][FENT],
-				gPlayers[playerid][Drugs][ZAZA],
-				gPlayers[playerid][Drugs][TOBACCO],
-				gPlayers[playerid][Drugs][PCP],
-				gPlayers[playerid][Drugs][PAPER],
-				gPlayers[playerid][Drugs][LIGHTER],
-				gPlayers[playerid][Drugs][JOINT]
-			);
+			1,
+			gPlayers[playerid][OrmID],
+			gPlayers[playerid][Drugs][COCAINE],
+			gPlayers[playerid][Drugs][HEROIN],
+			gPlayers[playerid][Drugs][METH],
+			gPlayers[playerid][Drugs][FENT],
+			gPlayers[playerid][Drugs][ZAZA],
+			gPlayers[playerid][Drugs][TOBACCO],
+			gPlayers[playerid][Drugs][PCP],
+			gPlayers[playerid][Drugs][PAPER],
+			gPlayers[playerid][Drugs][LIGHTER],
+			gPlayers[playerid][Drugs][JOINT]
+		);
 
-		new 
+		new
 			DBResult: result_drugz = DB_ExecuteQuery(gDbConnectionHandle, query);
-		if (!result_drugz) 
+		if (!result_drugz)
 		{
 			printf("Database error: cannot write user data (drugz, ID: %d)!", gPlayers[playerid][OrmID]);
 			print(query);
 		}
 
 		DB_FreeResultSet(result_drugz);
-		
+
 		SendClientMessageLocalized(playerid, I18N_AUTOSAVE_SUCCESS);
 	}
 
@@ -398,14 +398,14 @@ stock SavePlayerData(playerid)
 
 public SendPlayerSalary()
 {
-	new 
-		gameText[128], 
-		stringToPrint[256], 
+	new
+		gameText[128],
+		stringToPrint[256],
 		teamSalary;
 
 	for (new i = 0; i < MAX_PLAYERS; i++)
 	{
-		if (!IsPlayerConnected(i) || !gPlayers[i][IsLogged]) 
+		if (!IsPlayerConnected(i) || !gPlayers[i][IsLogged])
 		{
 			continue;
 		}
@@ -444,7 +444,7 @@ public UpdatePlayerPlayTime()
 	{
 		if (!IsPlayerConnected(i) || !gPlayers[i][IsLogged])
 		{
-			continue;	
+			continue;
 		}
 
 		gPlayers[i][PlayTime] += 5000;
@@ -472,7 +472,7 @@ public UpdatePlayerScore()
 
 stock OnPlayerPrivMsg(playerid, receiverid, text[])
 {
-	if (GetPlayerMoney(playerid) < 10) 
+	if (GetPlayerMoney(playerid) < 10)
 	{
 		SendClientMessageLocalized(playerid, I18N_PRIV_MSG_MONEY);
 		return 0;
@@ -484,39 +484,39 @@ stock OnPlayerPrivMsg(playerid, receiverid, text[])
 		return 0;
 	}
 
-	new 
-		stringForReceiver[512], 
-		stringForSender[512]; 
+	new
+		stringForReceiver[512],
+		stringForSender[512];
 
 	GetLocalizedString(receiverid, I18N_PRIV_MSG_RECEIVED_FMT, stringForReceiver, sizeof(stringForReceiver));
-	format(stringForReceiver, sizeof(stringForReceiver), stringForReceiver, 
-			gPlayers[playerid][Name], 
-			playerid, 
-			text
-		);
+	format(stringForReceiver, sizeof(stringForReceiver), stringForReceiver,
+		gPlayers[playerid][Name],
+		playerid,
+		text
+	);
 
 	GetLocalizedString(playerid, I18N_PRIV_MSG_SENT_FMT, stringForSender, sizeof(stringForSender));
 	format(stringForSender, sizeof(stringForSender), stringForSender,
-			gPlayers[receiverid][Name], 
-			receiverid, 
-			text
-		);
+		gPlayers[receiverid][Name],
+		receiverid,
+		text
+	);
 
 	SendClientMessage(receiverid, COLOR_GREEN, stringForReceiver);
 	SendClientMessage(playerid, COLOR_GREEN, stringForSender);
 
 	// Play direct message tones.
-	PlayerPlaySound(playerid, 1057, 0.0, 0.0, 0.0); 
+	PlayerPlaySound(playerid, 1057, 0.0, 0.0, 0.0);
 	PlayerPlaySound(receiverid, 1057, 0.0, 0.0, 0.0);
 
-	new 
-		gameTextSent[32], 
+	new
+		gameTextSent[32],
 		gameTextReceived[32];
 
 	GetLocalizedString(playerid, I18N_PRIV_MSG_SENT_GAMETEXT, gameTextSent, sizeof(gameTextSent));
 	GetLocalizedString(receiverid, I18N_PRIV_MSG_RECEIVED_GAMETEXT, gameTextReceived, sizeof(gameTextReceived));
 
-	GameTextForPlayer(playerid, gameTextSent, 3000, 3); 
+	GameTextForPlayer(playerid, gameTextSent, 3000, 3);
 	GameTextForPlayer(receiverid, gameTextReceived, 3000, 3);
 
 	GivePlayerMoney(playerid, -10);
@@ -531,7 +531,7 @@ stock OnPlayerPrivMsg(playerid, receiverid, text[])
 
 stock MovePlayerToPlayer(playerid, targetid, bool: reversed)
 {
-	if (!IsPlayerConnected(playerid) || !IsPlayerConnected(targetid)) 
+	if (!IsPlayerConnected(playerid) || !IsPlayerConnected(targetid))
 	{
 		return SendClientMessageLocalized(playerid, I18N_PLAYER_NOT_CONNECTED);
 	}
@@ -541,11 +541,11 @@ stock MovePlayerToPlayer(playerid, targetid, bool: reversed)
 		return SendClientMessageLocalized(playerid, I18N_MOVE_TO_PLAYER_INVALID_ID);
 	}
 
-	new 
+	new
 		interior,
 		portedid,
-		Float: X, 
-		Float: Y, 
+		Float: X,
+		Float: Y,
 		Float: Z;
 
 	if (!reversed)
@@ -566,8 +566,8 @@ stock MovePlayerToPlayer(playerid, targetid, bool: reversed)
 		return SendClientMessageLocalized(playerid, I18N_MOVE_TO_PLAYER_IN_MINIGAME_BLOCK);
 	}
 
-	new 
-		PLAYER_STATE: portedPlayerState = GetPlayerState(portedid), 
+	new
+		PLAYER_STATE: portedPlayerState = GetPlayerState(portedid),
 		portedVehicleId = GetPlayerVehicleID(portedid);
 
 	SetPlayerInterior(portedid, interior);
@@ -575,13 +575,13 @@ stock MovePlayerToPlayer(playerid, targetid, bool: reversed)
 	switch (portedPlayerState)
 	{
 		case PLAYER_STATE_DRIVER:
-			{
-				SetVehiclePos(portedVehicleId, X, Y, Z);
-			}
+		{
+			SetVehiclePos(portedVehicleId, X, Y, Z);
+		}
 		default:
-			{
-				SetPlayerPos(portedid, X, Y, Z);
-			}
+		{
+			SetPlayerPos(portedid, X, Y, Z);
+		}
 	}
 
 	return 1;
@@ -820,8 +820,8 @@ stock SetPlayerVehicleNitro(playerid, targetid)
 		return SendClientMessageLocalized(playerid, I18N_PLAYER_NOT_DRIVER);
 	}
 
-	new 
-		PLAYER_STATE: targetPlayerState = GetPlayerState(targetid), 
+	new
+		PLAYER_STATE: targetPlayerState = GetPlayerState(targetid),
 		targetVehicleId = GetPlayerVehicleID(targetid);
 
 	if (targetPlayerState != PLAYER_STATE_DRIVER)
@@ -829,13 +829,13 @@ stock SetPlayerVehicleNitro(playerid, targetid)
 		return SendClientMessageLocalized(playerid, I18N_PLAYER_NOT_DRIVER);
 	}
 
-	if (!IsPlayerInValidNosVehicle(targetid, targetVehicleId)) 
+	if (!IsPlayerInValidNosVehicle(targetid, targetVehicleId))
 	{
 		return SendClientMessageLocalized(playerid, I18N_VEHICLE_MOD_BLOCKED);
 	}
 
-	new 
-		adminName[MAX_PLAYER_NAME], 
+	new
+		adminName[MAX_PLAYER_NAME],
 		stringToPrint[128];
 
 	GetPlayerName(playerid, adminName, sizeof(adminName));
@@ -946,7 +946,7 @@ stock DepositMoneyToBankAccount(playerid, amount)
 	gPlayers[playerid][Bank] += amount;
 	GivePlayerMoney(playerid, -amount);
 
-	new 
+	new
 		stringToPrint[256];
 
 	FireQuestEvent(playerid, QUEST_EVT_BANK_DEPOSIT);
@@ -968,7 +968,7 @@ stock WithdrawMoneyFromBankAccount(playerid, amount)
 	gPlayers[playerid][Bank] -= amount;
 	GivePlayerMoney(playerid, amount);
 
-	new 
+	new
 		stringToPrint[256];
 
 	GetLocalizedString(playerid, I18N_ATM_WITHDRAWAL_FMT, stringToPrint, sizeof(stringToPrint));
@@ -1059,7 +1059,7 @@ stock ProcessBlackMarketOffer(playerid, listitem)
 		return SendClientMessageLocalized(playerid, I18N_BLACK_MARKET_ALREADY_PROCESSED);
 	}
 
-	new 
+	new
 		offerid = gBlackMarketItems[listitem][OrmID],
 		settler_id = gBlackMarketItems[listitem][SettlerID],
 		Float: amount = gBlackMarketItems[listitem][Amount],
@@ -1072,16 +1072,16 @@ stock ProcessBlackMarketOffer(playerid, listitem)
 		return SendClientMessageLocalized(playerid, I18N_BLACK_MARKET_NO_MONEY);
 	}
 
-	new 
+	new
 		query[64];
-	format(query, sizeof(query), "UPDATE users SET bank = bank + %d WHERE id = %d", 
-			price,
-			settler_id
-		);
+	format(query, sizeof(query), "UPDATE users SET bank = bank + %d WHERE id = %d",
+		price,
+		settler_id
+	);
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		printf("Database error: cannot update players bank account (offer ID %d, settler_id: %d)!", offerid, settler_id);
 		return 1;
@@ -1096,7 +1096,7 @@ stock ProcessBlackMarketOffer(playerid, listitem)
 			gPlayers[i][Bank] += price;
 			//GivePlayerMoney(i, price);
 
-			new 
+			new
 				msg[64];
 			GetLocalizedString(i, I18N_BLACK_MARKET_OFFER_ACCEPTED_FMT, msg, sizeof(msg));
 			format(msg, sizeof(msg), msg, price);
@@ -1116,7 +1116,7 @@ stock ProcessBlackMarketOffer(playerid, listitem)
 	gBlackMarketItems[listitem][Value] = 0;
 	gBlackMarketItems[listitem][Type] = DrugType: TYPE_NONE;
 
-	new 
+	new
 		msg[64];
 
 	GetLocalizedString(playerid, I18N_BLACK_MARKET_OFFER_PROCESSED_FMT, msg, sizeof(msg));
@@ -1138,16 +1138,16 @@ stock ProcessBlackMarketOffer(playerid, listitem)
 
 stock ProcessNewBlackMarketOffer(playerid)
 {
-	new 
+	new
 		query[256];
 	format(query, sizeof(query), "INSERT INTO black_market_items (settler_id, drug_type, amount, value) VALUES (%d, %d, %f, %d)",
-			gPlayers[playerid][OrmID],
-			_: gBlackMarketItemOffer[playerid][Type],
-			gBlackMarketItemOffer[playerid][Amount],
-			gBlackMarketItemOffer[playerid][Value]
-		);
+		gPlayers[playerid][OrmID],
+		_: gBlackMarketItemOffer[playerid][Type],
+		gBlackMarketItemOffer[playerid][Amount],
+		gBlackMarketItemOffer[playerid][Value]
+	);
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
 	if (!result) {
 		printf("Database error: cannot write new market item!");
@@ -1181,7 +1181,7 @@ stock bool: IsPlayerInTeam(playerid, PLAYER_TEAM: teamid)
 }
 
 forward SpawnPlayerDelayed(playerid);
-// Tells the client where it is going BEFORE it spawns. Setting the spawn info 
+// Tells the client where it is going BEFORE it spawns. Setting the spawn info
 // up front means the client spawns at the destination and there is no teleport
 // to race.
 stock ApplyPlayerSpawnInfo(playerid)
@@ -1443,584 +1443,584 @@ stock HandlePlayerKeyStateChange(playerid, KEY: newkeys, KEY: oldkeys)
 	{
 		//case KEY_SPRINT:
 		case KEY_JUMP:
+		{
+			if (!gPlayers[playerid][SwitchedControllers])
 			{
-				if (!gPlayers[playerid][SwitchedControllers])
-				{
-					return 1;
-				}
-
-				if (!IsPlayerInAnyVehicle(playerid) || GetVehicleModel(GetPlayerVehicleID(playerid)) != 530)
-				{
-					return 1;
-				}
-
-				new 
-					vehicleid = GetPlayerVehicleID(playerid),
-					Float: vx, 
-					Float: vy, 
-					Float: vz;
-
-				GetVehicleVelocity(vehicleid, vx, vy, vz);
-
-				vx *= 1.125;
-				vy *= 1.125;
-
-				SetVehicleVelocity(vehicleid, vx, vy, vz);
-
-			    	return 1;
+				return 1;
 			}
+
+			if (!IsPlayerInAnyVehicle(playerid) || GetVehicleModel(GetPlayerVehicleID(playerid)) != 530)
+			{
+				return 1;
+			}
+
+			new
+				vehicleid = GetPlayerVehicleID(playerid),
+				Float: vx,
+				Float: vy,
+				Float: vz;
+
+			GetVehicleVelocity(vehicleid, vx, vy, vz);
+
+			vx *= 1.125;
+			vy *= 1.125;
+
+			SetVehicleVelocity(vehicleid, vx, vy, vz);
+
+			return 1;
+		}
 		case KEY_SECONDARY_ATTACK:
+		{
+			if (!IsPlayerInAnyVehicle(playerid))
 			{
-				if (!IsPlayerInAnyVehicle(playerid))
+				new
+					Float: x,
+					Float: y,
+					Float: z,
+					vehicle;
+
+				GetPlayerPos(playerid, x, y, z);
+				GetVehicleWithinDistance(playerid, x, y, z, 20.0, vehicle);
+
+				if (IsVehicleRcTram(vehicle))
 				{
-					new 
-						Float: x, 
-						Float: y, 
-						Float: z, 
-						vehicle;
-
-					GetPlayerPos(playerid, x, y, z);
-					GetVehicleWithinDistance(playerid, x, y, z, 20.0, vehicle);
-
-					if (IsVehicleRcTram(vehicle))
-					{
-						PutPlayerInVehicle(playerid, vehicle, 0);
-					}
+					PutPlayerInVehicle(playerid, vehicle, 0);
 				}
-				else
+			}
+			else
+			{
+				new vehicleID = GetPlayerVehicleID(playerid);
+				if (IsVehicleRcTram(vehicleID) || GetVehicleModel(vehicleID) == RC_CAM)
 				{
-					new vehicleID = GetPlayerVehicleID(playerid);
-					if (IsVehicleRcTram(vehicleID) || GetVehicleModel(vehicleID) == RC_CAM)
+					if (GetVehicleModel(vehicleID) == D_TRAM)
 					{
-						if (GetVehicleModel(vehicleID) == D_TRAM)
-						{
-							new 
-								Float: x, 
-								Float: y, 
-								Float: z;
+						new
+							Float: x,
+							Float: y,
+							Float: z;
 
-							GetPlayerPos(playerid, x, y, z);
-							SetPlayerPos(playerid, x + 0.5, y, z + 1.0);
+						GetPlayerPos(playerid, x, y, z);
+						SetPlayerPos(playerid, x + 0.5, y, z + 1.0);
 
-							SetCameraBehindPlayer(playerid);
-						}
+						SetCameraBehindPlayer(playerid);
 					}
 				}
 			}
+		}
 		case KEY_SUBMISSION:
+		{
+			if (gTrucking[playerid])
 			{
-				if (gTrucking[playerid])
+				return AbortTruckingMission(playerid);
+			}
+
+			if (IsPlayerInTruck(playerid))
+			{
+				return CheckPlayerForTruckingMission(playerid);
+			}
+
+			if (gTaxiMission[playerid][Active])
+			{
+				return ShowTaxiMissionOptionsDialog(playerid);
+			}
+
+			if (IsPlayerInTeam(playerid, TEAM_TAXIMEN) && IsPlayerInTaxiCab(playerid))
+			{
+				return ShowTaxiMissionStartOptionsDialog(playerid);
+			}
+
+			if (gTowMission[playerid][Active])
+			{
+				return OperateTowTruck(playerid);
+			}
+
+			if (IsPlayerInTeam(playerid, TEAM_PIZZAGUYS))
+			{
+				if (gPizzaMission[playerid][Active])
 				{
-					return AbortTruckingMission(playerid);
+					return Pizza_ResetMinigame(playerid);
 				}
 
-				if (IsPlayerInTruck(playerid))
-				{
-					return CheckPlayerForTruckingMission(playerid);
-				}
+				return Pizza_StartMinigame(playerid);
+			}
 
-				if (gTaxiMission[playerid][Active])
+			if (IsPlayerInTeam(playerid, TEAM_MECHANICS))
+			{
+				for (new i = 0; i < MAX_PLAYERS; i++)
 				{
-					return ShowTaxiMissionOptionsDialog(playerid);
-				}
-
-				if (IsPlayerInTeam(playerid, TEAM_TAXIMEN) && IsPlayerInTaxiCab(playerid))
-				{
-					return ShowTaxiMissionStartOptionsDialog(playerid);
-				}
-
-				if (gTowMission[playerid][Active])
-				{
-					return OperateTowTruck(playerid);
-				}
-
-				if (IsPlayerInTeam(playerid, TEAM_PIZZAGUYS))
-				{
-					if (gPizzaMission[playerid][Active])
+					if (!IsPlayerConnected(i) || !IsPlayerInAnyVehicle(i))
 					{
-						return Pizza_ResetMinigame(playerid);
+						continue;
 					}
 
-					return Pizza_StartMinigame(playerid);
-				}
+					new
+						Float: X,
+						Float: Y,
+						Float: Z,
+						Float: health;
 
-				if (IsPlayerInTeam(playerid, TEAM_MECHANICS))
-				{
-					for (new i = 0; i < MAX_PLAYERS; i++)
+					GetPlayerPos(playerid, X, Y, Z);
+
+					if (!IsPlayerInSphere(i, X, Y, Z, 7.5))
 					{
-						if (!IsPlayerConnected(i) || !IsPlayerInAnyVehicle(i))
-						{
-							continue;
-						}
+						continue;
+					}
 
-						new 
-							Float: X, 
-							Float: Y, 
-							Float: Z,
-							Float: health;
+					GetVehicleHealth(GetPlayerVehicleID(i), health);
+
+					if (health >= 1000.0)
+					{
+						//SendClientMessage(playerid, COLOR_YELLOW, "[ FIX ] No need to repair this vehicle");
+						continue;
+					}
+
+					SetVehicleHealth(GetPlayerVehicleID(i), 1000.0);
+					RepairVehicle(GetPlayerVehicleID(i));
+
+					SendClientMessage(i, COLOR_LIGHTGREEN, "[ FIX ] Vehicle fixed!");
+
+					if (i == playerid)
+					{
+						continue;
+					}
+
+					new commission = 1500 + random(1000), stringToPrint[128];
+					GivePlayerMoney(playerid, commission);
+
+					format(stringToPrint, sizeof(stringToPrint), "[ FIX ] Vehicle fixed, commission earned: $%d", commission);
+
+					SendClientMessage(playerid, COLOR_YELLOW, stringToPrint);
+				}
+			}
+		}
+		case KEY_YES:
+		{
+			ApplyAnimation(playerid, "ped", "phone_in", 4.1, false, false, false, true, 0);
+			SetPlayerAttachedObject(playerid, 3, 330, 6, 0.00, 0.00, 0.05, 59.59, 60.19, -30.50, 1.02, 1.00, 1.00);
+
+			ShowPhoneOptionsDialog(playerid);
+		}
+		case KEY_NO:
+		{
+			if (gPlayers[playerid][AdminLevel] < 4)
+			{
+				return 1;
+			}
+
+			if (!gPlayers[playerid][EditingMode])
+			{
+				return 1;
+			}
+
+			if (gPlayers[playerid][NPCRecording])
+			{
+				StopRecordingPlayerData(playerid);
+
+				new
+					recordName[64];
+				format(recordName, sizeof(recordName), "NPC_TRACK_%s_%d", gPlayers[playerid][NPCRecordSuffix], ++gPlayers[playerid][NPCRecordNo]);
+
+				StartRecordingPlayerData(playerid, PLAYER_RECORDING_TYPE_DRIVER, recordName);
+
+				return SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Another NPC recording started!");
+			}
+
+			if (gRampageEdit[playerid][Active])
+			{
+				switch (gRampageEdit[playerid][EditType])
+				{
+					case RMET_PICKUP_COORDS:
+					{
+						new
+							Float: X,
+							Float: Y,
+							Float: Z;
 
 						GetPlayerPos(playerid, X, Y, Z);
 
-						if (!IsPlayerInSphere(i, X, Y, Z, 7.5))
+						gRampageEdit[playerid][PickupCoords][CoordX] = X;
+						gRampageEdit[playerid][PickupCoords][CoordY] = Y;
+						gRampageEdit[playerid][PickupCoords][CoordZ] = Z;
+
+						gRampageEdit[playerid][EditType] = RMET_NONE;
+
+						SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Rampage pickup poistion recorded!");
+						return ShowRampageEditorMainDialog(playerid);
+					}
+					case RMET_NPC_COORDS_PRIMARY:
+					{
+						if (gRampageEdit[playerid][NPCCount] >= MAX_RAMPAGE_NPC_COUNT)
 						{
-							continue;
+							gRampageEdit[playerid][EditType] = RMET_NONE;
+							SendClientMessage(playerid, COLOR_RED, "[ EDIT ] NPC limit reached for this rampage!");
+							return ShowRampageEditorMainDialog(playerid);
 						}
 
-						GetVehicleHealth(GetPlayerVehicleID(i), health);
+						new
+							Float: X,
+							Float: Y,
+							Float: Z,
+							npcid = gRampageEdit[playerid][NPCCount],
+							missionid = gRampageEdit[playerid][MissionID];
 
-						if (health >= 1000.0)
+						GetPlayerPos(playerid, X, Y, Z);
+
+						gRampageNPCs[missionid][npcid][Primary][CoordX] = X;
+						gRampageNPCs[missionid][npcid][Primary][CoordY] = Y;
+						gRampageNPCs[missionid][npcid][Primary][CoordZ] = Z;
+
+						gRampageEdit[playerid][EditType] = RMET_NPC_COORDS_SECONDARY;
+
+						return SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Rampage NPC primary poistion recorded! Press KEY_NO again to record the secondary position");
+					}
+					case RMET_NPC_COORDS_SECONDARY:
+					{
+						new
+							Float: X,
+							Float: Y,
+							Float: Z,
+							npcid = gRampageEdit[playerid][NPCCount]++,
+							missionid = gRampageEdit[playerid][MissionID];
+
+						GetPlayerPos(playerid, X, Y, Z);
+
+						gRampageNPCs[missionid][npcid][Set] = true;
+						gRampageNPCs[missionid][npcid][Secondary][CoordX] = X;
+						gRampageNPCs[missionid][npcid][Secondary][CoordY] = Y;
+						gRampageNPCs[missionid][npcid][Secondary][CoordZ] = Z;
+
+						gRampageEdit[playerid][EditType] = RMET_NONE;
+
+						SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Rampage NPC secondary position recorded!");
+						return ShowRampageEditorMainDialog(playerid);
+					}
+					case RMET_WEAPON_COORDS:
+					{
+						if (gRampageEdit[playerid][WeaponNo] >= MAX_RAMPAGE_WEAPON_COUNT)
 						{
-							//SendClientMessage(playerid, COLOR_YELLOW, "[ FIX ] No need to repair this vehicle");
-							continue;
+							gRampageEdit[playerid][EditType] = RMET_NONE;
+							SendClientMessage(playerid, COLOR_RED, "[ EDIT ] Weapon pickup limit reached for this rampage!");
+							return ShowRampageEditorMainDialog(playerid);
 						}
 
-						SetVehicleHealth(GetPlayerVehicleID(i), 1000.0);
-						RepairVehicle(GetPlayerVehicleID(i));
+						new
+							Float: X,
+							Float: Y,
+							Float: Z,
+							slot = gRampageEdit[playerid][WeaponNo]++,
+							missionid = gRampageEdit[playerid][MissionID];
 
-						SendClientMessage(i, COLOR_LIGHTGREEN, "[ FIX ] Vehicle fixed!");
+						GetPlayerPos(playerid, X, Y, Z);
 
-						if (i == playerid)
+						// The slot is claimed here; the weapon dialog fills in the id (0 = random).
+						gRampageWeapons[missionid][slot][Set] = true;
+						gRampageWeapons[missionid][slot][WeaponID] = 0;
+						gRampageWeapons[missionid][slot][Position][CoordX] = X;
+						gRampageWeapons[missionid][slot][Position][CoordY] = Y;
+						gRampageWeapons[missionid][slot][Position][CoordZ] = Z;
+
+						gRampageEdit[playerid][EditType] = RMET_NONE;
+
+						SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Rampage weapon position recorded! Please define the weapon ID (optional)");
+						return ShowRampageEditorWeaponDialog(playerid);
+					}
+					case RMET_HEALTH_COORDS:
+					{
+						if (gRampageEdit[playerid][HealthNo] >= MAX_RAMPAGE_HEALTH_POINTS_COUNT)
 						{
-							continue;
+							gRampageEdit[playerid][EditType] = RMET_NONE;
+							SendClientMessage(playerid, COLOR_RED, "[ EDIT ] Health pickup limit reached for this rampage!");
+							return ShowRampageEditorMainDialog(playerid);
 						}
 
-						new commission = 1500 + random(1000), stringToPrint[128];
-						GivePlayerMoney(playerid, commission);
+						new
+							Float: X,
+							Float: Y,
+							Float: Z,
+							healthid = gRampageEdit[playerid][HealthNo]++,
+							missionid = gRampageEdit[playerid][MissionID];
 
-						format(stringToPrint, sizeof(stringToPrint), "[ FIX ] Vehicle fixed, commission earned: $%d", commission);
+						GetPlayerPos(playerid, X, Y, Z);
 
-						SendClientMessage(playerid, COLOR_YELLOW, stringToPrint);
+						gRampageHealthPoints[missionid][healthid][Set] = true;
+						gRampageHealthPoints[missionid][healthid][Position][CoordX] = X;
+						gRampageHealthPoints[missionid][healthid][Position][CoordY] = Y;
+						gRampageHealthPoints[missionid][healthid][Position][CoordZ] = Z;
+
+						gRampageEdit[playerid][EditType] = RMET_NONE;
+
+						SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Rampage health point poistion recorded!");
+						return ShowRampageEditorMainDialog(playerid);
+					}
+					default:
+					{
+						return 1;
 					}
 				}
 			}
-		case KEY_YES:
+
+			if (gPlayerRaceEdit[playerid][ID])
 			{
-				ApplyAnimation(playerid, "ped", "phone_in", 4.1, false, false, false, true, 0);
-				SetPlayerAttachedObject(playerid, 3, 330, 6, 0.00, 0.00, 0.05, 59.59, 60.19, -30.50, 1.02, 1.00, 1.00);
+				switch (gPlayerRaceEdit[playerid][EditType])
+				{
+					case RACE_EDITOR_NONE:
+					{}
+					case RACE_EDITOR_START_COORDS:
+					{
+						new
+							Float: X,
+							Float: Y,
+							Float: Z;
 
-				ShowPhoneOptionsDialog(playerid);
+						GetPlayerPos(playerid, X, Y, Z);
+
+						gPlayerRaceEdit[playerid][Start][CoordX] = X;
+						gPlayerRaceEdit[playerid][Start][CoordY] = Y;
+						gPlayerRaceEdit[playerid][Start][CoordZ] = Z;
+
+						SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Start coords recorded!");
+						return ShowRaceEditorOptionsDialog(playerid, gPlayerRaceEdit[playerid][ID]);
+					}
+					case RACE_EDITOR_TRACK_COORDS:
+					{
+						new
+							Float: X,
+							Float: Y,
+							Float: Z;
+
+						GetPlayerPos(playerid, X, Y, Z);
+
+						new
+							coord_no = gPlayerRaceEdit[playerid][EditTrackCoordNo],
+							stringToPrint[128];
+
+						if (coord_no >= MAX_RACE_CP)
+						{
+							SendClientMessage(playerid, COLOR_RED, "[ EDIT ] Max track coords count reached!");
+							return ShowRaceEditorOptionsDialog(playerid, gPlayerRaceEdit[playerid][ID]);
+						}
+
+						gPlayerRaceEditTrackCoords[playerid][coord_no][CoordX] = X;
+						gPlayerRaceEditTrackCoords[playerid][coord_no][CoordY] = Y;
+						gPlayerRaceEditTrackCoords[playerid][coord_no][CoordZ] = Z;
+
+						gPlayerRaceEdit[playerid][EditTrackCoordNo]++;
+
+						format(stringToPrint, sizeof(stringToPrint), "[ EDIT ] Track coords no. %d recorded!", coord_no);
+						SendClientMessage(playerid, COLOR_LIGHTGREEN, stringToPrint);
+
+						return ShowRaceEditorOptionsDialog(playerid, gPlayerRaceEdit[playerid][ID]);
+					}
+				}
 			}
-		case KEY_NO:
+
+			if (gPropertyEdit[playerid][ID])
 			{
-				if (gPlayers[playerid][AdminLevel] < 4)
+				new
+					Float: X,
+					Float: Y,
+					Float: Z,
+					Float: R;
+
+				GetPlayerPos(playerid, X, Y, Z);
+
+				switch (gPropertyEdit[playerid][EditingMode])
 				{
-					return 1;
-				}
-
-				if (!gPlayers[playerid][EditingMode])
-				{
-					return 1;
-				}
-
-				if (gPlayers[playerid][NPCRecording])
-				{
-					StopRecordingPlayerData(playerid);
-
-					new
-						recordName[64];
-					format(recordName, sizeof(recordName), "NPC_TRACK_%s_%d", gPlayers[playerid][NPCRecordSuffix], ++gPlayers[playerid][NPCRecordNo]);
-
-					StartRecordingPlayerData(playerid, PLAYER_RECORDING_TYPE_DRIVER, recordName);
-
-					return SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Another NPC recording started!");
-				}
-
-				if (gRampageEdit[playerid][Active])
-				{
-					switch (gRampageEdit[playerid][EditType])
+					case PREDIT_SPAWN_POINT:
 					{
-						case RMET_PICKUP_COORDS:
-							{
-								new 
-									Float: X,
-									Float: Y,
-									Float: Z;
+						gPropertyEdit[playerid][CoordsSpawn][CoordX] = X;
+						gPropertyEdit[playerid][CoordsSpawn][CoordY] = Y;
+						gPropertyEdit[playerid][CoordsSpawn][CoordZ] = Z;
 
-								GetPlayerPos(playerid, X, Y, Z);
+						SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Spawn coords recorded!");
+						gPropertyEdit[playerid][EditingMode] = PREDIT_NONE;
 
-								gRampageEdit[playerid][PickupCoords][CoordX] = X;
-								gRampageEdit[playerid][PickupCoords][CoordY] = Y;
-								gRampageEdit[playerid][PickupCoords][CoordZ] = Z;
-
-								gRampageEdit[playerid][EditType] = RMET_NONE;
-
-								SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Rampage pickup poistion recorded!");
-								return ShowRampageEditorMainDialog(playerid);
-							}
-						case RMET_NPC_COORDS_PRIMARY:
-							{
-								if (gRampageEdit[playerid][NPCCount] >= MAX_RAMPAGE_NPC_COUNT)
-								{
-									gRampageEdit[playerid][EditType] = RMET_NONE;
-									SendClientMessage(playerid, COLOR_RED, "[ EDIT ] NPC limit reached for this rampage!");
-									return ShowRampageEditorMainDialog(playerid);
-								}
-
-								new 
-									Float: X,
-									Float: Y,
-									Float: Z,
-									npcid = gRampageEdit[playerid][NPCCount],
-									missionid = gRampageEdit[playerid][MissionID];
-
-								GetPlayerPos(playerid, X, Y, Z);
-
-								gRampageNPCs[missionid][npcid][Primary][CoordX] = X;
-								gRampageNPCs[missionid][npcid][Primary][CoordY] = Y;
-								gRampageNPCs[missionid][npcid][Primary][CoordZ] = Z;
-
-								gRampageEdit[playerid][EditType] = RMET_NPC_COORDS_SECONDARY;
-
-								return SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Rampage NPC primary poistion recorded! Press KEY_NO again to record the secondary position");
-							}
-						case RMET_NPC_COORDS_SECONDARY:
-							{
-								new 
-									Float: X,
-									Float: Y,
-									Float: Z,
-									npcid = gRampageEdit[playerid][NPCCount]++,
-									missionid = gRampageEdit[playerid][MissionID];
-
-								GetPlayerPos(playerid, X, Y, Z);
-
-								gRampageNPCs[missionid][npcid][Set] = true;
-								gRampageNPCs[missionid][npcid][Secondary][CoordX] = X;
-								gRampageNPCs[missionid][npcid][Secondary][CoordY] = Y;
-								gRampageNPCs[missionid][npcid][Secondary][CoordZ] = Z;
-
-								gRampageEdit[playerid][EditType] = RMET_NONE;
-
-								SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Rampage NPC secondary position recorded!");
-								return ShowRampageEditorMainDialog(playerid);
-							}
-						case RMET_WEAPON_COORDS:
-							{
-								if (gRampageEdit[playerid][WeaponNo] >= MAX_RAMPAGE_WEAPON_COUNT)
-								{
-									gRampageEdit[playerid][EditType] = RMET_NONE;
-									SendClientMessage(playerid, COLOR_RED, "[ EDIT ] Weapon pickup limit reached for this rampage!");
-									return ShowRampageEditorMainDialog(playerid);
-								}
-
-								new 
-									Float: X,
-									Float: Y,
-									Float: Z,
-									slot = gRampageEdit[playerid][WeaponNo]++,
-									missionid = gRampageEdit[playerid][MissionID];
-
-								GetPlayerPos(playerid, X, Y, Z);
-
-								// The slot is claimed here; the weapon dialog fills in the id (0 = random).
-								gRampageWeapons[missionid][slot][Set] = true;
-								gRampageWeapons[missionid][slot][WeaponID] = 0;
-								gRampageWeapons[missionid][slot][Position][CoordX] = X;
-								gRampageWeapons[missionid][slot][Position][CoordY] = Y;
-								gRampageWeapons[missionid][slot][Position][CoordZ] = Z;
-
-								gRampageEdit[playerid][EditType] = RMET_NONE;
-
-								SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Rampage weapon position recorded! Please define the weapon ID (optional)");
-								return ShowRampageEditorWeaponDialog(playerid);
-							}
-						case RMET_HEALTH_COORDS:
-							{
-								if (gRampageEdit[playerid][HealthNo] >= MAX_RAMPAGE_HEALTH_POINTS_COUNT)
-								{
-									gRampageEdit[playerid][EditType] = RMET_NONE;
-									SendClientMessage(playerid, COLOR_RED, "[ EDIT ] Health pickup limit reached for this rampage!");
-									return ShowRampageEditorMainDialog(playerid);
-								}
-
-								new 
-									Float: X,
-									Float: Y,
-									Float: Z,
-									healthid = gRampageEdit[playerid][HealthNo]++,
-									missionid = gRampageEdit[playerid][MissionID];
-
-								GetPlayerPos(playerid, X, Y, Z);
-
-								gRampageHealthPoints[missionid][healthid][Set] = true;
-								gRampageHealthPoints[missionid][healthid][Position][CoordX] = X;
-								gRampageHealthPoints[missionid][healthid][Position][CoordY] = Y;
-								gRampageHealthPoints[missionid][healthid][Position][CoordZ] = Z;
-
-								gRampageEdit[playerid][EditType] = RMET_NONE;
-
-								SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Rampage health point poistion recorded!");
-								return ShowRampageEditorMainDialog(playerid);
-							}
-						default:
-							{
-								return 1;
-							}
+						return ShowPropertyEditDialogMain(playerid);
 					}
-				}
-
-				if (gPlayerRaceEdit[playerid][ID])
-				{
-					switch (gPlayerRaceEdit[playerid][EditType])
+					case PREDIT_ENTRANCE_POINT:
 					{
-						case RACE_EDITOR_NONE:
-							{}
-						case RACE_EDITOR_START_COORDS:
-							{
-								new 
-									Float: X, 
-									Float: Y, 
-									Float: Z;
+						gPropertyEdit[playerid][CoordsEntrance][CoordX] = X;
+						gPropertyEdit[playerid][CoordsEntrance][CoordY] = Y;
+						gPropertyEdit[playerid][CoordsEntrance][CoordZ] = Z;
 
-								GetPlayerPos(playerid, X, Y, Z);
+						SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Entrance coords recorded!");
+						gPropertyEdit[playerid][EditingMode] = PREDIT_NONE;
 
-								gPlayerRaceEdit[playerid][Start][CoordX] = X;
-								gPlayerRaceEdit[playerid][Start][CoordY] = Y;
-								gPlayerRaceEdit[playerid][Start][CoordZ] = Z;
-
-								SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Start coords recorded!");
-								return ShowRaceEditorOptionsDialog(playerid, gPlayerRaceEdit[playerid][ID]);
-							}
-						case RACE_EDITOR_TRACK_COORDS:
-							{
-								new 
-									Float: X, 
-									Float: Y, 
-									Float: Z;
-
-								GetPlayerPos(playerid, X, Y, Z);
-
-								new
-									coord_no = gPlayerRaceEdit[playerid][EditTrackCoordNo],
-									stringToPrint[128];
-
-								if (coord_no >= MAX_RACE_CP)
-								{
-									SendClientMessage(playerid, COLOR_RED, "[ EDIT ] Max track coords count reached!");
-									return ShowRaceEditorOptionsDialog(playerid, gPlayerRaceEdit[playerid][ID]);
-								}
-
-								gPlayerRaceEditTrackCoords[playerid][coord_no][CoordX] = X;
-								gPlayerRaceEditTrackCoords[playerid][coord_no][CoordY] = Y;
-								gPlayerRaceEditTrackCoords[playerid][coord_no][CoordZ] = Z;
-
-								gPlayerRaceEdit[playerid][EditTrackCoordNo]++;
-
-								format(stringToPrint, sizeof(stringToPrint), "[ EDIT ] Track coords no. %d recorded!", coord_no);
-								SendClientMessage(playerid, COLOR_LIGHTGREEN, stringToPrint);
-
-								return ShowRaceEditorOptionsDialog(playerid, gPlayerRaceEdit[playerid][ID]);
-							}
+						return ShowPropertyEditDialogMain(playerid);
 					}
-				}
-
-				if (gPropertyEdit[playerid][ID])
-				{
-					new 
-						Float: X, 
-						Float: Y, 
-						Float: Z, 
-						Float: R;
-
-					GetPlayerPos(playerid, X, Y, Z);
-
-					switch (gPropertyEdit[playerid][EditingMode])
+					case PREDIT_OFFER_POINT:
 					{
-						case PREDIT_SPAWN_POINT:
-							{
-								gPropertyEdit[playerid][CoordsSpawn][CoordX] = X;
-								gPropertyEdit[playerid][CoordsSpawn][CoordY] = Y;
-								gPropertyEdit[playerid][CoordsSpawn][CoordZ] = Z;
+						gPropertyEdit[playerid][CoordsOffer][CoordX] = X;
+						gPropertyEdit[playerid][CoordsOffer][CoordY] = Y;
+						gPropertyEdit[playerid][CoordsOffer][CoordZ] = Z;
 
-								SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Spawn coords recorded!");
-								gPropertyEdit[playerid][EditingMode] = PREDIT_NONE;
+						SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Offer coords recorded!");
+						gPropertyEdit[playerid][EditingMode] = PREDIT_NONE;
 
-								return ShowPropertyEditDialogMain(playerid);
-							}
-						case PREDIT_ENTRANCE_POINT:
-							{
-								gPropertyEdit[playerid][CoordsEntrance][CoordX] = X;
-								gPropertyEdit[playerid][CoordsEntrance][CoordY] = Y;
-								gPropertyEdit[playerid][CoordsEntrance][CoordZ] = Z;
-
-								SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Entrance coords recorded!");
-								gPropertyEdit[playerid][EditingMode] = PREDIT_NONE;
-
-								return ShowPropertyEditDialogMain(playerid);
-							}
-						case PREDIT_OFFER_POINT:
-							{
-								gPropertyEdit[playerid][CoordsOffer][CoordX] = X;
-								gPropertyEdit[playerid][CoordsOffer][CoordY] = Y;
-								gPropertyEdit[playerid][CoordsOffer][CoordZ] = Z;
-
-								SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Offer coords recorded!");
-								gPropertyEdit[playerid][EditingMode] = PREDIT_NONE;
-
-								return ShowPropertyEditDialogMain(playerid);
-							}
-						case PREDIT_MONEY_POINT:
-							{
-								gPropertyEdit[playerid][CoordsMoney][CoordX] = X;
-								gPropertyEdit[playerid][CoordsMoney][CoordY] = Y;
-								gPropertyEdit[playerid][CoordsMoney][CoordZ] = Z;
-
-								SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Money coords recorded!");
-								gPropertyEdit[playerid][EditingMode] = PREDIT_NONE;
-
-								return ShowPropertyEditDialogMain(playerid);
-							}
-						case PREDIT_SHIRT_POINT:
-							{
-								if (!gPropertyEdit[playerid][CustomInterior])
-								{
-									SendClientMessage(playerid, COLOR_RED, "[ EDIT ] Shirt coords are automatic when the property has no custom interior!");
-									return ShowPropertyEditDialogMain(playerid);
-								}
-
-								gPropertyEdit[playerid][CoordsShirt][CoordX] = X;
-								gPropertyEdit[playerid][CoordsShirt][CoordY] = Y;
-								gPropertyEdit[playerid][CoordsShirt][CoordZ] = Z;
-
-								SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Shirt coords recorded!");
-								gPropertyEdit[playerid][EditingMode] = PREDIT_NONE;
-
-								return ShowPropertyEditDialogMain(playerid);
-							}
-						case PREDIT_VEHICLE_POINT:
-							{
-								GetPlayerFacingAngle(playerid, R);
-
-								gPropertyEdit[playerid][CoordsVehicle][CoordX] = X;
-								gPropertyEdit[playerid][CoordsVehicle][CoordY] = Y;
-								gPropertyEdit[playerid][CoordsVehicle][CoordZ] = Z;
-								gPropertyEdit[playerid][CoordsVehicle][CoordR] = R;
-
-								SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Vehicle coords recorded!");
-								gPropertyEdit[playerid][EditingMode] = PREDIT_NONE;
-
-								return ShowPropertyEditDialogMain(playerid);
-							}
-						default:
-							{
-								return 1;
-							}
+						return ShowPropertyEditDialogMain(playerid);
 					}
-				}
-
-				if (gBribeEdit[playerid][Type] != BREDIT_NONE)
-				{
-					new 
-						Float: X, 
-						Float: Y, 
-						Float: Z;
-
-					GetPlayerPos(playerid, X, Y, Z);
-
-					switch (gBribeEdit[playerid][Type])
+					case PREDIT_MONEY_POINT:
 					{
-						case BREDIT_NEW:
-							{
-								gBribeEdit[playerid][CoordX] = X;
-								gBribeEdit[playerid][CoordY] = Y;
-								gBribeEdit[playerid][CoordZ] = Z;
+						gPropertyEdit[playerid][CoordsMoney][CoordX] = X;
+						gPropertyEdit[playerid][CoordsMoney][CoordY] = Y;
+						gPropertyEdit[playerid][CoordsMoney][CoordZ] = Z;
 
-								SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Bribe pickup coords presaved!");
-								return ShowBribeEditorNoteDialog(playerid);
-							}
-						case BREDIT_DELETE:
-							{
-								return 1;
-							}
-						default:
-							{
-								return 1;
-							}
+						SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Money coords recorded!");
+						gPropertyEdit[playerid][EditingMode] = PREDIT_NONE;
+
+						return ShowPropertyEditDialogMain(playerid);
 					}
-				}
-
-				if (gTruckingEdit[playerid][ID])
-				{
-					new 
-						Float: X, 
-						Float: Y, 
-						Float: Z, 
-						Float: R;
-
-					GetPlayerPos(playerid, X, Y, Z);
-
-					switch (gTruckingEdit[playerid][EditType])
+					case PREDIT_SHIRT_POINT:
 					{
-						case TREDIT_CHECKPOINT:
-							{
-								gTruckingEdit[playerid][LocationCheckpoint][CoordX] = X;
-								gTruckingEdit[playerid][LocationCheckpoint][CoordY] = Y;
-								gTruckingEdit[playerid][LocationCheckpoint][CoordZ] = Z;
+						if (!gPropertyEdit[playerid][CustomInterior])
+						{
+							SendClientMessage(playerid, COLOR_RED, "[ EDIT ] Shirt coords are automatic when the property has no custom interior!");
+							return ShowPropertyEditDialogMain(playerid);
+						}
 
-								SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Checkpoint coords recorded!");
-								return ShowTruckingEditorOptionsDialog(playerid);
-							}
-						case TREDIT_INFO_PICKUP:
-							{
-								gTruckingEdit[playerid][LocationInfoPickup][CoordX] = X;
-								gTruckingEdit[playerid][LocationInfoPickup][CoordY] = Y;
-								gTruckingEdit[playerid][LocationInfoPickup][CoordZ] = Z;
+						gPropertyEdit[playerid][CoordsShirt][CoordX] = X;
+						gPropertyEdit[playerid][CoordsShirt][CoordY] = Y;
+						gPropertyEdit[playerid][CoordsShirt][CoordZ] = Z;
 
-								SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Info pickup coords recorded!");
-								return ShowTruckingEditorOptionsDialog(playerid);
-							}
-						case TREDIT_TRUCK:
-							{
-								GetPlayerFacingAngle(playerid, R);
+						SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Shirt coords recorded!");
+						gPropertyEdit[playerid][EditingMode] = PREDIT_NONE;
 
-								gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordX] = X;
-								gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordY] = Y;
-								gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordZ] = Z;
-								gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordR] = R;
+						return ShowPropertyEditDialogMain(playerid);
+					}
+					case PREDIT_VEHICLE_POINT:
+					{
+						GetPlayerFacingAngle(playerid, R);
 
-								gTruckingVehicles[playerid][gTruckingVehiclesIndex][Type] = Truck;
-								gTruckingVehiclesIndex++;
+						gPropertyEdit[playerid][CoordsVehicle][CoordX] = X;
+						gPropertyEdit[playerid][CoordsVehicle][CoordY] = Y;
+						gPropertyEdit[playerid][CoordsVehicle][CoordZ] = Z;
+						gPropertyEdit[playerid][CoordsVehicle][CoordR] = R;
 
-								SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Truck vehicle coords recorded!");
-								return ShowTruckingEditorOptionsDialog(playerid);
-							}
-						case TREDIT_GAS:
-							{
-								GetPlayerFacingAngle(playerid, R);
+						SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Vehicle coords recorded!");
+						gPropertyEdit[playerid][EditingMode] = PREDIT_NONE;
 
-								gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordX] = X;
-								gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordY] = Y;
-								gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordZ] = Z;
-								gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordR] = R;
-
-								gTruckingVehicles[playerid][gTruckingVehiclesIndex][Type] = Gas;
-								gTruckingVehiclesIndex++;
-
-								SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Gas trailer vehicle coords recorded!");
-								return ShowTruckingEditorOptionsDialog(playerid);
-							}
-						case TREDIT_FREIGHT:
-							{
-								GetPlayerFacingAngle(playerid, R);
-
-								gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordX] = X;
-								gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordY] = Y;
-								gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordZ] = Z;
-								gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordR] = R;
-
-								gTruckingVehicles[playerid][gTruckingVehiclesIndex][Type] = Freight;
-								gTruckingVehiclesIndex++;
-
-								SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Freight trailer vehicle coords recorded!");
-								return ShowTruckingEditorOptionsDialog(playerid);
-							}
-						default:
-							{
-								return 1;
-							}
+						return ShowPropertyEditDialogMain(playerid);
+					}
+					default:
+					{
+						return 1;
 					}
 				}
 			}
+
+			if (gBribeEdit[playerid][Type] != BREDIT_NONE)
+			{
+				new
+					Float: X,
+					Float: Y,
+					Float: Z;
+
+				GetPlayerPos(playerid, X, Y, Z);
+
+				switch (gBribeEdit[playerid][Type])
+				{
+					case BREDIT_NEW:
+					{
+						gBribeEdit[playerid][CoordX] = X;
+						gBribeEdit[playerid][CoordY] = Y;
+						gBribeEdit[playerid][CoordZ] = Z;
+
+						SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Bribe pickup coords presaved!");
+						return ShowBribeEditorNoteDialog(playerid);
+					}
+					case BREDIT_DELETE:
+					{
+						return 1;
+					}
+					default:
+					{
+						return 1;
+					}
+				}
+			}
+
+			if (gTruckingEdit[playerid][ID])
+			{
+				new
+					Float: X,
+					Float: Y,
+					Float: Z,
+					Float: R;
+
+				GetPlayerPos(playerid, X, Y, Z);
+
+				switch (gTruckingEdit[playerid][EditType])
+				{
+					case TREDIT_CHECKPOINT:
+					{
+						gTruckingEdit[playerid][LocationCheckpoint][CoordX] = X;
+						gTruckingEdit[playerid][LocationCheckpoint][CoordY] = Y;
+						gTruckingEdit[playerid][LocationCheckpoint][CoordZ] = Z;
+
+						SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Checkpoint coords recorded!");
+						return ShowTruckingEditorOptionsDialog(playerid);
+					}
+					case TREDIT_INFO_PICKUP:
+					{
+						gTruckingEdit[playerid][LocationInfoPickup][CoordX] = X;
+						gTruckingEdit[playerid][LocationInfoPickup][CoordY] = Y;
+						gTruckingEdit[playerid][LocationInfoPickup][CoordZ] = Z;
+
+						SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Info pickup coords recorded!");
+						return ShowTruckingEditorOptionsDialog(playerid);
+					}
+					case TREDIT_TRUCK:
+					{
+						GetPlayerFacingAngle(playerid, R);
+
+						gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordX] = X;
+						gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordY] = Y;
+						gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordZ] = Z;
+						gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordR] = R;
+
+						gTruckingVehicles[playerid][gTruckingVehiclesIndex][Type] = Truck;
+						gTruckingVehiclesIndex++;
+
+						SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Truck vehicle coords recorded!");
+						return ShowTruckingEditorOptionsDialog(playerid);
+					}
+					case TREDIT_GAS:
+					{
+						GetPlayerFacingAngle(playerid, R);
+
+						gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordX] = X;
+						gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordY] = Y;
+						gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordZ] = Z;
+						gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordR] = R;
+
+						gTruckingVehicles[playerid][gTruckingVehiclesIndex][Type] = Gas;
+						gTruckingVehiclesIndex++;
+
+						SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Gas trailer vehicle coords recorded!");
+						return ShowTruckingEditorOptionsDialog(playerid);
+					}
+					case TREDIT_FREIGHT:
+					{
+						GetPlayerFacingAngle(playerid, R);
+
+						gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordX] = X;
+						gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordY] = Y;
+						gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordZ] = Z;
+						gTruckingVehicles[playerid][gTruckingVehiclesIndex][Location][CoordR] = R;
+
+						gTruckingVehicles[playerid][gTruckingVehiclesIndex][Type] = Freight;
+						gTruckingVehiclesIndex++;
+
+						SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ EDIT ] Freight trailer vehicle coords recorded!");
+						return ShowTruckingEditorOptionsDialog(playerid);
+					}
+					default:
+					{
+						return 1;
+					}
+				}
+			}
+		}
 	}
 
 	return 1;
@@ -2104,7 +2104,7 @@ stock ResetPlayerState(playerid)
 #include "modules/quest.pwn"
 
 stock SetPlayerTeamEx(playerid, teamid)
-{	
+{
 	for (new i = 0; i < MAX_TEAM_WEAPONS; i++)
 	{
 		KillTimer(_: gPlayers[playerid][OnDeathGunsTimer][i]);

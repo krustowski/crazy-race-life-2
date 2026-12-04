@@ -65,7 +65,7 @@ stock bool: _FloatEq(Float: a, Float: b, Float: epsilon = FLOAT_EQ_EPSILON)
 
 //
 //  Stock helpers
-// 
+//
 
 // Unique names: two players cannot share one, and a pooled NPC is renamed
 // each time it is handed out.

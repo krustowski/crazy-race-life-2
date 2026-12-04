@@ -118,9 +118,9 @@ public UpdateRobbery(playerid)
 
 	GetLocalizedString(playerid, I18N_ROB_PROGRESS_GAMETEXT_FMT, gameText, sizeof(gameText));
 	format(gameText, sizeof(gameText), gameText,
-			gRobMission[playerid][Loot],
-			(ROB_DURATION_MS - gRobMission[playerid][RobTimeElapsed]) / 1000
-		);
+		gRobMission[playerid][Loot],
+		(ROB_DURATION_MS - gRobMission[playerid][RobTimeElapsed]) / 1000
+	);
 	GameTextForPlayer(playerid, gameText, 1500, 4);
 
 	if (gRobMission[playerid][RobTimeElapsed] >= ROB_DURATION_MS)
@@ -138,11 +138,11 @@ stock RedrawRobMissionInfoText(playerid)
 
 	GetLocalizedString(playerid, I18N_ROB_MISS_INFO, stringToPrint, sizeof(stringToPrint));
 	format(stringToPrint, sizeof(stringToPrint), stringToPrint,
-			gRobMission[playerid][RobbedCount],
-			gRobMission[playerid][Earned],
-			gRobMission[playerid][TimeLeft] / 1000 / 60,
-			gRobMission[playerid][TimeLeft] / 1000 % 60
-		);
+		gRobMission[playerid][RobbedCount],
+		gRobMission[playerid][Earned],
+		gRobMission[playerid][TimeLeft] / 1000 / 60,
+		gRobMission[playerid][TimeLeft] / 1000 % 60
+	);
 
 	TextDrawSetString(gRobMission[playerid][InfoText], stringToPrint);
 	TextDrawShowForPlayer(playerid, gRobMission[playerid][InfoText]);
@@ -387,11 +387,11 @@ stock SaveRobMissionScore(playerid)
 	new
 		query[256];
 	format(query, sizeof(query), "INSERT INTO high_scores (type, spec_id, value, user_id) VALUES (%d, %d, %d, %d)",
-			TYPE_MISSION_ROB,
-			gRobMission[playerid][RobbedCount],
-			gRobMission[playerid][Earned],
-			gPlayers[playerid][OrmID]
-		);
+		TYPE_MISSION_ROB,
+		gRobMission[playerid][RobbedCount],
+		gRobMission[playerid][Earned],
+		gPlayers[playerid][OrmID]
+	);
 
 	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
@@ -463,9 +463,9 @@ stock bool: IsPlayerAtRobbableProperty(playerid, arrayid)
 		}
 
 		if (IsPlayerInRangeOfPoint(playerid, ROB_PROPERTY_RANGE,
-				gPropertyCoords[arrayid][j][Primary][CoordX],
-				gPropertyCoords[arrayid][j][Primary][CoordY],
-				gPropertyCoords[arrayid][j][Primary][CoordZ]))
+			gPropertyCoords[arrayid][j][Primary][CoordX],
+			gPropertyCoords[arrayid][j][Primary][CoordY],
+			gPropertyCoords[arrayid][j][Primary][CoordZ]))
 		{
 			return true;
 		}

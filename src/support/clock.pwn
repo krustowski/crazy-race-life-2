@@ -3,7 +3,7 @@
 #endif
 #define _CRL2_CLOCK
 
-new 
+new
 	// The very game clock's text
 	Text: gClockText,
 	// The clock's text squeezed between the weapon icon and the armour bar for the HD (widescreen) GTA SA HUD
@@ -25,10 +25,10 @@ stock ShowPlayerClock(playerid)
 
 public DrawClockText()
 {
-	new 
-		hour, 
-		minute,	
-		second, 
+	new
+		hour,
+		minute,
+		second,
 		stringToPrint[25];
 
 	// Load the current time
@@ -70,4 +70,3 @@ public DrawClockText()
 
 	return 1;
 }
-

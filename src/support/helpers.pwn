@@ -14,9 +14,9 @@
 enum Coords
 {
 	Float: CoordX,
-    Float: CoordY,
-    Float: CoordZ,
-    Float: CoordR
+	Float: CoordY,
+	Float: CoordZ,
+	Float: CoordR
 }
 
 forward AutosaveData();
@@ -52,7 +52,7 @@ public StartServerReset()
 
 stock chrfind(n, h[], s = 0)
 {
-	new 
+	new
 		l = strlen(h);
 
 	while (s < l)
@@ -120,9 +120,9 @@ stock SystemMsg(playerid, const msg[])
 
 stock IsNumeric(const input[])
 {
-	for (new i = 0, j = strlen(input); i < j; i++) 
+	for (new i = 0, j = strlen(input); i < j; i++)
 	{
-		if (input[i] > '9' || input[i] < '0') 
+		if (input[i] > '9' || input[i] < '0')
 		{
 			return 0;
 		}
@@ -148,9 +148,9 @@ stock IsPlayerInSphere(playerid, Float:x, Float:y, Float:z, Float:radius)
 
 stock GetPlayerDistanceToPointEx(playerid, Float:x, Float:y, Float:z)
 {
-	new 
-		Float:x1, 
-		Float:y1, 
+	new
+		Float:x1,
+		Float:y1,
 		Float:z1,
 		Float:tmpdis;
 
@@ -172,7 +172,7 @@ stock bool: IsPlayerInValidNosVehicle(playerid, vehicleid)
 		452, 446, 454, 590, 569, 537, 538, 570, 449, 522, 520
 	};
 
-	new 
+	new
 		vehicleIdCheck = GetPlayerVehicleID(playerid);
 
 	// Return when the target player changed vehicles meanwhile, or has exited the target vehicle.
@@ -204,12 +204,12 @@ stock GetVehicleWithinDistance(playerid, Float:x1, Float:y1, Float:z1, Float:dis
 
 		if (GetPlayerVehicleID(playerid) != i)
 		{
-			new 
-				Float: x, 
-				Float: y, 
+			new
+				Float: x,
+				Float: y,
 				Float: z,
-				Float: x2, 
-				Float: y2, 
+				Float: x2,
+				Float: y2,
 				Float: z2;
 
 			GetVehiclePos(i, x, y, z);
@@ -218,7 +218,7 @@ stock GetVehicleWithinDistance(playerid, Float:x1, Float:y1, Float:z1, Float:dis
 			y2 = y1 - y;
 			z2 = z1 - z;
 
-			new 
+			new
 				Float: vDist = (x2 * x2 + y2 * y2 + z2 * z2);
 
 			if (vDist < dist)
@@ -234,9 +234,9 @@ stock GetVehicleWithinDistance(playerid, Float:x1, Float:y1, Float:z1, Float:dis
 
 stock EnsurePickupCreated(model, type, Float:X, Float:Y, Float:Z)
 {
-	new 
-		i = 0, 
-		MAX_ITERATIONS = 50, 
+	new
+		i = 0,
+		MAX_ITERATIONS = 50,
 		pId;
 
 	for (;;)
@@ -321,19 +321,19 @@ stock GetWeaponModel(weaponid)
 
 stock IsVehicleRcTram(vehicleid)
 {
-	new 
+	new
 		model = GetVehicleModel(vehicleid);
 
 	switch (model)
 	{
 		case D_TRAM, RC_GOBLIN, RC_BARON, RC_BANDIT, RC_RAIDER, RC_TANK:
-			{
-				return 1;
-			}
+		{
+			return 1;
+		}
 		default:
-			{
-				return 0;
-			}
+		{
+			return 0;
+		}
 	}
 
 	return 0;
@@ -341,7 +341,7 @@ stock IsVehicleRcTram(vehicleid)
 
 stock SplitIntoTwo(const input[], token1[], token2[], tokenSize, const delimiter[2] = " ")
 {
-	new 
+	new
 		spacePos = strfind(input, delimiter);
 
 	if (spacePos == -1)
@@ -389,8 +389,8 @@ stock PrintAsciiLogoToLogs()
 // GPT-generated
 stock UnixToDateTime(timestamp, &year, &month, &day, &hour, &minute, &second)
 {
-	new 
-		days, 
+	new
+		days,
 		secs;
 
 	secs = timestamp % 86400;
@@ -404,7 +404,7 @@ stock UnixToDateTime(timestamp, &year, &month, &day, &hour, &minute, &second)
 
 	for (;;)
 	{
-		new 
+		new
 			leap = (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)),
 			year_days = leap ? 366 : 365;
 
@@ -422,14 +422,14 @@ stock UnixToDateTime(timestamp, &year, &month, &day, &hour, &minute, &second)
 	};
 
 	// Adjust February for leap year
-	new 
+	new
 		is_leap = (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0));
 
-	if (is_leap) 
+	if (is_leap)
 	{
-		month_days[1] = 29; 
+		month_days[1] = 29;
 	}
-	else 
+	else
 	{
 		month_days[1] = 28;
 	}
@@ -471,7 +471,7 @@ stock BroadcastMessage(color, const str[])
 
 stock SendUsageMessage(playerid, const usage[])
 {
-	new 
+	new
 		msg[64];
 
 	GetLocalizedString(playerid, I18N_CMD_USAGE_FMT, msg, sizeof(msg));
@@ -482,22 +482,22 @@ stock SendUsageMessage(playerid, const usage[])
 
 stock SanitizeString(const input[], output[], size)
 {
-	new 
+	new
 		j = 0;
 
 	for (new i = 0; i < strlen(input) && j < size - 2; i++)
 	{
 		if (input[i] == '\'')
-		{ 
-			output[j++] = '\''; 
+		{
+			output[j++] = '\'';
 			output[j++] = '\'';
 		}
-		else 
+		else
 		{
 			output[j++] = input[i];
 		}
 	}
-    
+
 	output[j] = '\0';
 }
 

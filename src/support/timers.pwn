@@ -30,10 +30,10 @@ enum ServerTimer
 new
 	Timer: gTimers[ServerTimer];
 
-stock InitTimers() 
+stock InitTimers()
 {
 	gTimers[TIMER_ANTICHEAT] = SetTimer("AntiCheatScan", AC_SCAN_INTERVAL_MS, true);
-	
+
 	// Breaks connections often while player's in the game menu
 	//gTimers[TIMER_ANTIFLOOD] = SetTimer("AntiFlood", 1 * SECOND_MS, true);
 

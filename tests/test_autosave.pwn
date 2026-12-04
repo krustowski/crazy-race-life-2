@@ -113,7 +113,7 @@ Test: RealEstateAutosave()
 
 	// The apostrophe in the name is escaped, not cutting the INSERT short
 	format(query, sizeof(query), "SELECT COUNT(*) FROM properties WHERE id = %d AND name = 'Joe''s Place' AND type = %d AND user_id = %d AND vehicle_id = %d AND cost = 50000 AND occupied = 1 AND custom_interior = 1 AND locked_until_timestamp = 1234567",
-			houseid, _: PROPERTY_TYPE_PERSONAL, owner, houseid);
+		houseid, _: PROPERTY_TYPE_PERSONAL, owner, houseid);
 	ASSERT_EQ(QueryTestInt(query), 1);
 
 	format(query, sizeof(query), "SELECT COUNT(*) FROM vehicles WHERE id = %d AND model = 411 AND color1 = 3 AND color2 = 6 AND paintjob = 1 AND components LIKE '1010,0,%%'", houseid);

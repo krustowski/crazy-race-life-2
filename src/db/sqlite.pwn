@@ -3,20 +3,20 @@
 #endif
 #define _CRL2_SQLITE
 
-new 
+new
 	DB: gDbConnectionHandle;
 
 #if defined _CRL2_TEST_BUILD
 // Built fresh from sql/migrations by `make tests`, so the tests run on the real
 // schema and never touch live data.
-new 
+new
 	gDbFile[] = "crl2_test.db";
 #else
-new 
+new
 	gDbFile[] = "crl2_data.db";
 #endif
 
-new 
+new
 	bool: gDbInTransaction = false;
 
 stock InitDB()

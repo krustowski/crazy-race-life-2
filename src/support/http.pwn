@@ -29,33 +29,33 @@ public SendMessageToWebhook(playerid, const message[], reasonid)
 	switch (reasonid)
 	{
 		case -1:
-			{
-				format(reason, sizeof(reason), "");
-			}
-		case 0: 
-			{
-				format(reason, sizeof(reason), "crash");
-			}
-		case 1: 
-			{
-				format(reason, sizeof(reason), "left");
-			}
-		case 2: 
-			{
-				format(reason, sizeof(reason), "kick/ban");
-			}
-		default: 
-			{
-				format(reason, sizeof(reason), "unknown");
-			}
+		{
+			format(reason, sizeof(reason), "");
+		}
+		case 0:
+		{
+			format(reason, sizeof(reason), "crash");
+		}
+		case 1:
+		{
+			format(reason, sizeof(reason), "left");
+		}
+		case 2:
+		{
+			format(reason, sizeof(reason), "kick/ban");
+		}
+		default:
+		{
+			format(reason, sizeof(reason), "unknown");
+		}
 	}
 
 	// Send the HTTP message to Webhook
-	new 
+	new
 		stringToSend[128];
 	format(stringToSend, sizeof(stringToSend), "payload={\"nickname\":\"%s\",\"state\":\"%s\",\"reason\":\"%s\"}", gPlayers[playerid][Name], message, reason);
 
-	new 
+	new
 		http = HTTP(playerid, HTTP_POST, WEBHOOK_URL, stringToSend, "WebhookResponse");
 	if (!http)
 	{

@@ -9,7 +9,7 @@
 
 #include "support/parkour.pwn"
 
-new 
+new
 	gAdminElevator;
 
 stock InitObjects()

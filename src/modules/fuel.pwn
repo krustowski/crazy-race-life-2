@@ -188,12 +188,12 @@ stock UpdateGasStationLabel(stationid)
 		labelText[192];
 
 	format(labelText, sizeof(labelText), "%s\n{FFFFFF}Tank: %d / %d L (%d%%)\n$%d / L  {FFD700}/fuel",
-			gGasStations[stationid][Name],
-			fuel,
-			capacity,
-			fuel * 100 / capacity,
-			gGasStations[stationid][Price]
-		);
+		gGasStations[stationid][Name],
+		fuel,
+		capacity,
+		fuel * 100 / capacity,
+		gGasStations[stationid][Price]
+	);
 
 	// Through "%s": the text holds a literal % now
 	return Update3DTextLabelText(gGasStations[stationid][Label], COLOR_ORANGE, "%s", labelText);
@@ -276,10 +276,10 @@ stock InitGasStations()
 		query[640];
 
 	format(query, sizeof(query), "SELECT p.id, p.name, c.x, c.y, c.z, IFNULL(i.x, c.x) AS info_x, IFNULL(i.y, c.y) AS info_y, IFNULL(i.z, c.z) AS info_z FROM trucking_points AS p JOIN trucking_coords AS c ON c.trucking_id = p.id AND c.type = %d LEFT JOIN trucking_coords AS i ON i.trucking_id = p.id AND i.type = %d WHERE p.type = %d GROUP BY p.id ORDER BY p.id",
-			CT_CHECKPOINT,
-			CT_INFO_PICKUP,
-			FT_GAS_STATION
-		);
+		CT_CHECKPOINT,
+		CT_INFO_PICKUP,
+		FT_GAS_STATION
+	);
 
 	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
@@ -350,11 +350,11 @@ stock InitGasStations()
 		if (label == INVALID_3DTEXT_ID)
 		{
 			label = Create3DTextLabel("%s", COLOR_ORANGE,
-					gGasStations[i][Location][CoordX],
-					gGasStations[i][Location][CoordY],
-					gGasStations[i][Location][CoordZ],
-					15.0, -1, false, gGasStations[i][Name]
-				);
+				gGasStations[i][Location][CoordX],
+				gGasStations[i][Location][CoordY],
+				gGasStations[i][Location][CoordZ],
+				15.0, -1, false, gGasStations[i][Name]
+			);
 		}
 
 		gGasStations[i][Label] = label;
@@ -447,11 +447,11 @@ stock SaveGasStationData()
 		}
 
 		format(query, sizeof(query), "INSERT INTO gas_stations (trucking_id, fuel, capacity, price) VALUES (%d, %d, %d, %d) ON CONFLICT(trucking_id) DO UPDATE SET fuel = excluded.fuel",
-				gGasStations[i][TruckingID],
-				gGasStations[i][Fuel],
-				gGasStations[i][Capacity],
-				gGasStations[i][Price]
-			);
+			gGasStations[i][TruckingID],
+			gGasStations[i][Fuel],
+			gGasStations[i][Capacity],
+			gGasStations[i][Price]
+		);
 
 		new
 			DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);

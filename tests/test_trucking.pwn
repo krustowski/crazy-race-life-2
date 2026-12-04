@@ -102,11 +102,11 @@ Test: TruckingPointsLoadFromDB()
 		if (hasCheckpoint)
 		{
 			format(query, sizeof(query), "SELECT COUNT(*) FROM trucking_coords WHERE trucking_id = %d AND type = %d AND ABS(x - %f) < 0.01 AND ABS(y - %f) < 0.01 AND ABS(z - %f) < 0.01",
-					id, CT_CHECKPOINT,
-					gTruckingPoints[id][LocationCheckpoint][CoordX],
-					gTruckingPoints[id][LocationCheckpoint][CoordY],
-					gTruckingPoints[id][LocationCheckpoint][CoordZ]
-				);
+				id, CT_CHECKPOINT,
+				gTruckingPoints[id][LocationCheckpoint][CoordX],
+				gTruckingPoints[id][LocationCheckpoint][CoordY],
+				gTruckingPoints[id][LocationCheckpoint][CoordZ]
+			);
 
 			if (QueryTestInt(query) != 1)
 			{
@@ -192,7 +192,7 @@ Test: TruckingNextDestination()
 			Float: cZ = gPlayerMissions[playerid][Checkpoint][CoordZ];
 
 		format(query, sizeof(query), "SELECT COUNT(*) FROM trucking_coords AS c JOIN trucking_points AS p ON p.id = c.trucking_id WHERE c.type = %d AND p.type = %d AND ABS(c.x - %f) < 0.01 AND ABS(c.y - %f) < 0.01",
-				CT_CHECKPOINT, FT_GAS_STATION, cX, cY);
+			CT_CHECKPOINT, FT_GAS_STATION, cX, cY);
 
 		if (QueryTestInt(query) >= 1)
 		{
@@ -246,10 +246,10 @@ Test: TruckingDeliveryPays()
 
 	ResetTestTruckingMission(playerid);
 	PlaceTestPlayer(playerid,
-			gTruckingPoints[station][LocationCheckpoint][CoordX],
-			gTruckingPoints[station][LocationCheckpoint][CoordY],
-			gTruckingPoints[station][LocationCheckpoint][CoordZ]
-		);
+		gTruckingPoints[station][LocationCheckpoint][CoordX],
+		gTruckingPoints[station][LocationCheckpoint][CoordY],
+		gTruckingPoints[station][LocationCheckpoint][CoordZ]
+	);
 	ResetPlayerMoney(playerid);
 
 	// No mission, no pay

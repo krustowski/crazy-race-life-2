@@ -97,7 +97,7 @@ stock CheckUnixToDateTime(timestamp, y, mo, d, h, mi, s)
 	if (year != y || month != mo || day != d || hour != h || minute != mi || second != s)
 	{
 		printf("[INFO] UnixToDateTime(%d) = %04d-%02d-%02d %02d:%02d:%02d, expected %04d-%02d-%02d %02d:%02d:%02d",
-				timestamp, year, month, day, hour, minute, second, y, mo, d, h, mi, s);
+			timestamp, year, month, day, hour, minute, second, y, mo, d, h, mi, s);
 
 		return 0;
 	}

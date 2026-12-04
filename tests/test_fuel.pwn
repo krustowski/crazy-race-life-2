@@ -45,7 +45,7 @@ Test: GasStationsLoadFromDB()
 		query[256];
 
 	format(query, sizeof(query), "SELECT COUNT(DISTINCT p.id) FROM trucking_points AS p JOIN trucking_coords AS c ON c.trucking_id = p.id AND c.type = %d WHERE p.type = %d",
-			CT_CHECKPOINT, FT_GAS_STATION);
+		CT_CHECKPOINT, FT_GAS_STATION);
 
 	new
 		expected = QueryTestInt(query);
@@ -64,7 +64,7 @@ Test: GasStationsLoadFromDB()
 	for (new i = 0; i < gGasStationCount; i++)
 	{
 		format(query, sizeof(query), "SELECT COUNT(*) FROM gas_stations WHERE trucking_id = %d AND fuel = %d AND capacity = %d AND price = %d",
-				gGasStations[i][TruckingID], gGasStations[i][Fuel], gGasStations[i][Capacity], gGasStations[i][Price]);
+			gGasStations[i][TruckingID], gGasStations[i][Fuel], gGasStations[i][Capacity], gGasStations[i][Price]);
 
 		if (QueryTestInt(query) != 1)
 		{

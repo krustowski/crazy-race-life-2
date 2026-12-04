@@ -232,19 +232,19 @@ stock PunishCheatViolation(playerid, AntiCheatViolation: violation, detail, amou
 	switch (violation)
 	{
 		case AC_VIOLATION_WEAPON, AC_VIOLATION_AMMO:
-			{
-				StripUngrantedWeapons(playerid);
-			}
+		{
+			StripUngrantedWeapons(playerid);
+		}
 		case AC_VIOLATION_HEALTH:
-			{
-				SetPlayerHealth(playerid, AC_MAX_VITALS);
-			}
+		{
+			SetPlayerHealth(playerid, AC_MAX_VITALS);
+		}
 		case AC_VIOLATION_ARMOUR:
-			{
-				SetPlayerArmour(playerid, AC_MAX_VITALS);
-			}
+		{
+			SetPlayerArmour(playerid, AC_MAX_VITALS);
+		}
 		default:
-			{}
+		{}
 	}
 
 	gAntiCheat[playerid][Strikes]++;
@@ -278,25 +278,25 @@ stock DescribeCheatViolation(playerid, AntiCheatViolation: violation, detail, am
 	switch (violation)
 	{
 		case AC_VIOLATION_WEAPON:
-			{
-				GetWeaponName(WEAPON: detail, weaponName, sizeof(weaponName));
-				format(dest, size, "%s (%d) x%d never given", weaponName, detail, amount);
-			}
+		{
+			GetWeaponName(WEAPON: detail, weaponName, sizeof(weaponName));
+			format(dest, size, "%s (%d) x%d never given", weaponName, detail, amount);
+		}
 		case AC_VIOLATION_AMMO:
-			{
-				GetWeaponName(WEAPON: detail, weaponName, sizeof(weaponName));
-				format(dest, size, "%s ammo %d, given %d", weaponName, amount, GetGrantedSlotAmmo(playerid, GetWeaponSlotIndex(detail)));
-			}
+		{
+			GetWeaponName(WEAPON: detail, weaponName, sizeof(weaponName));
+			format(dest, size, "%s ammo %d, given %d", weaponName, amount, GetGrantedSlotAmmo(playerid, GetWeaponSlotIndex(detail)));
+		}
 		case AC_VIOLATION_HEALTH:
-			{
-				format(dest, size, "health %d over 100", amount);
-			}
+		{
+			format(dest, size, "health %d over 100", amount);
+		}
 		case AC_VIOLATION_ARMOUR:
-			{
-				format(dest, size, "armour %d over 100", amount);
-			}
+		{
+			format(dest, size, "armour %d over 100", amount);
+		}
 		default:
-			{}
+		{}
 	}
 
 	return 1;

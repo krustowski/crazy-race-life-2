@@ -99,11 +99,11 @@ stock CreatePrizePickup(prizeid)
 	}
 
 	gPrizes[prizeid][Pickup] = PICKUP: EnsurePickupCreated(
-			model,
-			PICKUP_TYPE_NO_RESPAWN,
-			gPrizes[prizeid][Point][CoordX],
-			gPrizes[prizeid][Point][CoordY],
-			gPrizes[prizeid][Point][CoordZ]
+		model,
+		PICKUP_TYPE_NO_RESPAWN,
+		gPrizes[prizeid][Point][CoordX],
+		gPrizes[prizeid][Point][CoordY],
+		gPrizes[prizeid][Point][CoordZ]
 	);
 
 	return 1;
@@ -342,11 +342,11 @@ stock ShowPrizeEditorMainDialog(playerid)
 		}
 
 		format(stringToPrint, sizeof(stringToPrint), "%s\n%d\t%s\t%s\t%s",
-				stringToPrint,
-				gPrizes[i][ID],
-				typeName,
-				gPrizes[i][Hidden] ? ("{FF0000}Hidden") : ("{00FF00}Shown"),
-				location
+			stringToPrint,
+			gPrizes[i][ID],
+			typeName,
+			gPrizes[i][Hidden] ? ("{FF0000}Hidden") : ("{00FF00}Shown"),
+			location
 		);
 	}
 

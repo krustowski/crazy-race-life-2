@@ -9,12 +9,12 @@ new const
 enum E_POSITION
 {
 	Float:E_POSITION_X,
-    Float:E_POSITION_Y,
-    Float:E_POSITION_Z
+	Float:E_POSITION_Y,
+	Float:E_POSITION_Z
 }
 
 // Global variables to track the player's position and state.
-new 
+new
 	gPlayerPosition[MAX_PLAYERS][E_POSITION],
 	gRadarCaught[MAX_PLAYERS],
 	bool: gRadarEnabled = false;
@@ -53,13 +53,13 @@ public OnRadarCheckpoint()
 			continue;
 		}
 
-		new 
-			stringToPrint[256], 
-			Float: radarValue, 
-			Float: radarDistance, 
-			Float: radarX, 
-			Float: radarY, 
-			Float: radarZ, 
+		new
+			stringToPrint[256],
+			Float: radarValue,
+			Float: radarDistance,
+			Float: radarX,
+			Float: radarY,
+			Float: radarZ,
 			Float: vehicleHelth;
 
 		// Fetch the current player's position.
@@ -107,9 +107,9 @@ public OnRadarCheckpoint()
 
 					GetLocalizedString(i, I18N_RADAR_FEE_FMT, stringToPrint, sizeof(stringToPrint));
 					format(stringToPrint, sizeof(stringToPrint), stringToPrint,
-							floatround(radarValue / 1400), 
-							RADAR_FEE
-						);
+						floatround(radarValue / 1400),
+						RADAR_FEE
+					);
 
 					SendClientMessage(i, COLOR_RED, stringToPrint);
 
@@ -131,20 +131,20 @@ public OffRadarCheckpoint(playerid)
 
 stock HandleCarKill(playerid, killerid, WEAPON:reason)
 {
-	new 
+	new
 		PLAYER_STATE:killerState = GetPlayerState(killerid),
 		stringToPrint[128];
 
 	if (IsPlayerInAnyVehicle(killerid) && !IsPlayerInAnyVehicle(playerid) && killerState == PLAYER_STATE_DRIVER && reason != WEAPON_VEHICLE)
 	{
-		new 
-			killerName[MAX_PLAYER_NAME]; 
+		new
+			killerName[MAX_PLAYER_NAME];
 
 		GetPlayerName(killerid, killerName, MAX_PLAYER_NAME);
 
 		// Hide velocity meters.
 		TextDrawHideForPlayer(playerid, gVehicleStatesText[playerid]);
-	
+
 		for (new i = 0; i < MAX_PLAYERS; i++)
 		{
 			if (!IsPlayerConnected(i))
@@ -163,4 +163,3 @@ stock HandleCarKill(playerid, killerid, WEAPON:reason)
 
 	return 1;
 }
-

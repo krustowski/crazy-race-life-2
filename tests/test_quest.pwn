@@ -317,20 +317,20 @@ Test: QuestsSkipBadRows()
 
 	// PM_SENT with a target nobody reaches, so no other test can complete it
 	format(query, sizeof(query), "INSERT INTO quest_types (id, event, target, reward) VALUES (0, %d, 9999, 1), (%d, %d, 9999, 1), (%d, %d, 9999, 1), (%d, %d, 9999, 1)",
-			_: QUEST_EVT_PM_SENT,
-			good, _: QUEST_EVT_PM_SENT,
-			MAX_QUESTS, _: QUEST_EVT_PM_SENT,
-			MAX_QUESTS + 36, _: QUEST_EVT_PM_SENT
-		);
+		_: QUEST_EVT_PM_SENT,
+		good, _: QUEST_EVT_PM_SENT,
+		MAX_QUESTS, _: QUEST_EVT_PM_SENT,
+		MAX_QUESTS + 36, _: QUEST_EVT_PM_SENT
+	);
 	ASSERT_TRUE(ExecDBStatement(query));
 
 	format(query, sizeof(query), "INSERT INTO quest_labels (quest_type, locale, label, desc) VALUES (%d, 0, 'Test quest', 'd'), (%d, %d, 'Bad locale', 'd'), (%d, -1, 'Bad locale', 'd'), (0, 0, 'Quest zero', 'd'), (%d, 0, 'Past the table', 'd'), (%d, 0, 'Way past it', 'd')",
-			good,
-			good, _: PlayerLocale,
-			good,
-			MAX_QUESTS,
-			MAX_QUESTS + 36
-		);
+		good,
+		good, _: PlayerLocale,
+		good,
+		MAX_QUESTS,
+		MAX_QUESTS + 36
+	);
 	ASSERT_TRUE(ExecDBStatement(query));
 
 	new

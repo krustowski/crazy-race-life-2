@@ -32,9 +32,9 @@ stock GetFenceAllowance(playerid, &unitsLeft, &dollarsLeft)
 	new
 		query[256];
 	format(query, sizeof(query), "SELECT COALESCE(SUM(amount), 0) AS units, COALESCE(SUM(value), 0) AS dollars FROM fence_sales WHERE user_id = %d AND sold_at > %d",
-			gPlayers[playerid][OrmID],
-			gettime() - FENCE_WINDOW_S
-		);
+		gPlayers[playerid][OrmID],
+		gettime() - FENCE_WINDOW_S
+	);
 
 	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
@@ -118,13 +118,13 @@ stock ProcessFenceSale(playerid, DrugType: type, amount)
 	new
 		query[256];
 	format(query, sizeof(query), "INSERT INTO fence_sales (user_id, drug_type, amount, value, ratio, sold_at) VALUES (%d, %d, %d, %d, %f, %d)",
-			gPlayers[playerid][OrmID],
-			_: type,
-			sold,
-			value,
-			ratio,
-			gettime()
-		);
+		gPlayers[playerid][OrmID],
+		_: type,
+		sold,
+		value,
+		ratio,
+		gettime()
+	);
 
 	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);

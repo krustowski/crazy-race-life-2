@@ -3,7 +3,7 @@
 #endif
 #define _CRL2_REAL
 
-// 
+//
 //  real.pwn
 //  Real Estate stuff
 //
@@ -21,7 +21,7 @@
 #include "support/helpers.pwn"
 
 // Exterior pickups
-enum 
+enum
 {
 	PICKUP_TYPE_OFFER,
 	PICKUP_TYPE_ENTRANCE
@@ -48,7 +48,7 @@ enum PropertyEditingType
 	PREDIT_VEHICLE_POINT
 }
 
-enum PropertyType 
+enum PropertyType
 {
 	PROPERTY_TYPE_NONE,
 	PROPERTY_TYPE_PERSONAL,
@@ -71,7 +71,7 @@ enum PropertyPoint
 	BLACK_MARKET_POINT
 }
 
-enum 
+enum
 {
 	FIELD_VEHICLE_MODEL,
 	FIELD_VEHICLE_COLOR1,
@@ -155,11 +155,11 @@ new
 	bool: gPropertyLabelShowsLock[MAX_PROPERTIES];
 
 // Utilized by lvl5 admins when editing a property.
-new 
+new
 	gPropertyEdit[MAX_PLAYERS][Property];
 
 // Used to flush gPropertyEdit entry when editing is done.
-new gNullProperty[Property] = 
+new gNullProperty[Property] =
 {
 	0,
 	0,
@@ -203,7 +203,7 @@ public InitRealEstateProperties()
 		{
 			continue;
 		}
-		
+
 		SpawnProperty(i);
 	}
 
@@ -219,16 +219,16 @@ public SendRealEstateCommission()
 			continue;
 		}
 
-		new 
+		new
 			query[256];
 		format(query, sizeof(query), "SELECT id, cost FROM properties WHERE user_id = %d AND type = %d",
-				gPlayers[i][OrmID],
-				_: PROPERTY_TYPE_COMMERCIAL
-			);
+			gPlayers[i][OrmID],
+			_: PROPERTY_TYPE_COMMERCIAL
+		);
 
-		new 
+		new
 			DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-		if (!result) 
+		if (!result)
 		{
 			printf("Database error: cannot fetch commercial properties by user (user_id: %d)!", gPlayers[i][OrmID]);
 			print(query);
@@ -242,7 +242,7 @@ public SendRealEstateCommission()
 			continue;
 		}
 
-		new 
+		new
 			commission;
 
 		do
@@ -265,7 +265,7 @@ public SendRealEstateCommission()
 
 		if (commission > 0)
 		{
-			new 
+			new
 				stringToPrint[128];
 			GetLocalizedString(i, I18N_REAL_PERIODIC_COMMISSION_FMT, stringToPrint, sizeof(stringToPrint));
 			format(stringToPrint, sizeof(stringToPrint), stringToPrint, commission);
@@ -287,7 +287,7 @@ public SendRealEstateCommission()
 				Float: X = gProperties[i][LocationEntrance][CoordX],
 				Float: Y = gProperties[i][LocationEntrance][CoordY],
 				Float: Z = gProperties[i][LocationEntrance][CoordZ];
-				
+
 			gProperties[i][Pickups][1] = EnsurePickupCreated(1318, 1, X, Y, Z);
 
 			continue;
@@ -387,16 +387,16 @@ stock RedrawRealZonesForAll()
 
 stock SpawnProperty(propertyId)
 {
-	new 
+	new
 		query[256];
 
-	format(query, sizeof(query), "SELECT type,primary_x,primary_y,primary_z,primary_rot,secondary_x,secondary_y,secondary_z,secondary_rot FROM property_coords WHERE property_id = %d", 
-			gProperties[propertyId][ID]
+	format(query, sizeof(query), "SELECT type,primary_x,primary_y,primary_z,primary_rot,secondary_x,secondary_y,secondary_z,secondary_rot FROM property_coords WHERE property_id = %d",
+		gProperties[propertyId][ID]
 	);
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		printf("Database error: cannot list property coords (ID: %d: %d)!", propertyId, gProperties[propertyId][ID]);
 		print(query);
@@ -404,12 +404,12 @@ stock SpawnProperty(propertyId)
 		return 0;
 	}
 
-	new 
+	new
 		i = 0;
 
-	do 
+	do
 	{
-		new 
+		new
 			PropertyPoint: propPoint = PropertyPoint: DB_GetFieldIntByName(result, "type"),
 			Float: pX = DB_GetFieldFloatByName(result, "primary_x"),
 			Float: pY = DB_GetFieldFloatByName(result, "primary_y"),
@@ -425,172 +425,172 @@ stock SpawnProperty(propertyId)
 		switch (propPoint)
 		{
 			case SPAWN_POINT:
-				{
-					gPropertyCoords[propertyId][i][Primary][CoordX] = pX;
-					gPropertyCoords[propertyId][i][Primary][CoordY] = pY;
-					gPropertyCoords[propertyId][i][Primary][CoordZ] = pZ;
-					gPropertyCoords[propertyId][i][Primary][CoordR] = pR;
-				}
+			{
+				gPropertyCoords[propertyId][i][Primary][CoordX] = pX;
+				gPropertyCoords[propertyId][i][Primary][CoordY] = pY;
+				gPropertyCoords[propertyId][i][Primary][CoordZ] = pZ;
+				gPropertyCoords[propertyId][i][Primary][CoordR] = pR;
+			}
 			case HEALTH_POINT:
+			{
+				if (gPropertyCoords[propertyId][i][Pickup])
 				{
-					if (gPropertyCoords[propertyId][i][Pickup])
-					{
-						DestroyPickup(gPropertyCoords[propertyId][i][Pickup]);
-					}
-
-					gPropertyCoords[propertyId][i][Pickup] = EnsurePickupCreated(PICKUP_HEART, 1, pX, pY, pZ);
+					DestroyPickup(gPropertyCoords[propertyId][i][Pickup]);
 				}
+
+				gPropertyCoords[propertyId][i][Pickup] = EnsurePickupCreated(PICKUP_HEART, 1, pX, pY, pZ);
+			}
 			case DRUGZ_POINT:
+			{
+				if (gPropertyCoords[propertyId][i][Pickup])
 				{
-					if (gPropertyCoords[propertyId][i][Pickup])
-					{
-						DestroyPickup(gPropertyCoords[propertyId][i][Pickup]);
-					}
-
-					gPropertyCoords[propertyId][i][Pickup] = EnsurePickupCreated(PICKUP_PILL, 1, pX, pY, pZ);
+					DestroyPickup(gPropertyCoords[propertyId][i][Pickup]);
 				}
+
+				gPropertyCoords[propertyId][i][Pickup] = EnsurePickupCreated(PICKUP_PILL, 1, pX, pY, pZ);
+			}
 			case INFO_POINT:
+			{
+				if (gPropertyCoords[propertyId][i][Pickup])
 				{
-					if (gPropertyCoords[propertyId][i][Pickup])
-					{
-						DestroyPickup(gPropertyCoords[propertyId][i][Pickup]);
-					}
-
-					gPropertyCoords[propertyId][i][Pickup] = EnsurePickupCreated(PICKUP_INFO, 1, pX, pY, pZ);
+					DestroyPickup(gPropertyCoords[propertyId][i][Pickup]);
 				}
+
+				gPropertyCoords[propertyId][i][Pickup] = EnsurePickupCreated(PICKUP_INFO, 1, pX, pY, pZ);
+			}
 			case BLACK_MARKET_POINT:
+			{
+				if (gPropertyCoords[propertyId][i][Pickup])
 				{
-					if (gPropertyCoords[propertyId][i][Pickup])
-					{
-						DestroyPickup(gPropertyCoords[propertyId][i][Pickup]);
-					}
-
-					gPropertyCoords[propertyId][i][Pickup] = EnsurePickupCreated(PICKUP_SKULL, 1, pX, pY, pZ);
+					DestroyPickup(gPropertyCoords[propertyId][i][Pickup]);
 				}
+
+				gPropertyCoords[propertyId][i][Pickup] = EnsurePickupCreated(PICKUP_SKULL, 1, pX, pY, pZ);
+			}
 			case SHIRT_POINT:
+			{
+				if (gPropertyCoords[propertyId][i][Pickup])
 				{
-					if (gPropertyCoords[propertyId][i][Pickup])
-					{
-						DestroyPickup(gPropertyCoords[propertyId][i][Pickup]);
-					}
-
-					gPropertyCoords[propertyId][i][Pickup] = EnsurePickupCreated(PICKUP_SHIRT, 1, pX, pY, pZ);
+					DestroyPickup(gPropertyCoords[propertyId][i][Pickup]);
 				}
+
+				gPropertyCoords[propertyId][i][Pickup] = EnsurePickupCreated(PICKUP_SHIRT, 1, pX, pY, pZ);
+			}
 			case EXIT_POINT:
+			{
+				if (gPropertyCoords[propertyId][i][Pickup])
 				{
-					if (gPropertyCoords[propertyId][i][Pickup])
-					{
-						DestroyPickup(gPropertyCoords[propertyId][i][Pickup]);
-					}
-
-					gPropertyCoords[propertyId][i][Pickup] = EnsurePickupCreated(PICKUP_ARROW, 1, pX, pY, pZ);
-					gPropertyCoords[propertyId][i][Secondary][CoordX] = sX;
-					gPropertyCoords[propertyId][i][Secondary][CoordY] = sY;
-					gPropertyCoords[propertyId][i][Secondary][CoordZ] = sZ;
-					gPropertyCoords[propertyId][i][Secondary][CoordR] = sR;
+					DestroyPickup(gPropertyCoords[propertyId][i][Pickup]);
 				}
+
+				gPropertyCoords[propertyId][i][Pickup] = EnsurePickupCreated(PICKUP_ARROW, 1, pX, pY, pZ);
+				gPropertyCoords[propertyId][i][Secondary][CoordX] = sX;
+				gPropertyCoords[propertyId][i][Secondary][CoordY] = sY;
+				gPropertyCoords[propertyId][i][Secondary][CoordZ] = sZ;
+				gPropertyCoords[propertyId][i][Secondary][CoordR] = sR;
+			}
 			case ENTRANCE_POINT:
+			{
+				if (gPropertyCoords[propertyId][i][Pickup])
 				{
-					if (gPropertyCoords[propertyId][i][Pickup])
-					{
-						DestroyPickup(gPropertyCoords[propertyId][i][Pickup]);
-					}
-
-					if (gProperties[propertyId][Occupied])
-						gPropertyCoords[propertyId][i][Pickup] = EnsurePickupCreated(PICKUP_ARROW, 1, pX, pY, pZ);
-
-					gPropertyCoords[propertyId][i][Primary][CoordX] = pX;
-					gPropertyCoords[propertyId][i][Primary][CoordY] = pY;
-					gPropertyCoords[propertyId][i][Primary][CoordZ] = pZ;
-					gPropertyCoords[propertyId][i][Primary][CoordR] = pR;
-
-					gPropertyCoords[propertyId][i][Secondary][CoordX] = sX;
-					gPropertyCoords[propertyId][i][Secondary][CoordY] = sY;
-					gPropertyCoords[propertyId][i][Secondary][CoordZ] = sZ;
-					gPropertyCoords[propertyId][i][Secondary][CoordR] = sR;
+					DestroyPickup(gPropertyCoords[propertyId][i][Pickup]);
 				}
-			case VEHICLE_POINT:
-				{
-					gPropertyCoords[propertyId][i][Primary][CoordX] = pX;
-					gPropertyCoords[propertyId][i][Primary][CoordY] = pY;
-					gPropertyCoords[propertyId][i][Primary][CoordZ] = pZ;
-					gPropertyCoords[propertyId][i][Primary][CoordR] = pR;
 
-					if (IsValidVehicle(gProperties[propertyId][Vehicle][ID]))
+				if (gProperties[propertyId][Occupied])
+					gPropertyCoords[propertyId][i][Pickup] = EnsurePickupCreated(PICKUP_ARROW, 1, pX, pY, pZ);
+
+				gPropertyCoords[propertyId][i][Primary][CoordX] = pX;
+				gPropertyCoords[propertyId][i][Primary][CoordY] = pY;
+				gPropertyCoords[propertyId][i][Primary][CoordZ] = pZ;
+				gPropertyCoords[propertyId][i][Primary][CoordR] = pR;
+
+				gPropertyCoords[propertyId][i][Secondary][CoordX] = sX;
+				gPropertyCoords[propertyId][i][Secondary][CoordY] = sY;
+				gPropertyCoords[propertyId][i][Secondary][CoordZ] = sZ;
+				gPropertyCoords[propertyId][i][Secondary][CoordR] = sR;
+			}
+			case VEHICLE_POINT:
+			{
+				gPropertyCoords[propertyId][i][Primary][CoordX] = pX;
+				gPropertyCoords[propertyId][i][Primary][CoordY] = pY;
+				gPropertyCoords[propertyId][i][Primary][CoordZ] = pZ;
+				gPropertyCoords[propertyId][i][Primary][CoordR] = pR;
+
+				if (IsValidVehicle(gProperties[propertyId][Vehicle][ID]))
+				{
+					DestroyVehicle(gProperties[propertyId][Vehicle][ID]);
+				}
+
+				if (gProperties[propertyId][Vehicle][Model] && gProperties[propertyId][Vehicle][Model] >= 400 && gProperties[propertyId][Vehicle][Model] <= 611)
+				{
+					gProperties[propertyId][Vehicle][ID] = CreateVehicle(gProperties[propertyId][Vehicle][Model], pX, pY, pZ, pR, gProperties[propertyId][Vehicle][Colours][0], gProperties[propertyId][Vehicle][Colours][1], -1);
+
+					// Lock property vehicles for everyone
+					SetVehicleParamsEx(gProperties[propertyId][Vehicle][ID], false, false, false, true, false, false, false);
+
+					for (new j = 0; j < 16; j++)
 					{
-						DestroyVehicle(gProperties[propertyId][Vehicle][ID]);
+						if (gProperties[propertyId][Vehicle][Components][j])
+							AddVehicleComponent(gProperties[propertyId][Vehicle][ID], _: gProperties[propertyId][Vehicle][Components][j]);
 					}
 
-					if (gProperties[propertyId][Vehicle][Model] && gProperties[propertyId][Vehicle][Model] >= 400 && gProperties[propertyId][Vehicle][Model] <= 611)
+					ChangeVehiclePaintjob(gProperties[propertyId][Vehicle][ID], gProperties[propertyId][Vehicle][Paintjob]);
+
+					// Lock the vehicle for everyone
+					SetVehicleParamsEx(gProperties[propertyId][Vehicle][ID], false, false, false, true, false, false, false);
+				}
+			}
+			case OFFER_POINT:
+			{
+				gPropertyCoords[propertyId][i][Primary][CoordX] = pX;
+				gPropertyCoords[propertyId][i][Primary][CoordY] = pY;
+				gPropertyCoords[propertyId][i][Primary][CoordZ] = pZ;
+				gPropertyCoords[propertyId][i][Primary][CoordR] = pR;
+
+				switch (gProperties[propertyId][Type])
+				{
+					case PROPERTY_TYPE_PERSONAL:
 					{
-						gProperties[propertyId][Vehicle][ID] = CreateVehicle(gProperties[propertyId][Vehicle][Model], pX, pY, pZ, pR, gProperties[propertyId][Vehicle][Colours][0], gProperties[propertyId][Vehicle][Colours][1], -1);
-
-						// Lock property vehicles for everyone
-						SetVehicleParamsEx(gProperties[propertyId][Vehicle][ID], false, false, false, true, false, false, false);
-
-						for (new j = 0; j < 16; j++)
+						if (gPropertyCoords[propertyId][i][Pickup])
 						{
-							if (gProperties[propertyId][Vehicle][Components][j])
-								AddVehicleComponent(gProperties[propertyId][Vehicle][ID], _: gProperties[propertyId][Vehicle][Components][j]);
+							DestroyPickup(gPropertyCoords[propertyId][i][Pickup]);
 						}
 
-						ChangeVehiclePaintjob(gProperties[propertyId][Vehicle][ID], gProperties[propertyId][Vehicle][Paintjob]);
-						
-						// Lock the vehicle for everyone
-						SetVehicleParamsEx(gProperties[propertyId][Vehicle][ID], false, false, false, true, false, false, false);
-					}
-				}
-			case OFFER_POINT:
-				{
-					gPropertyCoords[propertyId][i][Primary][CoordX] = pX;
-					gPropertyCoords[propertyId][i][Primary][CoordY] = pY;
-					gPropertyCoords[propertyId][i][Primary][CoordZ] = pZ;
-					gPropertyCoords[propertyId][i][Primary][CoordR] = pR;
+						if (!gProperties[propertyId][Occupied])
+						{
+							gPropertyCoords[propertyId][i][Pickup] = EnsurePickupCreated(PICKUP_HOUSE_GREEN, 1, pX, pY, pZ);
+						}
+						else
+						{
+							gPropertyCoords[propertyId][i][Pickup] = EnsurePickupCreated(PICKUP_HOUSE_RED, 1, pX, pY, pZ);
 
-					switch (gProperties[propertyId][Type])
+							new
+								playerName[MAX_PLAYER_NAME];
+							GetOwnerName(gProperties[propertyId][UserID], playerName);
+
+							if (strcmp(playerName, ""))
+							{
+								gPropertyCoords[propertyId][i][Text] = Create3DTextLabel("%s\n\n%s owns this property", COLOR_ORANGE, pX, pY, pZ, 15.0, -1, false, gProperties[propertyId][Label], playerName);
+							}
+						}
+					}
+					case PROPERTY_TYPE_COMMERCIAL:
 					{
-						case PROPERTY_TYPE_PERSONAL:
-							{
-								if (gPropertyCoords[propertyId][i][Pickup])
-								{
-									DestroyPickup(gPropertyCoords[propertyId][i][Pickup]);
-								}
+						if (gPropertyCoords[propertyId][i][Pickup])
+						{
+							DestroyPickup(gPropertyCoords[propertyId][i][Pickup]);
+						}
 
-								if (!gProperties[propertyId][Occupied])
-								{
-									gPropertyCoords[propertyId][i][Pickup] = EnsurePickupCreated(PICKUP_HOUSE_GREEN, 1, pX, pY, pZ);
-								}
-								else
-								{
-									gPropertyCoords[propertyId][i][Pickup] = EnsurePickupCreated(PICKUP_HOUSE_RED, 1, pX, pY, pZ);
+						gPropertyCoords[propertyId][i][Pickup] = EnsurePickupCreated(PICKUP_HOUSE_BLUE, 1, pX, pY, pZ);
 
-									new 
-										playerName[MAX_PLAYER_NAME];
-									GetOwnerName(gProperties[propertyId][UserID], playerName);
-
-									if (strcmp(playerName, ""))
-									{
-										gPropertyCoords[propertyId][i][Text] = Create3DTextLabel("%s\n\n%s owns this property", COLOR_ORANGE, pX, pY, pZ, 15.0, -1, false, gProperties[propertyId][Label], playerName);
-									}
-								}
-							}
-						case PROPERTY_TYPE_COMMERCIAL:
-							{
-								if (gPropertyCoords[propertyId][i][Pickup])
-								{
-									DestroyPickup(gPropertyCoords[propertyId][i][Pickup]);
-								}
-
-								gPropertyCoords[propertyId][i][Pickup] = EnsurePickupCreated(PICKUP_HOUSE_BLUE, 1, pX, pY, pZ);
-
-								RedrawCommercialPropertyLabel(propertyId, i);
-							}
-						default:
-							{}
+						RedrawCommercialPropertyLabel(propertyId, i);
 					}
+					default:
+					{}
 				}
+			}
 			default:
-				{}
+			{}
 		}
 
 		i++;
@@ -624,9 +624,9 @@ stock RedrawCommercialPropertyLabel(propertyId, coordIndex)
 	}
 
 	format(text, sizeof(text), "%s\n\nproperty is rented by %s",
-			gProperties[propertyId][Label],
-			playerName
-	      );
+		gProperties[propertyId][Label],
+		playerName
+	);
 
 	gPropertyLabelShowsLock[propertyId] = gProperties[propertyId][LockedUntilTime] && gettime() < gProperties[propertyId][LockedUntilTime];
 
@@ -642,14 +642,14 @@ stock RedrawCommercialPropertyLabel(propertyId, coordIndex)
 		UnixToDateTime(gProperties[propertyId][LockedUntilTime], year, month, day, hour, minute, second);
 
 		format(text, sizeof(text), "%s\n\nlocked until %02d/%02d/%4d %02d:%02d:%02d UTC",
-				text,
-				day,
-				month,
-				year,
-				hour,
-				minute,
-				second
-		      );
+			text,
+			day,
+			month,
+			year,
+			hour,
+			minute,
+			second
+		);
 	}
 
 	if (gPropertyCoords[propertyId][coordIndex][Text])
@@ -658,10 +658,10 @@ stock RedrawCommercialPropertyLabel(propertyId, coordIndex)
 	}
 
 	gPropertyCoords[propertyId][coordIndex][Text] = Create3DTextLabel(text, COLOR_ORANGE,
-			gPropertyCoords[propertyId][coordIndex][Primary][CoordX],
-			gPropertyCoords[propertyId][coordIndex][Primary][CoordY],
-			gPropertyCoords[propertyId][coordIndex][Primary][CoordZ],
-			15.0, -1, false
+		gPropertyCoords[propertyId][coordIndex][Primary][CoordX],
+		gPropertyCoords[propertyId][coordIndex][Primary][CoordY],
+		gPropertyCoords[propertyId][coordIndex][Primary][CoordZ],
+		15.0, -1, false
 	);
 
 	return 1;
@@ -706,16 +706,16 @@ public RefreshCommercialPropertyLabels()
 
 stock GetOwnerName(userId, playerName[MAX_PLAYER_NAME])
 {
-	new 
+	new
 		query[256];
 
-	format(query, sizeof(query), "SELECT nickname FROM users WHERE id = %d", 
-			userId
-	      );
+	format(query, sizeof(query), "SELECT nickname FROM users WHERE id = %d",
+		userId
+	);
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		printf("Database error: cannot fetch user nickname (userID: %d)!", userId);
 		print(query);
@@ -732,17 +732,17 @@ stock GetOwnerName(userId, playerName[MAX_PLAYER_NAME])
 
 stock LoadPlayerProperties(playerid)
 {
-	new 
+	new
 		query[256];
 
-	format(query, sizeof(query), "SELECT id FROM properties WHERE user_id = %d AND occupied = 1 AND type = %d", 
-			gPlayers[playerid][OrmID],
-			_: PROPERTY_TYPE_PERSONAL
-	      );
+	format(query, sizeof(query), "SELECT id FROM properties WHERE user_id = %d AND occupied = 1 AND type = %d",
+		gPlayers[playerid][OrmID],
+		_: PROPERTY_TYPE_PERSONAL
+	);
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		printf("Database error: cannot list player's properties (ID: %d)!", playerid);
 		print(query);
@@ -830,7 +830,7 @@ stock SaveRealEstateData()
 
 	for (new i = 0; i < sizeof(gProperties); i++)
 	{
-		new 
+		new
 			vehicle_id = 0;
 
 		if (!gProperties[i][ID])
@@ -842,7 +842,7 @@ stock SaveRealEstateData()
 		{
 			vehicle_id = gProperties[i][ID];
 
-			new 
+			new
 				componentsString[128];
 
 			for (new j = 0; j < 16; j++)
@@ -857,17 +857,17 @@ stock SaveRealEstateData()
 			}
 
 			format(query, sizeof(query), "INSERT INTO vehicles (id, model, color1, color2, components, paintjob) VALUES (%d, %d, %d, %d, \"%s\", %d) ON CONFLICT(id) DO UPDATE SET model = excluded.model, color1 = excluded.color1, color2 = excluded.color2, components = excluded.components, paintjob = excluded.paintjob",
-					gProperties[i][ID],
-					gProperties[i][Vehicle][Model],
-					gProperties[i][Vehicle][Colours][0],
-					gProperties[i][Vehicle][Colours][1],
-					componentsString,
-					gProperties[i][Vehicle][Paintjob]
-			      );
+				gProperties[i][ID],
+				gProperties[i][Vehicle][Model],
+				gProperties[i][Vehicle][Colours][0],
+				gProperties[i][Vehicle][Colours][1],
+				componentsString,
+				gProperties[i][Vehicle][Paintjob]
+			);
 
-			new 
+			new
 				DBResult: result_vehicle = DB_ExecuteQuery(gDbConnectionHandle, query);
-			if (!result_vehicle) 
+			if (!result_vehicle)
 			{
 				printf("Database error: cannot write property data (vehicle, ID: %d)!", gProperties[i][ID]);
 				print(query);
@@ -877,18 +877,18 @@ stock SaveRealEstateData()
 		}
 
 		format(query, sizeof(query), "INSERT INTO properties (id,type,user_id,vehicle_id,name,cost,occupied,custom_interior,locked_until_timestamp) VALUES (%d, %d, %d, %d, '%q', %d, %d, %d, %d) ON CONFLICT(id) DO UPDATE SET type = excluded.type, occupied = excluded.occupied, user_id = excluded.user_id, custom_interior = excluded.custom_interior, vehicle_id = excluded.vehicle_id, locked_until_timestamp = excluded.locked_until_timestamp",
-				gProperties[i][ID],
-				_: gProperties[i][Type],
-				gProperties[i][UserID],
-				vehicle_id,
-				gProperties[i][Label],
-				gProperties[i][Cost],
-				gProperties[i][Occupied],
-				gProperties[i][CustomInterior],
-				gProperties[i][LockedUntilTime]
-		      );
+			gProperties[i][ID],
+			_: gProperties[i][Type],
+			gProperties[i][UserID],
+			vehicle_id,
+			gProperties[i][Label],
+			gProperties[i][Cost],
+			gProperties[i][Occupied],
+			gProperties[i][CustomInterior],
+			gProperties[i][LockedUntilTime]
+		);
 
-		new 
+		new
 			DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
 		if (!result)
 		{
@@ -903,21 +903,21 @@ stock SaveRealEstateData()
 		//
 
 		format(query, sizeof(query), "INSERT INTO drugz (owner_type, owner_id, cocaine, heroin, meth, fent, zaza, tobacco, pcp, paper, lighter, joint) VALUES (%d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d) ON CONFLICT(owner_id) DO UPDATE SET cocaine = excluded.cocaine, heroin = excluded.heroin, meth = excluded.meth, fent = excluded.fent, zaza = excluded.zaza, tobacco = excluded.tobacco, pcp = excluded.pcp, paper = excluded.paper, lighter = excluded.lighter, joint = excluded.joint",
-				2,
-				gProperties[i][ID],
-				gProperties[i][Drugs][COCAINE],
-				gProperties[i][Drugs][HEROIN],
-				gProperties[i][Drugs][METH],
-				gProperties[i][Drugs][FENT],
-				gProperties[i][Drugs][ZAZA],
-				gProperties[i][Drugs][TOBACCO],
-				gProperties[i][Drugs][PCP],
-				gProperties[i][Drugs][PAPER],
-				gProperties[i][Drugs][LIGHTER],
-				gProperties[i][Drugs][JOINT]
-		      );
+			2,
+			gProperties[i][ID],
+			gProperties[i][Drugs][COCAINE],
+			gProperties[i][Drugs][HEROIN],
+			gProperties[i][Drugs][METH],
+			gProperties[i][Drugs][FENT],
+			gProperties[i][Drugs][ZAZA],
+			gProperties[i][Drugs][TOBACCO],
+			gProperties[i][Drugs][PCP],
+			gProperties[i][Drugs][PAPER],
+			gProperties[i][Drugs][LIGHTER],
+			gProperties[i][Drugs][JOINT]
+		);
 
-		new 
+		new
 			DBResult: result_drugz = DB_ExecuteQuery(gDbConnectionHandle, query);
 		if (!result_drugz)
 		{
@@ -938,10 +938,10 @@ stock SaveRealEstateData()
 
 stock ExtractIntsFromString(const input[], ints[16])
 {
-	new 
-		i = 0, 
-		token1[128], 
-		token2[128], 
+	new
+		i = 0,
+		token1[128],
+		token2[128],
 		toSplit[128];
 
 	strcopy(toSplit, input);
@@ -959,15 +959,15 @@ stock ExtractIntsFromString(const input[], ints[16])
 
 stock LoadRealEstateData()
 {
-	new 
-		i = 0, 
+	new
+		i = 0,
 		query[512];
 
 	format(query, sizeof(query), "SELECT id,type,user_id,vehicle_id,name,cost,occupied,custom_interior,locked_until_timestamp FROM properties");
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		print("Database error: cannot fetch property data!");
 		return 0;
@@ -975,7 +975,7 @@ stock LoadRealEstateData()
 
 	do
 	{
-		new 
+		new
 			name[64];
 
 		gProperties[i][ID] = DB_GetFieldIntByName(result, "id");
@@ -994,12 +994,12 @@ stock LoadRealEstateData()
 		//  Vehicle props extraction
 		//
 
-		new 
+		new
 			vehicle_id;
 
 		vehicle_id = DB_GetFieldIntByName(result, "vehicle_id");
 
-		if (!vehicle_id) 
+		if (!vehicle_id)
 		{
 			i++;
 			continue;
@@ -1007,9 +1007,9 @@ stock LoadRealEstateData()
 
 		format(query, sizeof(query), "SELECT model,color1,color2,components,paintjob FROM vehicles WHERE id = %d", vehicle_id);
 
-		new 
+		new
 			DBResult: result_vehicle = DB_ExecuteQuery(gDbConnectionHandle, query);
-		if (!result_vehicle) 
+		if (!result_vehicle)
 		{
 			print("Database error: cannot fetch property data (vehicle)!");
 
@@ -1017,8 +1017,8 @@ stock LoadRealEstateData()
 			continue;
 		}
 
-		new 
-			componentsString[256], 
+		new
+			componentsString[256],
 			CARMODTYPE: components[16];
 
 		DB_GetFieldString(result_vehicle, FIELD_VEHICLE_COMPONENTS, componentsString, sizeof(componentsString));
@@ -1040,20 +1040,20 @@ stock LoadRealEstateData()
 		gProperties[i][Skins] = {0, 0, 0, 0, 0};
 
 		format(query, sizeof(query), "SELECT skin_id FROM property_skins WHERE property_id = %d ORDER BY id ASC LIMIT 5",
-				gProperties[i][ID]
-		      );
+			gProperties[i][ID]
+		);
 
-		new 
+		new
 			DBResult: result_skins = DB_ExecuteQuery(gDbConnectionHandle, query);
-		if (!result_skins) 
+		if (!result_skins)
 		{
 			print("Database error: cannot fetch property skins!");
 		}
-		else 
+		else
 		{
 			if (DB_GetRowCount(result_skins))
 			{
-				new 
+				new
 					skin_no = 0;
 
 				do
@@ -1073,9 +1073,9 @@ stock LoadRealEstateData()
 
 		format(query, sizeof(query), "SELECT cocaine, heroin, meth, fent, zaza, tobacco, pcp, paper, lighter, joint FROM drugz WHERE owner_id = %d AND owner_type = 2", gProperties[i][ID]);
 
-		new 
+		new
 			DBResult: result_drugz = DB_ExecuteQuery(gDbConnectionHandle, query);
-		if (!result_drugz) 
+		if (!result_drugz)
 		{
 			print("Database error: cannot fetch property data (drugz)!");
 
@@ -1107,10 +1107,10 @@ stock LoadRealEstateData()
 
 stock ExtractCoordsFromString(const input[], Float: coords[Coords])
 {
-	new 
-		i = 0, 
-		token1[128], 
-		token2[128], 
+	new
+		i = 0,
+		token1[128],
+		token2[128],
 		toSplit[128];
 
 	strcopy(toSplit, input);
@@ -1140,9 +1140,9 @@ stock SpawnPropertyInterior(playerid, arrayID)
 
 	gPlayerInteriors[playerid][PropertyArrayID] = arrayID;
 
-	new 
-		Float: X, 
-		Float: Y, 
+	new
+		Float: X,
+		Float: Y,
 		Float: Z;
 
 	GetPlayerPos(playerid, X, Y, Z);
@@ -1152,7 +1152,7 @@ stock SpawnPropertyInterior(playerid, arrayID)
 	// The very room object.
 	gPlayerInteriors[playerid][Objects][0] = CreatePlayerObject(playerid, 14859, Float:X, Float:Y, Float:Z, 0.0, 0.0, 0.0, 0.0);
 
-	new 
+	new
 		pickupIds[4] = {PICKUP_SHIRT, PICKUP_HEART, PICKUP_PILL, PICKUP_ARROW},
 		Float: pickupCoords[4][3];
 
@@ -1306,7 +1306,7 @@ stock GetPlayerCommercialShare(playerid)
 
 stock RentProperty(playerid, propertyID)
 {
-	new 
+	new
 		arrayid = GetPropertyArrayIDfromID(propertyID);
 
 	// Only commercial properties are rentable, personal ones go through the slot-limited purchase.
@@ -1327,7 +1327,7 @@ stock RentProperty(playerid, propertyID)
 
 	if (gProperties[arrayid][LockedUntilTime])
 	{
-		new 
+		new
 			timestamp = gettime();
 
 		if (timestamp < gProperties[arrayid][LockedUntilTime])
@@ -1336,18 +1336,18 @@ stock RentProperty(playerid, propertyID)
 		}
 	}
 
-	// 
+	//
 	//  Proceed
 	//
 
-	new 
+	new
 		query[256];
 	format(query, sizeof(query), "UPDATE properties SET user_id = %d, occupied = 1 WHERE id = %d",
-			gPlayers[playerid][OrmID],
-			propertyID
-	      );
+		gPlayers[playerid][OrmID],
+		propertyID
+	);
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
 	if (!result)
 	{
@@ -1359,7 +1359,7 @@ stock RentProperty(playerid, propertyID)
 
 	DB_FreeResultSet(result);
 
-	new 
+	new
 		exTenant = gProperties[arrayid][UserID];
 
 	gProperties[arrayid][Occupied] = true;
@@ -1393,8 +1393,8 @@ stock RentProperty(playerid, propertyID)
 
 stock BuyPlayerProperty(playerid, propertyID)
 {
-	new 
-		arrayID, 
+	new
+		arrayID,
 		freeSlot = -1;
 
 	arrayID = GetPropertyArrayIDfromID(propertyID);
@@ -1461,7 +1461,7 @@ stock BuyPlayerProperty(playerid, propertyID)
 			gPropertyCoords[arrayID][i][Pickup] = 0;
 			gPropertyCoords[arrayID][i][Pickup] = EnsurePickupCreated(PICKUP_HOUSE_RED, 1, gPropertyCoords[arrayID][i][Primary][CoordX], gPropertyCoords[arrayID][i][Primary][CoordY], gPropertyCoords[arrayID][i][Primary][CoordZ]);
 
-			new 
+			new
 				playerName[MAX_PLAYER_NAME];
 			GetOwnerName(gProperties[arrayID][UserID], playerName);
 
@@ -1497,7 +1497,7 @@ stock BuyPlayerProperty(playerid, propertyID)
 
 stock SellPlayerProperty(playerid, propertyID)
 {
-	new 
+	new
 		arrayID;
 
 	arrayID = GetPropertyArrayIDfromID(propertyID);
@@ -1598,8 +1598,8 @@ stock UpdatePropertyVehiclePaintjob(playerid, vehicleid, paintjobid)
 		return 0;
 	}
 
-	new 
-		arrayID, 
+	new
+		arrayID,
 		bool: modelMatch = false;
 
 	for (new i = 0; i < MAX_PLAYER_PROPERTIES; i++)
@@ -1637,15 +1637,15 @@ stock UpdatePropertyVehicle(playerid)
 		return 0;
 	}
 
-	new 
-		arrayID, 
+	new
+		arrayID,
 		bool: modelMatch = false, vehicleID;
 
 	vehicleID = GetPlayerVehicleID(playerid);
 
 	for (new i = 0; i < MAX_PLAYER_PROPERTIES; i++)
 	{
-		new 
+		new
 			propertyID = gPlayers[playerid][Properties][i];
 
 		if (!propertyID)
@@ -1672,9 +1672,9 @@ stock UpdatePropertyVehicle(playerid)
 		return 0;
 	}
 
-	new 
-		colour1, 
-		colour2, 
+	new
+		colour1,
+		colour2,
 		paintjobid;
 
 	GetVehicleColours(vehicleID, colour1, colour2);
@@ -1700,20 +1700,20 @@ stock UpdatePropertyVehicle(playerid)
 
 stock EditProperty(playerid)
 {
-	new 
+	new
 		propertyid = gPropertyEdit[playerid][ID];
 
 	if (!propertyid || propertyid < 10101)
 	{
 		SendClientMessageLocalized(playerid, I18N_REAL_INVALID_CODE);
 		return 0;
-	}	
+	}
 
-	new 
-		arrayid = GetPropertyArrayIDfromID(propertyid), 
+	new
+		arrayid = GetPropertyArrayIDfromID(propertyid),
 		bool: existingRecord = false;
 
-	if (arrayid >= 0) 
+	if (arrayid >= 0)
 	{
 		//gProperties[arrayid] = gPropertyEdit[playerid];
 		existingRecord = true;
@@ -1734,21 +1734,21 @@ stock EditProperty(playerid)
 		return SendClientMessageLocalized(playerid, I18N_REAL_PROPERTY_LIMIT_REACHED);
 	}
 
-	new 
+	new
 		query[2048];
 
 	format(query, sizeof(query), "INSERT INTO properties (id, type, user_id, name, cost, occupied, custom_interior, locked_until_timestamp) VALUES (%d, %d, %d, '%q', %d, %d, %d, %d) ON CONFLICT(id) DO UPDATE SET user_id = excluded.user_id, name = excluded.name, cost = excluded.cost, occupied = excluded.occupied, custom_interior = excluded.custom_interior, locked_until_timestamp = excluded.locked_until_timestamp",
-			gPropertyEdit[playerid][ID],
-			_: gPropertyEdit[playerid][Type],
-			gPropertyEdit[playerid][UserID],
-			gPropertyEdit[playerid][Label],
-			gPropertyEdit[playerid][Cost],
-			gPropertyEdit[playerid][Occupied],
-			gPropertyEdit[playerid][CustomInterior],
-			gPropertyEdit[playerid][LockedUntilTime]
-	      );
+		gPropertyEdit[playerid][ID],
+		_: gPropertyEdit[playerid][Type],
+		gPropertyEdit[playerid][UserID],
+		gPropertyEdit[playerid][Label],
+		gPropertyEdit[playerid][Cost],
+		gPropertyEdit[playerid][Occupied],
+		gPropertyEdit[playerid][CustomInterior],
+		gPropertyEdit[playerid][LockedUntilTime]
+	);
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
 	if (!result)
 	{
@@ -1764,13 +1764,13 @@ stock EditProperty(playerid)
 	if (!existingRecord && gPropertyEdit[playerid][CoordsSpawn][CoordX] != 0.0 && gPropertyEdit[playerid][CoordsSpawn][CoordY] != 0.0)
 	{
 		format(query, sizeof(query), "INSERT INTO property_coords (property_id, type, primary_x, primary_y, primary_z, primary_rot) VALUES (%d, %d, %.2f, %.2f, %.2f, %.2f)",
-				gPropertyEdit[playerid][ID],
-				_: SPAWN_POINT,
-				gPropertyEdit[playerid][CoordsSpawn][CoordX],
-				gPropertyEdit[playerid][CoordsSpawn][CoordY],
-				gPropertyEdit[playerid][CoordsSpawn][CoordZ],
-				0.0
-		      );
+			gPropertyEdit[playerid][ID],
+			_: SPAWN_POINT,
+			gPropertyEdit[playerid][CoordsSpawn][CoordX],
+			gPropertyEdit[playerid][CoordsSpawn][CoordY],
+			gPropertyEdit[playerid][CoordsSpawn][CoordZ],
+			0.0
+		);
 
 		result = DB_ExecuteQuery(gDbConnectionHandle, query);
 		if (!result)
@@ -1788,13 +1788,13 @@ stock EditProperty(playerid)
 	if (!existingRecord && gPropertyEdit[playerid][CoordsEntrance][CoordX] != 0.0 && gPropertyEdit[playerid][CoordsEntrance][CoordY] != 0.0)
 	{
 		format(query, sizeof(query), "INSERT INTO property_coords (property_id, type, primary_x, primary_y, primary_z, primary_rot) VALUES (%d, %d, %.2f, %.2f, %.2f, %.2f)",
-				gPropertyEdit[playerid][ID],
-				_: ENTRANCE_POINT,
-				gPropertyEdit[playerid][CoordsEntrance][CoordX],
-				gPropertyEdit[playerid][CoordsEntrance][CoordY],
-				gPropertyEdit[playerid][CoordsEntrance][CoordZ],
-				0.0
-		      );
+			gPropertyEdit[playerid][ID],
+			_: ENTRANCE_POINT,
+			gPropertyEdit[playerid][CoordsEntrance][CoordX],
+			gPropertyEdit[playerid][CoordsEntrance][CoordY],
+			gPropertyEdit[playerid][CoordsEntrance][CoordZ],
+			0.0
+		);
 
 		result = DB_ExecuteQuery(gDbConnectionHandle, query);
 		if (!result)
@@ -1812,13 +1812,13 @@ stock EditProperty(playerid)
 	if (!existingRecord && gPropertyEdit[playerid][CoordsOffer][CoordX] != 0.0 && gPropertyEdit[playerid][CoordsOffer][CoordY] != 0.0)
 	{
 		format(query, sizeof(query), "INSERT INTO property_coords (property_id, type, primary_x, primary_y, primary_z, primary_rot) VALUES (%d, %d, %.2f, %.2f, %.2f, %.2f)",
-				gPropertyEdit[playerid][ID],
-				_: OFFER_POINT,
-				gPropertyEdit[playerid][CoordsOffer][CoordX],
-				gPropertyEdit[playerid][CoordsOffer][CoordY],
-				gPropertyEdit[playerid][CoordsOffer][CoordZ],
-				0.0
-		      );
+			gPropertyEdit[playerid][ID],
+			_: OFFER_POINT,
+			gPropertyEdit[playerid][CoordsOffer][CoordX],
+			gPropertyEdit[playerid][CoordsOffer][CoordY],
+			gPropertyEdit[playerid][CoordsOffer][CoordZ],
+			0.0
+		);
 
 		result = DB_ExecuteQuery(gDbConnectionHandle, query);
 		if (!result)
@@ -1836,13 +1836,13 @@ stock EditProperty(playerid)
 	if (!existingRecord && gPropertyEdit[playerid][CoordsMoney][CoordX] != 0.0 && gPropertyEdit[playerid][CoordsMoney][CoordY] != 0.0)
 	{
 		format(query, sizeof(query), "INSERT INTO property_coords (property_id, type, primary_x, primary_y, primary_z, primary_rot) VALUES (%d, %d, %.2f, %.2f, %.2f, %.2f)",
-				gPropertyEdit[playerid][ID],
-				_: MONEY_POINT,
-				gPropertyEdit[playerid][CoordsMoney][CoordX],
-				gPropertyEdit[playerid][CoordsMoney][CoordY],
-				gPropertyEdit[playerid][CoordsMoney][CoordZ],
-				0.0
-		      );
+			gPropertyEdit[playerid][ID],
+			_: MONEY_POINT,
+			gPropertyEdit[playerid][CoordsMoney][CoordX],
+			gPropertyEdit[playerid][CoordsMoney][CoordY],
+			gPropertyEdit[playerid][CoordsMoney][CoordZ],
+			0.0
+		);
 
 		result = DB_ExecuteQuery(gDbConnectionHandle, query);
 		if (!result)
@@ -1860,13 +1860,13 @@ stock EditProperty(playerid)
 	if (!existingRecord && gPropertyEdit[playerid][CustomInterior] && gPropertyEdit[playerid][CoordsShirt][CoordX] != 0.0 && gPropertyEdit[playerid][CoordsShirt][CoordY] != 0.0)
 	{
 		format(query, sizeof(query), "INSERT INTO property_coords (property_id, type, primary_x, primary_y, primary_z, primary_rot) VALUES (%d, %d, %.2f, %.2f, %.2f, %.2f)",
-				gPropertyEdit[playerid][ID],
-				_: SHIRT_POINT,
-				gPropertyEdit[playerid][CoordsShirt][CoordX],
-				gPropertyEdit[playerid][CoordsShirt][CoordY],
-				gPropertyEdit[playerid][CoordsShirt][CoordZ],
-				0.0
-		      );
+			gPropertyEdit[playerid][ID],
+			_: SHIRT_POINT,
+			gPropertyEdit[playerid][CoordsShirt][CoordX],
+			gPropertyEdit[playerid][CoordsShirt][CoordY],
+			gPropertyEdit[playerid][CoordsShirt][CoordZ],
+			0.0
+		);
 
 		result = DB_ExecuteQuery(gDbConnectionHandle, query);
 		if (!result)
@@ -1884,13 +1884,13 @@ stock EditProperty(playerid)
 	if (!existingRecord && gPropertyEdit[playerid][CoordsVehicle][CoordX] != 0.0 && gPropertyEdit[playerid][CoordsVehicle][CoordY] != 0.0)
 	{
 		format(query, sizeof(query), "INSERT INTO property_coords (property_id, type, primary_x, primary_y, primary_z, primary_rot) VALUES (%d, %d, %.2f, %.2f, %.2f, %.2f)",
-				gPropertyEdit[playerid][ID],
-				_: VEHICLE_POINT,
-				gPropertyEdit[playerid][CoordsVehicle][CoordX],
-				gPropertyEdit[playerid][CoordsVehicle][CoordY],
-				gPropertyEdit[playerid][CoordsVehicle][CoordZ],
-				gPropertyEdit[playerid][CoordsVehicle][CoordR]
-		      );
+			gPropertyEdit[playerid][ID],
+			_: VEHICLE_POINT,
+			gPropertyEdit[playerid][CoordsVehicle][CoordX],
+			gPropertyEdit[playerid][CoordsVehicle][CoordY],
+			gPropertyEdit[playerid][CoordsVehicle][CoordZ],
+			gPropertyEdit[playerid][CoordsVehicle][CoordR]
+		);
 
 		result = DB_ExecuteQuery(gDbConnectionHandle, query);
 		if (!result)
@@ -1913,7 +1913,7 @@ stock EditProperty(playerid)
 	if (existingRecord)
 	{
 		gProperties[arrayid] = gPropertyEdit[playerid];
-	} 
+	}
 	else
 	{
 		gProperties[propertyPoolSize] = gPropertyEdit[playerid];
@@ -1929,7 +1929,7 @@ stock EditProperty(playerid)
 
 stock CheckRealEstatePickup(playerid, pickupid)
 {
-	new 
+	new
 		stringToPrint[512];
 
 	for (new i = 0; i < MAX_PROPERTIES; i++)
@@ -1950,162 +1950,162 @@ stock CheckRealEstatePickup(playerid, pickupid)
 			switch (gPropertyCoords[i][j][PickupType])
 			{
 				case INFO_POINT:
-					{
-						//
-						return 1;
-					}
+				{
+					//
+					return 1;
+				}
 				case HEALTH_POINT:
-					{
-						SetPlayerHealth(playerid, 100.0);
-						SetPlayerArmour(playerid, 100.0);
+				{
+					SetPlayerHealth(playerid, 100.0);
+					SetPlayerArmour(playerid, 100.0);
 
-						return SendClientMessageLocalized(playerid, I18N_PLAYER_HP_SET);
-					}
+					return SendClientMessageLocalized(playerid, I18N_PLAYER_HP_SET);
+				}
 				case DRUGZ_POINT:
+				{
+					if (GetPlayerDialogID(playerid) != INVALID_DIALOG_ID)
 					{
-						if (GetPlayerDialogID(playerid) != INVALID_DIALOG_ID)
-						{
-							break;
-						}
-
-						return ShowPlayerDrugzDialog(playerid);
+						break;
 					}
+
+					return ShowPlayerDrugzDialog(playerid);
+				}
 				case SHIRT_POINT:
+				{
+					if (GetPlayerDialogID(playerid) != INVALID_DIALOG_ID)
 					{
-						if (GetPlayerDialogID(playerid) != INVALID_DIALOG_ID)
-						{
-							break;
-						}
-
-						return ShowPropertySkinMainDialog(playerid, gProperties[i][ID]);
+						break;
 					}
+
+					return ShowPropertySkinMainDialog(playerid, gProperties[i][ID]);
+				}
 				case BLACK_MARKET_POINT:
+				{
+					if (GetPlayerDialogID(playerid) != INVALID_DIALOG_ID)
 					{
-						if (GetPlayerDialogID(playerid) != INVALID_DIALOG_ID)
-						{
-							break;
-						}
-
-						return ShowBlackMarketMainDialog(playerid);
+						break;
 					}
+
+					return ShowBlackMarketMainDialog(playerid);
+				}
 				case EXIT_POINT:
+				{
+					gPlayers[playerid][InsideProperty] = false;
+
+					// Make the player exit the property interior, which is then destroyed
+					SetPlayerPos(playerid, gPropertyCoords[i][j][Secondary][CoordX], gPropertyCoords[i][j][Secondary][CoordY], gPropertyCoords[i][j][Secondary][CoordZ]);
+
+					if (!gProperties[i][CustomInterior])
 					{
-						gPlayers[playerid][InsideProperty] = false;
-
-						// Make the player exit the property interior, which is then destroyed
-						SetPlayerPos(playerid, gPropertyCoords[i][j][Secondary][CoordX], gPropertyCoords[i][j][Secondary][CoordY], gPropertyCoords[i][j][Secondary][CoordZ]);
-
-						if (!gProperties[i][CustomInterior])
-						{
-							DestroyPropertyInterior(playerid);
-						}
-
-						return 1;
+						DestroyPropertyInterior(playerid);
 					}
+
+					return 1;
+				}
 				case ENTRANCE_POINT:
+				{
+					if (!IsPlayerOwnerOfArrayID(playerid, i))
 					{
-						if (!IsPlayerOwnerOfArrayID(playerid, i))
-						{
-							return SendClientMessageLocalized(playerid, I18N_REAL_PRIVATE_PROPERTY_ENTRANCE_BLOCK);
-						}
-
-						// Spawn the room.
-						if (!gProperties[i][CustomInterior])
-						{
-							SpawnPropertyInterior(playerid, i);
-						}
-						else 
-						{
-							gPlayers[playerid][InsideProperty] = true;
-							gPlayerInteriors[playerid][PropertyArrayID] = i;
-							SetPlayerPos(playerid, gPropertyCoords[i][j][Secondary][CoordX], gPropertyCoords[i][j][Secondary][CoordY], gPropertyCoords[i][j][Secondary][CoordZ]);
-						}
-
-						return 1;
+						return SendClientMessageLocalized(playerid, I18N_REAL_PRIVATE_PROPERTY_ENTRANCE_BLOCK);
 					}
+
+					// Spawn the room.
+					if (!gProperties[i][CustomInterior])
+					{
+						SpawnPropertyInterior(playerid, i);
+					}
+					else
+					{
+						gPlayers[playerid][InsideProperty] = true;
+						gPlayerInteriors[playerid][PropertyArrayID] = i;
+						SetPlayerPos(playerid, gPropertyCoords[i][j][Secondary][CoordX], gPropertyCoords[i][j][Secondary][CoordY], gPropertyCoords[i][j][Secondary][CoordZ]);
+					}
+
+					return 1;
+				}
 				case OFFER_POINT:
+				{
+					if (GetPlayerDialogID(playerid) != INVALID_DIALOG_ID)
 					{
-						if (GetPlayerDialogID(playerid) != INVALID_DIALOG_ID)
-						{
-							return 0;
-						}
-
-						switch (gProperties[i][Type])
-						{
-							case PROPERTY_TYPE_PERSONAL:
-								{
-									if (!gProperties[i][Occupied])
-									{
-										GetLocalizedString(playerid, I18N_REAL_PROPERTY_FOR_SELL_FMT, stringToPrint, sizeof(stringToPrint));
-										format(stringToPrint, sizeof(stringToPrint), stringToPrint, 
-												gProperties[i][Label], 
-												gProperties[i][Cost], 
-												float(gProperties[i][Cost]) / 1000000, 
-												gProperties[i][ID]
-											);
-										return ShowPlayerDialog(playerid, DIALOG_PROPERTY_BUY, DIALOG_STYLE_INPUT, "Real Estate", stringToPrint, "Buy", "Cancel");
-									}
-
-									if (!IsPlayerOwnerOfArrayID(playerid, i))
-									{
-										return SendClientMessageLocalized(playerid, I18N_REAL_PROPERTY_ALREADY_SOLD);
-									}
-
-									GetLocalizedString(playerid, I18N_REAL_PROPERTY_FOR_SELL_OWNED_FMT, stringToPrint, sizeof(stringToPrint));
-									format(stringToPrint, sizeof(stringToPrint), stringToPrint,
-											gProperties[i][Label], 
-											gProperties[i][Cost], 
-											float(gProperties[i][Cost]) / 1000000, 
-											gProperties[i][ID]
-										);
-
-									return ShowPlayerDialog(playerid, DIALOG_PROPERTY_SELL, DIALOG_STYLE_INPUT, "Real Estate", stringToPrint, "Sell", "Cancel");
-								}
-							case PROPERTY_TYPE_COMMERCIAL:
-								{
-									if (!gProperties[i][Occupied])
-									{
-										GetLocalizedString(playerid, I18N_REAL_PROPERTY_FOR_RENT_FMT, stringToPrint, sizeof(stringToPrint));
-										format(stringToPrint, sizeof(stringToPrint), stringToPrint,
-												gProperties[i][Label], 
-												gProperties[i][Cost], 
-												float(gProperties[i][Cost]) / 1000000, 
-												gProperties[i][ID]
-											);
-
-										return ShowPlayerDialog(playerid, DIALOG_PROPERTY_RENT, DIALOG_STYLE_INPUT, "Real Estate (Commercial)", stringToPrint, "Rent", "Cancel");
-									}
-
-									if (IsPlayerOwnerOfArrayID(playerid, i))
-									{
-										return SendClientMessageLocalized(playerid, I18N_REAL_ALREADY_RENTED_BY_PLAYER);
-									}
-
-									if (gProperties[i][LockedUntilTime] > gettime())
-									{
-										return SendClientMessageLocalized(playerid, I18N_REAL_STILL_LOCKED);
-									}
-
-									new 
-										playerName[MAX_PLAYER_NAME];
-									GetOwnerName(gProperties[i][UserID], playerName);
-
-									GetLocalizedString(playerid, I18N_REAL_PROPERTY_FOR_RENT_OWNED_FMT, stringToPrint, sizeof(stringToPrint));
-									format(stringToPrint, sizeof(stringToPrint), stringToPrint,
-											gProperties[i][Label], 
-											playerName, 
-											gProperties[i][Cost], 
-											float(gProperties[i][Cost]) / 1000000, 
-											gProperties[i][ID]
-										);
-
-									return ShowPlayerDialog(playerid, DIALOG_PROPERTY_RENT, DIALOG_STYLE_INPUT, "Real Estate (Commercial)", stringToPrint, "Rent", "Cancel");
-								}
-							default:
-								{}
-						}
-
+						return 0;
 					}
+
+					switch (gProperties[i][Type])
+					{
+						case PROPERTY_TYPE_PERSONAL:
+						{
+							if (!gProperties[i][Occupied])
+							{
+								GetLocalizedString(playerid, I18N_REAL_PROPERTY_FOR_SELL_FMT, stringToPrint, sizeof(stringToPrint));
+								format(stringToPrint, sizeof(stringToPrint), stringToPrint,
+									gProperties[i][Label],
+									gProperties[i][Cost],
+									float(gProperties[i][Cost]) / 1000000,
+									gProperties[i][ID]
+								);
+								return ShowPlayerDialog(playerid, DIALOG_PROPERTY_BUY, DIALOG_STYLE_INPUT, "Real Estate", stringToPrint, "Buy", "Cancel");
+							}
+
+							if (!IsPlayerOwnerOfArrayID(playerid, i))
+							{
+								return SendClientMessageLocalized(playerid, I18N_REAL_PROPERTY_ALREADY_SOLD);
+							}
+
+							GetLocalizedString(playerid, I18N_REAL_PROPERTY_FOR_SELL_OWNED_FMT, stringToPrint, sizeof(stringToPrint));
+							format(stringToPrint, sizeof(stringToPrint), stringToPrint,
+								gProperties[i][Label],
+								gProperties[i][Cost],
+								float(gProperties[i][Cost]) / 1000000,
+								gProperties[i][ID]
+							);
+
+							return ShowPlayerDialog(playerid, DIALOG_PROPERTY_SELL, DIALOG_STYLE_INPUT, "Real Estate", stringToPrint, "Sell", "Cancel");
+						}
+						case PROPERTY_TYPE_COMMERCIAL:
+						{
+							if (!gProperties[i][Occupied])
+							{
+								GetLocalizedString(playerid, I18N_REAL_PROPERTY_FOR_RENT_FMT, stringToPrint, sizeof(stringToPrint));
+								format(stringToPrint, sizeof(stringToPrint), stringToPrint,
+									gProperties[i][Label],
+									gProperties[i][Cost],
+									float(gProperties[i][Cost]) / 1000000,
+									gProperties[i][ID]
+								);
+
+								return ShowPlayerDialog(playerid, DIALOG_PROPERTY_RENT, DIALOG_STYLE_INPUT, "Real Estate (Commercial)", stringToPrint, "Rent", "Cancel");
+							}
+
+							if (IsPlayerOwnerOfArrayID(playerid, i))
+							{
+								return SendClientMessageLocalized(playerid, I18N_REAL_ALREADY_RENTED_BY_PLAYER);
+							}
+
+							if (gProperties[i][LockedUntilTime] > gettime())
+							{
+								return SendClientMessageLocalized(playerid, I18N_REAL_STILL_LOCKED);
+							}
+
+							new
+								playerName[MAX_PLAYER_NAME];
+							GetOwnerName(gProperties[i][UserID], playerName);
+
+							GetLocalizedString(playerid, I18N_REAL_PROPERTY_FOR_RENT_OWNED_FMT, stringToPrint, sizeof(stringToPrint));
+							format(stringToPrint, sizeof(stringToPrint), stringToPrint,
+								gProperties[i][Label],
+								playerName,
+								gProperties[i][Cost],
+								float(gProperties[i][Cost]) / 1000000,
+								gProperties[i][ID]
+							);
+
+							return ShowPlayerDialog(playerid, DIALOG_PROPERTY_RENT, DIALOG_STYLE_INPUT, "Real Estate (Commercial)", stringToPrint, "Rent", "Cancel");
+						}
+						default:
+						{}
+					}
+
+				}
 			}
 		}
 	}
@@ -2117,70 +2117,70 @@ stock CheckRealEstatePickup(playerid, pickupid)
 			continue;
 		}
 
-		switch (i) 
+		switch (i)
 		{
 			case PICKUP_TYPE_SHIRT:
+			{
+				if (GetPlayerDialogID(playerid) != INVALID_DIALOG_ID)
 				{
-					if (GetPlayerDialogID(playerid) != INVALID_DIALOG_ID)
-					{
-						break;
-					}
-
-					return ShowPropertySkinMainDialog(playerid, gProperties[ gPlayerInteriors[playerid][PropertyArrayID] ][ID]);
+					break;
 				}
+
+				return ShowPropertySkinMainDialog(playerid, gProperties[ gPlayerInteriors[playerid][PropertyArrayID] ][ID]);
+			}
 			case PICKUP_TYPE_HEALTH:
-				{
-					SetPlayerHealth(playerid, 100.0);
-					SetPlayerArmour(playerid, 100.0);
+			{
+				SetPlayerHealth(playerid, 100.0);
+				SetPlayerArmour(playerid, 100.0);
 
-					return SendClientMessageLocalized(playerid, I18N_PLAYER_HP_SET);
-				}
+				return SendClientMessageLocalized(playerid, I18N_PLAYER_HP_SET);
+			}
 			case PICKUP_TYPE_PILLS:
+			{
+				if (GetPlayerDialogID(playerid) != INVALID_DIALOG_ID)
 				{
-					if (GetPlayerDialogID(playerid) != INVALID_DIALOG_ID)
-					{
-						break;
-					}
-
-					return ShowPlayerDrugzDialog(playerid);
+					break;
 				}
+
+				return ShowPlayerDrugzDialog(playerid);
+			}
 			case PICKUP_TYPE_EXIT:
+			{
+				new
+					query[256];
+
+				format(query, sizeof(query), "SELECT primary_x,primary_y,primary_z FROM property_coords WHERE property_id = %d AND type = 1",
+					gProperties[ gPlayerInteriors[playerid][PropertyArrayID] ][ID]
+				);
+
+				new
+					DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
+				if (!result)
 				{
-					new 
-						query[256];
+					printf("Database error: cannot fetch spawn point (property ID: %d)!", gProperties[ gPlayerInteriors[playerid][PropertyArrayID] ]);
+					print(query);
 
-					format(query, sizeof(query), "SELECT primary_x,primary_y,primary_z FROM property_coords WHERE property_id = %d AND type = 1", 
-							gProperties[ gPlayerInteriors[playerid][PropertyArrayID] ][ID]
-					      );
-
-					new 
-						DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-					if (!result) 
-					{
-						printf("Database error: cannot fetch spawn point (property ID: %d)!", gProperties[ gPlayerInteriors[playerid][PropertyArrayID] ]);
-						print(query);
-
-						return 0;
-					}
-
-					new 
-						Float: pX = DB_GetFieldFloatByName(result, "primary_x"), 
-						Float: pY = DB_GetFieldFloatByName(result, "primary_y"),
-						Float: pZ = DB_GetFieldFloatByName(result, "primary_z");
-
-					DB_FreeResultSet(result);
-
-					SetPlayerPos(playerid, pX, pY, pZ);
-
-					DestroyPropertyInterior(playerid);
-					gPlayers[playerid][InsideProperty] = false;
-
-					return 1;
+					return 0;
 				}
+
+				new
+					Float: pX = DB_GetFieldFloatByName(result, "primary_x"),
+					Float: pY = DB_GetFieldFloatByName(result, "primary_y"),
+					Float: pZ = DB_GetFieldFloatByName(result, "primary_z");
+
+				DB_FreeResultSet(result);
+
+				SetPlayerPos(playerid, pX, pY, pZ);
+
+				DestroyPropertyInterior(playerid);
+				gPlayers[playerid][InsideProperty] = false;
+
+				return 1;
+			}
 			case PICKUP_TYPE_INFO:
-				{
-					return 1;
-				}
+			{
+				return 1;
+			}
 		}
 	}
 
@@ -2194,7 +2194,7 @@ stock RespawnPropertyVehicle(playerid, propertyid)
 		return 0;
 	}
 
-	new 
+	new
 		arrayid = GetPropertyArrayIDfromID(propertyid),
 		vehicleid = gProperties[arrayid][Vehicle][ID];
 
@@ -2204,7 +2204,7 @@ stock RespawnPropertyVehicle(playerid, propertyid)
 
 		// Lock the vehicle for everyone
 		SetVehicleParamsEx(vehicleid, false, false, false, true, false, false, false);
-		
+
 		SendClientMessageLocalized(playerid, I18N_REAL_ATTACHED_VEHICLE_RESPAWN_SET);
 	}
 
@@ -2230,7 +2230,7 @@ stock AttachVehicleToProperty(playerid, propertyid)
 			return SendClientMessageLocalized(playerid, I18N_REAL_NOT_DRIVING_VEHICLE);
 		}
 
-		new 
+		new
 			vehicleId = GetPlayerVehicleID(playerid),
 			modelId = GetVehicleModel(vehicleId);
 
@@ -2239,8 +2239,8 @@ stock AttachVehicleToProperty(playerid, propertyid)
 			return SendClientMessageLocalized(playerid, I18N_REAL_VEHICLE_MODEL_ALREADY_ATTACHED);
 		}
 
-		new 
-			vehiclePickupID = 0, 
+		new
+			vehiclePickupID = 0,
 			pickupFound = false;
 
 		for (new j = 0; j < MAX_PROPERTY_PICKUPS; j++)
@@ -2261,9 +2261,9 @@ stock AttachVehicleToProperty(playerid, propertyid)
 
 		gProperties[i][Vehicle][Model] = modelId;
 
-		new 
-			colour1, 
-			colour2, 
+		new
+			colour1,
+			colour2,
 			paintjob;
 
 		GetVehicleColours(vehicleId, colour1, colour2);
@@ -2282,16 +2282,16 @@ stock AttachVehicleToProperty(playerid, propertyid)
 			DestroyVehicle(gProperties[i][Vehicle][ID]);
 		}
 
-		new 
-			Float: pX, 
-			Float: pY, 
-			Float: pZ, 
+		new
+			Float: pX,
+			Float: pY,
+			Float: pZ,
 			Float: pR;
 
 		pX = gPropertyCoords[i][vehiclePickupID][Primary][CoordX],
-		pY = gPropertyCoords[i][vehiclePickupID][Primary][CoordY],
-		pZ = gPropertyCoords[i][vehiclePickupID][Primary][CoordZ],
-		pR = gPropertyCoords[i][vehiclePickupID][Primary][CoordR];
+			pY = gPropertyCoords[i][vehiclePickupID][Primary][CoordY],
+			pZ = gPropertyCoords[i][vehiclePickupID][Primary][CoordZ],
+			pR = gPropertyCoords[i][vehiclePickupID][Primary][CoordR];
 
 
 		gProperties[i][Vehicle][ID] = CreateVehicle(modelId, pX, pY, pZ, pR, colour1, colour2, -1);
@@ -2346,9 +2346,9 @@ stock SavePropertySkin(playerid)
 		return SendClientMessageLocalized(playerid, I18N_REAL_NOT_OWNED_BY_PLAYER);
 	}
 
-	new 
-		arrayid = gPlayerInteriors[playerid][PropertyArrayID], 
-		freeSlot = -1, 
+	new
+		arrayid = gPlayerInteriors[playerid][PropertyArrayID],
+		freeSlot = -1,
 		skin_model = GetPlayerSkin(playerid);
 
 	for (new i = 0; i < MAX_PROPERTY_SKINS; i++)
@@ -2372,14 +2372,14 @@ stock SavePropertySkin(playerid)
 		return SendClientMessageLocalized(playerid, I18N_REAL_SKIN_NO_FREE_SLOT);
 	}
 
-	new 
+	new
 		query[256];
 	format(query, sizeof(query), "INSERT INTO property_skins (property_id, skin_id) VALUES (%d, %d)",
-			gProperties[arrayid][ID],
-			skin_model
-	      );
+		gProperties[arrayid][ID],
+		skin_model
+	);
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
 	if (!result)
 	{
@@ -2400,7 +2400,7 @@ stock SelectPropertySkin(playerid, skinid)
 		return SendClientMessageLocalized(playerid, I18N_REAL_PLAYER_NOT_INSIDE);
 	}
 
-	new 
+	new
 		arrayid = gPlayerInteriors[playerid][PropertyArrayID];
 
 	if (!IsPlayerOwnerOfArrayID(playerid, arrayid))
@@ -2425,7 +2425,7 @@ stock DeletePropertySkin(playerid, skinid)
 		return SendClientMessageLocalized(playerid, I18N_REAL_PLAYER_NOT_INSIDE);
 	}
 
-	new 
+	new
 		arrayid = gPlayerInteriors[playerid][PropertyArrayID];
 
 	if (!IsPlayerOwnerOfArrayID(playerid, arrayid))
@@ -2438,14 +2438,14 @@ stock DeletePropertySkin(playerid, skinid)
 		return SendClientMessageLocalized(playerid, I18N_REAL_SKIN_FREE_SLOT);
 	}
 
-	new 
+	new
 		query[256];
 	format(query, sizeof(query), "DELETE FROM property_skins WHERE property_id = %d AND skin_id = %d",
-			gProperties[arrayid][ID],
-			gProperties[arrayid][Skins][skinid]
-	      );
+		gProperties[arrayid][ID],
+		gProperties[arrayid][Skins][skinid]
+	);
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
 	if (!result)
 	{
@@ -2468,34 +2468,34 @@ stock DeletePropertySkin(playerid, skinid)
 
 stock ShowPropertyEditDialogMain(playerid)
 {
-	new 
-		propertyid = gPropertyEdit[playerid][ID], 
-		stringToPrint[256], 
+	new
+		propertyid = gPropertyEdit[playerid][ID],
+		stringToPrint[256],
 		title[32];
 
 	format(title, sizeof(title), "Edit property ID: %d", propertyid);
 	format(stringToPrint, sizeof(stringToPrint), "%s%s%s%s%s%s%s%s%s%s%s%s",
-			"Name\n",
-			"Type\n",
-			"Cost in dollars\n",
-			"Spawn point coords\n",
-			"Entrance pickup coords\n",
-			"Offer pickup coords\n",
-			"Money pickup coords\n",
-			"Shirt pickup coords\n",
-			"Vehicle coords\n",
-			"Toggle Occupied state\n",
-			"Toggle Custom interior state\n",
-			"Save property"
-	      );
+		"Name\n",
+		"Type\n",
+		"Cost in dollars\n",
+		"Spawn point coords\n",
+		"Entrance pickup coords\n",
+		"Offer pickup coords\n",
+		"Money pickup coords\n",
+		"Shirt pickup coords\n",
+		"Vehicle coords\n",
+		"Toggle Occupied state\n",
+		"Toggle Custom interior state\n",
+		"Save property"
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_PROPERTY_EDIT_MAIN, DIALOG_STYLE_LIST, title, stringToPrint, "Select", "Cancel");
 }
 
 stock ShowPropertyEditDialogName(playerid)
 {
-	new 
-		propertyid = gPropertyEdit[playerid][ID], 
+	new
+		propertyid = gPropertyEdit[playerid][ID],
 		title[32];
 
 	format(title, sizeof(title), "Edit property ID: %d", propertyid);
@@ -2505,15 +2505,15 @@ stock ShowPropertyEditDialogName(playerid)
 
 stock ShowPropertyEditDialogType(playerid)
 {
-	new 
-		propertyid = gPropertyEdit[playerid][ID], 
-		stringToPrint[128], 
+	new
+		propertyid = gPropertyEdit[playerid][ID],
+		stringToPrint[128],
 		title[32];
 
 	format(stringToPrint, sizeof(stringToPrint), "%s%s",
-			"Personal Property\n",
-			"Commercial Property"
-	      );
+		"Personal Property\n",
+		"Commercial Property"
+	);
 
 	format(title, sizeof(title), "Edit property ID: %d", propertyid);
 
@@ -2522,8 +2522,8 @@ stock ShowPropertyEditDialogType(playerid)
 
 stock ShowPropertyEditDialogCost(playerid)
 {
-	new 
-		propertyid = gPropertyEdit[playerid][ID], 
+	new
+		propertyid = gPropertyEdit[playerid][ID],
 		title[32];
 
 	format(title, sizeof(title), "Edit property ID: %d", propertyid);
@@ -2533,13 +2533,13 @@ stock ShowPropertyEditDialogCost(playerid)
 
 stock ShowPlayerDrugzDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[512] = "Substance/stuff\tIn pockets\tAt home";
 
 	for (new i = 0; i < MAX_DRUG_TYPES; i++)
 	{
-		new 
-			partial[64], 
+		new
+			partial[64],
 			propertyID = gPlayerInteriors[playerid][PropertyArrayID];
 
 		format(partial, sizeof(partial), "\n%s\t%d\t%d", gDrugz[i][DrugName], gPlayers[playerid][Drugs][i], gProperties[propertyID][Drugs][i]);
@@ -2551,7 +2551,7 @@ stock ShowPlayerDrugzDialog(playerid)
 
 stock ShowPropertyOptionsDialog(playerid)
 {
-	new 
+	new
 		propertyName[64],
 		arrayID = GetPropertyArrayIDfromID(gPlayers[playerid][PropertyOwnedID]);
 
@@ -2569,7 +2569,7 @@ stock ShowPropertyOptionsDialog(playerid)
 
 stock ShowPropertyEditorListPerDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[3048] = "Property Name\tID";
 
 	for (new i = 0; i < MAX_PROPERTIES; i++)
@@ -2580,10 +2580,10 @@ stock ShowPropertyEditorListPerDialog(playerid)
 		}
 
 		format(stringToPrint, sizeof(stringToPrint), "%s\n%s\t%d",
-				stringToPrint,
-				gProperties[i][Label],
-				gProperties[i][ID]
-			);
+			stringToPrint,
+			gProperties[i][Label],
+			gProperties[i][ID]
+		);
 	}
 
 	return ShowPlayerDialog(playerid, DIALOG_PROPERTY_EDITOR_LIST_PER, DIALOG_STYLE_TABLIST_HEADERS, "Property Editor", stringToPrint, "Edit", "Cancel");
@@ -2591,7 +2591,7 @@ stock ShowPropertyEditorListPerDialog(playerid)
 
 stock ShowPropertyEditorListComDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[3048] = "Property Name\tID";
 
 	for (new i = 0; i < MAX_PROPERTIES; i++)
@@ -2602,10 +2602,10 @@ stock ShowPropertyEditorListComDialog(playerid)
 		}
 
 		format(stringToPrint, sizeof(stringToPrint), "%s\n%s\t%d",
-				stringToPrint,
-				gProperties[i][Label],
-				gProperties[i][ID]
-			);
+			stringToPrint,
+			gProperties[i][Label],
+			gProperties[i][ID]
+		);
 	}
 
 	return ShowPlayerDialog(playerid, DIALOG_PROPERTY_EDITOR_LIST_COM, DIALOG_STYLE_TABLIST_HEADERS, "Property Editor", stringToPrint, "Edit", "Cancel");
@@ -2613,26 +2613,26 @@ stock ShowPropertyEditorListComDialog(playerid)
 
 stock ShowPropertySkinMainDialog(playerid, propertyid)
 {
-	new 
-		stringToPrint[256], 
+	new
+		stringToPrint[256],
 		title[128];
 
 	format(stringToPrint, sizeof(stringToPrint), "%s%s%s",
-			"Save new skin\n",
-			"Select saved skin\n",
-			"Delete saved skin"
-	      );
+		"Save new skin\n",
+		"Select saved skin\n",
+		"Delete saved skin"
+	);
 
 	format(title, sizeof(title), "Property Skins for '%s'",
-			gProperties[ GetPropertyArrayIDfromID(propertyid) ][Label]
-		);
+		gProperties[ GetPropertyArrayIDfromID(propertyid) ][Label]
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_PROPERTY_SKIN_MAIN, DIALOG_STYLE_LIST, title, stringToPrint, "Select", "Cancel");
 }
 
 stock ShowPropertySkinListDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[256] = "ID\tSkin Model";
 
 	if (!gPlayers[playerid][InsideProperty])
@@ -2645,19 +2645,18 @@ stock ShowPropertySkinListDialog(playerid)
 		if (!gProperties[ gPlayerInteriors[playerid][PropertyArrayID] ][Skins][i])
 		{
 			format(stringToPrint, sizeof(stringToPrint), "%s\n%d\t---free slot---",
-					stringToPrint,
-					i
-				);
+				stringToPrint,
+				i
+			);
 			continue;
 		}
 
 		format(stringToPrint, sizeof(stringToPrint), "%s\n%d\t%d",
-				stringToPrint,
-				i,
-				gProperties[ gPlayerInteriors[playerid][PropertyArrayID] ][Skins][i]
-		      );
+			stringToPrint,
+			i,
+			gProperties[ gPlayerInteriors[playerid][PropertyArrayID] ][Skins][i]
+		);
 	}
 
 	return ShowPlayerDialog(playerid, DIALOG_PROPERTY_SKIN_LIST, DIALOG_STYLE_TABLIST_HEADERS, "Property Skins", stringToPrint, "Select", "Cancel");
 }
-

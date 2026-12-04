@@ -37,7 +37,7 @@ enum TowMission
 	bool: CheckpointDisabled
 }
 
-new 
+new
 	gTowMission[MAX_PLAYERS][TowMission],
 	Text: gTowMissionText[MAX_PLAYERS];
 
@@ -51,13 +51,13 @@ public UpdateTowMissionText(playerid)
 	gTowMission[playerid][TimeElapsed] += 1000;
 
 	GetLocalizedString(playerid, I18N_TOW_MISS_INFO, stringToPrint, sizeof(stringToPrint));
-	format(stringToPrint, sizeof(stringToPrint), stringToPrint, 
-			gTowMission[playerid][ModelCount], 
-			gTowMission[playerid][DoneCount], 
-			gTowMission[playerid][Earned], 
-			floatround(floatround(gTowMission[playerid][TimeElapsed] / 1000) / 60), 
-			floatround(gTowMission[playerid][TimeElapsed] / 1000) % 60
-		);
+	format(stringToPrint, sizeof(stringToPrint), stringToPrint,
+		gTowMission[playerid][ModelCount],
+		gTowMission[playerid][DoneCount],
+		gTowMission[playerid][Earned],
+		floatround(floatround(gTowMission[playerid][TimeElapsed] / 1000) / 60),
+		floatround(gTowMission[playerid][TimeElapsed] / 1000) % 60
+	);
 
 	TextDrawSetString(gTowMissionText[playerid], stringToPrint);
 	TextDrawShowForPlayer(playerid, gTowMissionText[playerid]);
@@ -67,7 +67,7 @@ public UpdateTowMissionText(playerid)
 
 public CheckPlayerTowTrailerAttached(playerid)
 {
-	new 
+	new
 		vehicleid = gTowMission[playerid][TruckID],
 		trailerid = gTowMission[playerid][TowedID];
 
@@ -97,7 +97,7 @@ public CheckPlayerTowTrailerAttached(playerid)
 			gameText[128];
 
 		GetLocalizedString(playerid, I18N_TOW_RETURN_TO_TRUCK_FMT, gameText, sizeof(gameText));
-		GameTextForPlayer(playerid, gameText, 1000, 3); 
+		GameTextForPlayer(playerid, gameText, 1000, 3);
 		return 1;
 	}
 
@@ -155,11 +155,11 @@ stock AbortTowMission(playerid)
 	SetVehicleParamsForPlayer(gTowMission[playerid][TruckID], playerid, false, false);
 	SetVehicleParamsForPlayer(gTowMission[playerid][TowedID], playerid, false, false);
 
-	new 
+	new
 		gameText[32];
 
 	GetLocalizedString(playerid, I18N_TOW_MISS_ABORT, gameText, sizeof(gameText));
-	return GameTextForPlayer(playerid, gameText, 3000, 3); 
+	return GameTextForPlayer(playerid, gameText, 3000, 3);
 }
 
 stock ToggleTowMission(playerid)
@@ -173,7 +173,7 @@ stock ToggleTowMission(playerid)
 	{
 		return SendClientMessageLocalized(playerid, I18N_TOW_IN_MINIGAME_BLOCK);
 	}
-	
+
 	if (!IsPlayerInAnyVehicle(playerid) || GetVehicleModel(GetPlayerVehicleID(playerid)) != VEHICLE_ID_TOW_TRUCK)
 	{
 		return SendClientMessageLocalized(playerid, I18N_TOW_NOT_DRIVER);
@@ -201,7 +201,7 @@ stock ToggleTowMission(playerid)
 		gameText[32];
 
 	GetLocalizedString(playerid, I18N_TOW_MISS_START, gameText, sizeof(gameText));
-	GameTextForPlayer(playerid, gameText, 3000, 3); 
+	GameTextForPlayer(playerid, gameText, 3000, 3);
 
 	return 1;
 }
@@ -252,9 +252,9 @@ stock OperateTowTruck(playerid)
 			gTowMission[playerid][TowedID] = i;
 			gTowMission[playerid][CheckpointDisabled] = false;
 
-			new 
-				Float: X, 
-				Float: Y, 
+			new
+				Float: X,
+				Float: Y,
 				Float: Z;
 
 			GetPlayerPos(playerid, X, Y, Z);
@@ -286,14 +286,14 @@ stock CheckTowMissionCheckpoint(playerid)
 		return 0;
 	}
 
-	new 
-		commission = 0, 
+	new
+		commission = 0,
 		stringToPrint[128];
 
 	if (CheckVehicleModelTowed(playerid, GetVehicleModel(gTowMission[playerid][TowedID])))
 	{
 		commission += 2500;
-		
+
 		GetLocalizedString(playerid, I18N_TOW_VEHICLE_MODEL_BONUS_FMT, stringToPrint, sizeof(stringToPrint));
 		format(stringToPrint, sizeof(stringToPrint), stringToPrint, gVehicleNames[ GetVehicleModel(gTowMission[playerid][TowedID]) - 400 ]);
 		SendClientMessage(playerid, COLOR_LIGHTGREEN, stringToPrint);
@@ -313,9 +313,9 @@ stock CheckTowMissionCheckpoint(playerid)
 	FireQuestEvent(playerid, QUEST_EVT_TOW_DONE);
 
 	GetLocalizedString(playerid, I18N_TOW_VEHICLE_TOWED_COMMISSION_FMT, stringToPrint, sizeof(stringToPrint));
-	format(stringToPrint, sizeof(stringToPrint), stringToPrint, 
-			commission
-		);
+	format(stringToPrint, sizeof(stringToPrint), stringToPrint,
+		commission
+	);
 	SendClientMessage(playerid, COLOR_LIGHTGREEN, stringToPrint);
 
 	return 1;
@@ -331,11 +331,11 @@ stock SaveTowMissionScore(playerid)
 	new query[256];
 
 	format(query, sizeof(query), "INSERT INTO high_scores (type, spec_id, value, user_id) VALUES (%d, '%d', %d, %d)",
-			TYPE_MISSION_TOW,
-			gTowMission[playerid][ModelCount],
-			gTowMission[playerid][DoneCount],
-			gPlayers[playerid][OrmID]
-	      );
+		TYPE_MISSION_TOW,
+		gTowMission[playerid][ModelCount],
+		gTowMission[playerid][DoneCount],
+		gPlayers[playerid][OrmID]
+	);
 
 	new DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
 	if (!result)

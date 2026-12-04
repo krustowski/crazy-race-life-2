@@ -3,18 +3,18 @@
 #endif
 #define _CRL2_VEHICLES
 
-new 
+new
 	const VEHICLE_PLATE[] = "--CRL2--";
 
 forward InitVehicles();
 
 public InitVehicles()
 {
-	// Taxi SF 
+	// Taxi SF
 	AddStaticVehicle(420, -1986.96, 120.03, 27.38, 0.0, -1, -1);
 	AddStaticVehicle(420, -1987.37, 128.51, 27.39, 0.0, -1, -1);
 	AddStaticVehicle(420, -1987.45, 136.94, 27.39, 0.0, -1, -1);
-	
+
 	AddStaticVehicle(420, -1423.44, -296.03, 13.85, 49.02, -1, -1);
 	AddStaticVehicle(420, -1430.25, -290.73, 13.85, 53.78, -1, -1);
 
@@ -38,14 +38,14 @@ public InitVehicles()
 	AddStaticVehicle(420, 823.28, -1332.25, 13.24, 225.46, -1, -1);
 	AddStaticVehicle(420, 832.52, -1332.17, 13.26, 225.46, -1, -1);
 
-	// Tram SF 
+	// Tram SF
 	AddStaticVehicle(449, -2006.57, 150.48, 27.10, 334.54, -1, -1);
 
 	// Tow truck SF docks and Wang Cars
 	AddStaticVehicle(525, -1638.71, 63.78, 3.43, 131.83, -1, -1);
 	AddStaticVehicle(525, -1912.96, 304.25, 40.92, 179.81, -1, -1);
 
-	// Bayside boat race 
+	// Bayside boat race
 	AddStaticVehicle(452, -2227.32, 2402.30, 0.00, 42.27, -1, -1);
 	AddStaticVehicle(452, -2251.92, 2427.81, 0.00, 225.45, -1, -1);
 
@@ -634,7 +634,7 @@ public InitVehicles()
 
 	// Tierra Robada desert
 	AddStaticVehicle(568, -34.8200, 2648.9500, 63.5868, 91.0000, -1, -1); // Bandito //
-	
+
 	// Area 69
 	//AddStaticVehicle(495, 505.0000, 2105.0000, 43.9905, 0.0000, -1, -1); // Sandking
 	//AddStaticVehicle(470, 495.0000, 2095.0000, 44.9623, 90.0000, -1, -1); // Patriot
@@ -655,7 +655,7 @@ public InitVehicles()
 	AddStaticVehicle(578, -2000.7600, -2422.2700, 30.6288, 125.8500, -1, -1); // DFT-30 //
 	AddStaticVehicle(530, -2015.4000, -2406.6800, 30.6288, 319.2400, -1, -1); // Forklift //
 	AddStaticVehicle(515, -1961.8700, -2443.2400, 30.6210, 109.4000, -1, -1); // Roadtrain //
-	
+
 	// Whetstone Highway Petrol Station stop
 	AddStaticVehicle(579, -1577.4600, -2730.5000, 48.5400, 326.9600, -1, -1); // Huntley //
 	AddStaticVehicle(581, -1567.2600, -2735.7200, 48.5400, 327.3600, -1, -1); // BF-400 //
@@ -671,7 +671,7 @@ public InitVehicles()
 	AddStaticVehicle(543, -274.0300, -2178.6700, 28.8239, 108.5900, -1, -1); // Sadler //
 	AddStaticVehicle(508, -14.7200, -2518.2800, 36.6539, 212.8300, -1, -1); // Journey //
 	AddStaticVehicle(554, 34.0100, -2633.2500, 40.4039, 92.3800, -1, -1); // Yosemite //
-	
+
 	// Sherman Dam
 	AddStaticVehicle(470, -904.2100, 1983.7000, 60.9171, 311.0000, -1, -1); // Patriot //
 	AddStaticVehicle(489, -909.7400, 2019.8500, 60.9191, 133.1500, -1, -1); // Rancher //

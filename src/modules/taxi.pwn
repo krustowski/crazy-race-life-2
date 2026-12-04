@@ -11,7 +11,7 @@
 #define MAX_TAXI_NPCS	50
 
 // A destination must be at least this far from the player, and a customer must
-// spawn within this much of them. 
+// spawn within this much of them.
 #define TAXI_DESTINATION_MIN_DIST	75.0
 #define TAXI_CUSTOMER_MAX_DIST		175.0
 
@@ -50,7 +50,7 @@ enum TaxiMission
 	TimerCheckVehicle
 }
 
-new 
+new
 	gTaxiMission[MAX_PLAYERS][TaxiMission],
 	gTaxiEnterTimer[MAX_PLAYERS];
 
@@ -130,7 +130,7 @@ public CheckTaxiVehicle(playerid)
 		DisablePlayerRaceCheckpoint(playerid);
 		gTaxiMission[playerid][CheckpointDisabled] = true;
 
-		return GameTextForPlayer(playerid, gI18nMessages[I18N_TAXI_MISS_EXIT_VEHICLE][ gPlayers[playerid][Locale] ], 1000, 3); 
+		return GameTextForPlayer(playerid, gI18nMessages[I18N_TAXI_MISS_EXIT_VEHICLE][ gPlayers[playerid][Locale] ], 1000, 3);
 	}
 
 	if (gTaxiMission[playerid][CheckpointDisabled] && gTaxiMission[playerid][Checkpoint][CoordX] != 0.0 && gTaxiMission[playerid][Checkpoint][CoordY] != 0.0)
@@ -209,10 +209,10 @@ public UpdateTaxiMissionInfoText(playerid)
 
 	gTaxiMission[playerid][TimeElapsed] += 1000;
 
-	format(stringToPrint, sizeof(stringToPrint), gI18nMessages[I18N_TAXI_MISS_INFO][ gPlayers[playerid][Locale] ], 
-		gTaxiMission[playerid][DoneCount], 
-		gTaxiMission[playerid][Earned], 
-		floatround(floatround(gTaxiMission[playerid][TimeElapsed] / 1000) / 60), 
+	format(stringToPrint, sizeof(stringToPrint), gI18nMessages[I18N_TAXI_MISS_INFO][ gPlayers[playerid][Locale] ],
+		gTaxiMission[playerid][DoneCount],
+		gTaxiMission[playerid][Earned],
+		floatround(floatround(gTaxiMission[playerid][TimeElapsed] / 1000) / 60),
 		floatround(gTaxiMission[playerid][TimeElapsed] / 1000) % 60
 	);
 
@@ -271,21 +271,21 @@ stock SetTaxiMissionCheckpoint(playerid)
 	switch (gTaxiMission[playerid][AreaID])
 	{
 		case AREA_LV:
-			{
-				area = "AND p.name LIKE 'LV:%'";
-			}
+		{
+			area = "AND p.name LIKE 'LV:%'";
+		}
 		case AREA_SF:
-			{
-				area = "AND p.name LIKE 'SF:%'";
-			}
+		{
+			area = "AND p.name LIKE 'SF:%'";
+		}
 		case AREA_LS:
-			{
-				area = "AND p.name LIKE 'LS:%'";
-			}
+		{
+			area = "AND p.name LIKE 'LS:%'";
+		}
 		case AREA_ALL:
-			{
-				area = "";
-			}
+		{
+			area = "";
+		}
 	}
 
 	new
@@ -298,7 +298,7 @@ stock SetTaxiMissionCheckpoint(playerid)
 	// Ask the database for a point that is already far enough away, rather than
 	// re-rolling a random one until it happens to be
 	format(query, sizeof(query), "SELECT c.primary_x, c.primary_y, c.primary_z, p.name FROM property_coords AS c JOIN properties AS p ON c.property_id = p.id WHERE c.type = 8 %s AND ((c.primary_x - %.3f) * (c.primary_x - %.3f) + (c.primary_y - %.3f) * (c.primary_y - %.3f) + (c.primary_z - %.3f) * (c.primary_z - %.3f)) >= %.1f ORDER BY random() LIMIT 1",
-			area, pX, pX, pY, pY, pZ, pZ, TAXI_DESTINATION_MIN_DIST * TAXI_DESTINATION_MIN_DIST);
+		area, pX, pX, pY, pY, pZ, pZ, TAXI_DESTINATION_MIN_DIST * TAXI_DESTINATION_MIN_DIST);
 
 	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
@@ -350,7 +350,7 @@ stock SetTaxiMissionCheckpoint(playerid)
 	gTaxiMission[playerid][Checkpoint][CoordX] = X;
 	gTaxiMission[playerid][Checkpoint][CoordY] = Y;
 	gTaxiMission[playerid][Checkpoint][CoordZ] = Z;
-	
+
 	strcopy(gTaxiMission[playerid][NextDestinationName], name);
 
 	DrawTaxiNextDestionation(playerid);
@@ -378,25 +378,25 @@ stock SetTaxiMissionCustomerPos(playerid)
 		Float: Y,
 		Float: Z,
 		query[640];
-	
+
 	switch (gTaxiMission[playerid][AreaID])
 	{
 		case AREA_LV:
-			{
-				area = "AND p.name LIKE 'LV:%'";
-			}
+		{
+			area = "AND p.name LIKE 'LV:%'";
+		}
 		case AREA_SF:
-			{
-				area = "AND p.name LIKE 'SF:%'";
-			}
+		{
+			area = "AND p.name LIKE 'SF:%'";
+		}
 		case AREA_LS:
-			{
-				area = "AND p.name LIKE 'LS:%'";
-			}
+		{
+			area = "AND p.name LIKE 'LS:%'";
+		}
 		case AREA_ALL:
-			{
-				area = "";
-			}
+		{
+			area = "";
+		}
 	}
 
 	new
@@ -408,7 +408,7 @@ stock SetTaxiMissionCustomerPos(playerid)
 
 	// Ask for a point that is already close enough
 	format(query, sizeof(query), "SELECT c.primary_x, c.primary_y, c.primary_z FROM property_coords AS c JOIN properties AS p ON c.property_id = p.id WHERE c.type = 8 %s AND ((c.primary_x - %.3f) * (c.primary_x - %.3f) + (c.primary_y - %.3f) * (c.primary_y - %.3f) + (c.primary_z - %.3f) * (c.primary_z - %.3f)) <= %.1f ORDER BY random() LIMIT 1",
-			area, pX, pX, pY, pY, pZ, pZ, TAXI_CUSTOMER_MAX_DIST * TAXI_CUSTOMER_MAX_DIST);
+		area, pX, pX, pY, pY, pZ, pZ, TAXI_CUSTOMER_MAX_DIST * TAXI_CUSTOMER_MAX_DIST);
 
 	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
@@ -470,7 +470,7 @@ stock SetTaxiMissionCustomer(playerid)
 		return SetTaxiMissionCustomerPos(playerid);
 	}
 
-	new 
+	new
 		npcs[MAX_TAXI_NPCS];
 	NPC_GetAll(npcs, sizeof(npcs));
 
@@ -569,7 +569,7 @@ stock SetPlayerTaxiMission(playerid, areaid)
 	TextDrawFont(gTaxiMission[playerid][InfoText], TEXT_DRAW_FONT: 3);
 	TextDrawSetOutline(gTaxiMission[playerid][InfoText], 1);
 
-	GameTextForPlayer(playerid, gI18nMessages[I18N_TAXI_MISS_START][ gPlayers[playerid][Locale] ], 3000, 3); 
+	GameTextForPlayer(playerid, gI18nMessages[I18N_TAXI_MISS_START][ gPlayers[playerid][Locale] ], 3000, 3);
 
 	return 1;
 }
@@ -609,13 +609,13 @@ stock AbortPlayerTaxiMission(playerid)
 	gTaxiMission[playerid][DoneCount] = 0;
 	gTaxiMission[playerid][Earned] = 0;
 	gTaxiMission[playerid][TimeElapsed] = 0;
-	
+
 	strcopy(gTaxiMission[playerid][NextDestinationName], "");
 
 	DisablePlayerRaceCheckpoint(playerid);
 	TextDrawHideForPlayer(playerid, gTaxiMission[playerid][InfoText]);
 
-	GameTextForPlayer(playerid, gI18nMessages[I18N_TAXI_MISS_ABORT][ gPlayers[playerid][Locale] ], 3000, 3); 
+	GameTextForPlayer(playerid, gI18nMessages[I18N_TAXI_MISS_ABORT][ gPlayers[playerid][Locale] ], 3000, 3);
 
 	return 1;
 }
@@ -630,11 +630,11 @@ stock SaveTaxiMissionScore(playerid)
 	new
 		query[256];
 	format(query, sizeof(query), "INSERT INTO high_scores (type, spec_id, value, user_id) VALUES (%d, '%d', %d, %d)",
-			3,
-			gTaxiMission[playerid][AreaID],
-			gTaxiMission[playerid][DoneCount],
-			gPlayers[playerid][OrmID]
-	      );
+		3,
+		gTaxiMission[playerid][AreaID],
+		gTaxiMission[playerid][DoneCount],
+		gPlayers[playerid][OrmID]
+	);
 
 	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);

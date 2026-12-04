@@ -54,7 +54,7 @@ enum
 	DIALOG_TRUCKING_EDITOR_TYPE
 }
 
-enum 
+enum
 {
 	DIALOG_BANK_OPTIONS = 0x30,
 	DIALOG_BANK_DEPOSIT,
@@ -157,7 +157,7 @@ enum
 	DIALOG_PHONE_PM_TEXT,
 }
 
-enum 
+enum
 {
 	DIALOG_RAMPAGE_EDITOR_MAIN = 0xC0,
 	DIALOG_RAMPAGE_EDITOR_NAME,
@@ -188,10 +188,10 @@ enum
 
 stock ShowHighScoresRacesDialog(playerid, offset)
 {
-	new 
+	new
 		stringToPrint[2048];
 	format(stringToPrint, sizeof(stringToPrint), "");
-	
+
 	for (new i = offset; i < MAX_RACE_COUNT; i++)
 	{
 		if (i == offset + 10)
@@ -208,39 +208,39 @@ stock ShowHighScoresRacesDialog(playerid, offset)
 			vehicleName[32];
 		GetVehicleNameByModel(gHighScores[i][VehicleModel][0], vehicleName);
 
-		format(stringToPrint, sizeof(stringToPrint), "%s\n{FFD700}Race No. %d{FFFFFF}\n\n1st\t{00FF00}%d:%02d{FFFFFF} min\t{FFD700}%s{FFFFFF}\t(%s)\n", 
-				stringToPrint, 
-				i, 
-				(gHighScores[i][Time][0] / 1000) / 60,
-				(gHighScores[i][Time][0] / 1000) % 60,
-				gHighScores[i][Nickname1], 
-				vehicleName
-		      );
+		format(stringToPrint, sizeof(stringToPrint), "%s\n{FFD700}Race No. %d{FFFFFF}\n\n1st\t{00FF00}%d:%02d{FFFFFF} min\t{FFD700}%s{FFFFFF}\t(%s)\n",
+			stringToPrint,
+			i,
+			(gHighScores[i][Time][0] / 1000) / 60,
+			(gHighScores[i][Time][0] / 1000) % 60,
+			gHighScores[i][Nickname1],
+			vehicleName
+		);
 
 		if (gHighScores[i][Time][1] != 0)
 		{
 			GetVehicleNameByModel(gHighScores[i][VehicleModel][1], vehicleName);
 
-			format(stringToPrint, sizeof(stringToPrint), "%s{FFFFFF}2nd\t{00FF00}%d:%02d{FFFFFF} min\t{FFD700}%s{FFFFFF}\t(%s)\n", 
-					stringToPrint,
-					(gHighScores[i][Time][1] / 1000) / 60,
-					(gHighScores[i][Time][1] / 1000) % 60,
-					gHighScores[i][Nickname2], 
-					vehicleName
-			      );
+			format(stringToPrint, sizeof(stringToPrint), "%s{FFFFFF}2nd\t{00FF00}%d:%02d{FFFFFF} min\t{FFD700}%s{FFFFFF}\t(%s)\n",
+				stringToPrint,
+				(gHighScores[i][Time][1] / 1000) / 60,
+				(gHighScores[i][Time][1] / 1000) % 60,
+				gHighScores[i][Nickname2],
+				vehicleName
+			);
 		}
 
 		if (gHighScores[i][Time][2] != 0)
 		{
 			GetVehicleNameByModel(gHighScores[i][VehicleModel][2], vehicleName);
 
-			format(stringToPrint, sizeof(stringToPrint), "%s{FFFFFF}3rd\t{00FF00}%d:%02d{FFFFFF} min\t{FFD700}%s{FFFFFF}\t(%s)\n", 
-					stringToPrint,
-					(gHighScores[i][Time][2] / 1000) / 60,
-					(gHighScores[i][Time][2] / 1000) % 60,
-					gHighScores[i][Nickname3], 
-					vehicleName
-			      );
+			format(stringToPrint, sizeof(stringToPrint), "%s{FFFFFF}3rd\t{00FF00}%d:%02d{FFFFFF} min\t{FFD700}%s{FFFFFF}\t(%s)\n",
+				stringToPrint,
+				(gHighScores[i][Time][2] / 1000) / 60,
+				(gHighScores[i][Time][2] / 1000) % 60,
+				gHighScores[i][Nickname3],
+				vehicleName
+			);
 		}
 	}
 
@@ -249,7 +249,7 @@ stock ShowHighScoresRacesDialog(playerid, offset)
 
 stock ShowAdminCommandsDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[2048];
 	format(stringToPrint, sizeof(stringToPrint), "");
 
@@ -259,15 +259,15 @@ stock ShowAdminCommandsDialog(playerid)
 	}
 
 	format(stringToPrint, sizeof(stringToPrint), "{FFD700}Level 1{FFFFFF}\n\n%s%s%s%s%s%s%s%s",
-			"/acmd\t\t\tshows admin commands per level\n",
-			"/admincol ID\t\tchanges the admin color according to color ID\n",
-			"/casino\t\t\tteleports the admin into the casino\n",
-			"/clear\t\t\tflushes the chat\n",
-			"/combat\t\t\tlists the combat missions, or aborts the active one\n",
-			"/flip ID\t\t\tflips the player's car\n",
-			"/hp ID\t\t\tsets the HP to 100 + armour to player ID\n",
-			"/nitro ID\t\tsets the nitrous boost to player's car\n"
-	      );
+		"/acmd\t\t\tshows admin commands per level\n",
+		"/admincol ID\t\tchanges the admin color according to color ID\n",
+		"/casino\t\t\tteleports the admin into the casino\n",
+		"/clear\t\t\tflushes the chat\n",
+		"/combat\t\t\tlists the combat missions, or aborts the active one\n",
+		"/flip ID\t\t\tflips the player's car\n",
+		"/hp ID\t\t\tsets the HP to 100 + armour to player ID\n",
+		"/nitro ID\t\tsets the nitrous boost to player's car\n"
+	);
 
 	if (gPlayers[playerid][AdminLevel] < 2)
 	{
@@ -275,13 +275,13 @@ stock ShowAdminCommandsDialog(playerid)
 	}
 
 	format(stringToPrint, sizeof(stringToPrint), "%s\n{FFD700}Level 2{FFFFFF}\n\n%s%s%s%s%s",
-			stringToPrint,
-			"/cam ID\t\t\tsets the camera view to a specific place in LV\n",
-			"/countdown SEC\tsets the seconds to start the countdown\n",
-			"/get ID\t\t\twarps a player ID to the admin\n",
-			"/goto ID\t\t\twarps the admin to a player ID\n",
-			"/skin pID sID\t\tsets the skin sID to player pID\n"
-	      );
+		stringToPrint,
+		"/cam ID\t\t\tsets the camera view to a specific place in LV\n",
+		"/countdown SEC\tsets the seconds to start the countdown\n",
+		"/get ID\t\t\twarps a player ID to the admin\n",
+		"/goto ID\t\t\twarps the admin to a player ID\n",
+		"/skin pID sID\t\tsets the skin sID to player pID\n"
+	);
 
 	if (gPlayers[playerid][AdminLevel] < 3)
 	{
@@ -289,19 +289,19 @@ stock ShowAdminCommandsDialog(playerid)
 	}
 
 	format(stringToPrint, sizeof(stringToPrint), "%s\n{FFD700}Level 3{FFFFFF}\n\n%s%s%s%s%s%s%s%s%s%s%s",
-			stringToPrint,
-			"/crime ID\t\tplays the crime sound (Police T-Code), experimental\n",
-			"/drunk ID\t\tsets the drunk level to a player ID, experimental\n",
-			"/elevator SUBCMD\t operates the Admin elevator\n",
-			"/kick ID\t\t\tkicks the player ID from server\n",
-			"/packet ID\t\tprints the packet loss per player ID\n",
-			"/radio\t\t\ttoggles the internet radio stream\n",
-			"/reset ID\t\tresets cash for a player\n",
-			"/spectate ID\t\tsets the spectate mode on a player ID\n",
-			"/vehicle ID\t\tspawns a vehicle by ID\n",
-			"/weapon pID wID\tsets a weapon wID to a player pID\n",
-			"/weapons ID\t\tsets the weapons pack to player ID\n"
-		);
+		stringToPrint,
+		"/crime ID\t\tplays the crime sound (Police T-Code), experimental\n",
+		"/drunk ID\t\tsets the drunk level to a player ID, experimental\n",
+		"/elevator SUBCMD\t operates the Admin elevator\n",
+		"/kick ID\t\t\tkicks the player ID from server\n",
+		"/packet ID\t\tprints the packet loss per player ID\n",
+		"/radio\t\t\ttoggles the internet radio stream\n",
+		"/reset ID\t\tresets cash for a player\n",
+		"/spectate ID\t\tsets the spectate mode on a player ID\n",
+		"/vehicle ID\t\tspawns a vehicle by ID\n",
+		"/weapon pID wID\tsets a weapon wID to a player pID\n",
+		"/weapons ID\t\tsets the weapons pack to player ID\n"
+	);
 
 	if (gPlayers[playerid][AdminLevel] < 4)
 	{
@@ -309,98 +309,98 @@ stock ShowAdminCommandsDialog(playerid)
 	}
 
 	format(stringToPrint, sizeof(stringToPrint), "%s\n{FFD700}Level 4{FFFFFF}\n\n%s%s%s%s%s%s",
-			stringToPrint,
-			"/ban ID\t\t\tbans the player ID (via IP)\n",
-			"/edit\t\t\tshows a dialog window with all common editors\n",
-			"/fakechat ID TEXT\tsends the fake chat TEXT as the player ID\n",
-			"/lvl pID LVL\t\tsets the Admin LVL to player ID\n",
-			"/npcrec\t\t\trecords an NPC route, or stops the recording\n",
-			"/restart\t\t\tsets the countdown for 60 seconds to restart the server\n"
-		);
+		stringToPrint,
+		"/ban ID\t\t\tbans the player ID (via IP)\n",
+		"/edit\t\t\tshows a dialog window with all common editors\n",
+		"/fakechat ID TEXT\tsends the fake chat TEXT as the player ID\n",
+		"/lvl pID LVL\t\tsets the Admin LVL to player ID\n",
+		"/npcrec\t\t\trecords an NPC route, or stops the recording\n",
+		"/restart\t\t\tsets the countdown for 60 seconds to restart the server\n"
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_ADMIN_CMDS, DIALOG_STYLE_MSGBOX, "Admin Commands", stringToPrint, "Close", "");
 }
 
 stock ShowCommonCommandsDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[2048];
 
 	format(stringToPrint, sizeof(stringToPrint), "{FFD700}Common Commands{FFFFFF}\n\n%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s",
-    		"/acc\t\t\tgame account info dump\n",
-			"/admins\t\t\tlists admins online\n",
-			"/afk\t\t\t(un)sets the Away-From-Keyboard state\n",
-			"/animoff\t\tclears all animations\n",
-			"/bank SUBCMD\t\tlists banking subcommands\n",
+		"/acc\t\t\tgame account info dump\n",
+		"/admins\t\t\tlists admins online\n",
+		"/afk\t\t\t(un)sets the Away-From-Keyboard state\n",
+		"/animoff\t\tclears all animations\n",
+		"/bank SUBCMD\t\tlists banking subcommands\n",
 
-			"/cmd\t\t\tlists available commands for player (this dialog)\n",
-			"/dance ID\t\tenables special animations (dancing)\n",
-			"/deathmatch SUBCMD\tlists subcommands for the deathmatch module\n",
-			"/drugz\t\t\tlists substances in pockets\n",
-			"/dwarp\t\t\tteleports the player in vehicle to racing the common location\n",
-			"/fuel\t\t\tbuys a fill-up at a petrol station\n",
+		"/cmd\t\t\tlists available commands for player (this dialog)\n",
+		"/dance ID\t\tenables special animations (dancing)\n",
+		"/deathmatch SUBCMD\tlists subcommands for the deathmatch module\n",
+		"/drugz\t\t\tlists substances in pockets\n",
+		"/dwarp\t\t\tteleports the player in vehicle to racing the common location\n",
+		"/fuel\t\t\tbuys a fill-up at a petrol station\n",
 
-			"/givecash ID CASH\tsends cash to other player\n",
-			"/hd\t\t\t(un)sets the HUD layout for the HD (widescreen) GTA SA\n",
-			"/help\t\t\tlists helper information\n",
-			"/kill\t\t\tto commit suicide\n",
-			"/lay\t\t\tenables special animations (laying)\n",
+		"/givecash ID CASH\tsends cash to other player\n",
+		"/hd\t\t\t(un)sets the HUD layout for the HD (widescreen) GTA SA\n",
+		"/help\t\t\tlists helper information\n",
+		"/kill\t\t\tto commit suicide\n",
+		"/lay\t\t\tenables special animations (laying)\n",
 
-			"/locale\t\t\tshows the localization list of languages\n",
-			"/locate\t\t\tdumps the actual player's coordinates\n",
-			"/lock\t\t\tlocks the player's vehicle\n",
-			"/phone\t\t\tshows the phone call menu\n",
-			"/pm ID TEXT\t\tsends the private message to other player ($10)\n",
-			"/port\t\t\tenables to warp to special locations on map\n",
+		"/locale\t\t\tshows the localization list of languages\n",
+		"/locate\t\t\tdumps the actual player's coordinates\n",
+		"/lock\t\t\tlocks the player's vehicle\n",
+		"/phone\t\t\tshows the phone call menu\n",
+		"/pm ID TEXT\t\tsends the private message to other player ($10)\n",
+		"/port\t\t\tenables to warp to special locations on map\n",
 
-			"/prizes\t\t\tdumps the information about available prizes\n",
-			"/property\t\tlists subcommands for property ID handling\n",
-			"/quest\t\t\tlists the quests and your progress\n",
-			"/race\t\t\tlists subcommands for racing module\n",
-			"/rules\t\t\tdumps the server rules information\n",
-			"/scores\t\t\tshows the High Scores table\n",
+		"/prizes\t\t\tdumps the information about available prizes\n",
+		"/property\t\tlists subcommands for property ID handling\n",
+		"/quest\t\t\tlists the quests and your progress\n",
+		"/race\t\t\tlists subcommands for racing module\n",
+		"/rules\t\t\tdumps the server rules information\n",
+		"/scores\t\t\tshows the High Scores table\n",
 
-			"/skydive\t\tenables to skydive from random locations\n",
-			"/text ID TEXT\t\tsends a public message to other player\n",
-			"/taxi\t\t\tstarts a Taxi mission\n",
-			"/tow\t\t\tstarts a Tow mission\n",
-			"/truck\t\t\tenables/disables the Trucking missions\n",
+		"/skydive\t\tenables to skydive from random locations\n",
+		"/text ID TEXT\t\tsends a public message to other player\n",
+		"/taxi\t\t\tstarts a Taxi mission\n",
+		"/tow\t\t\tstarts a Tow mission\n",
+		"/truck\t\t\tenables/disables the Trucking missions\n",
 
-			"/tut\t\t\tsame as /quest\n",
-			"/unlock\t\t\tunlocks the player's vehicle\n",
-			//
-			"\n{FFD700}Special Team-related Commands{FFFFFF}\n\n",
-			//
-			"/deal ID\t\t\tlists subcommands for dealerz\n",
-			"/fix ID\t\t\trepairs the player's vehicle\n",
-			"/hide\t\t\t(un)hides the player on map\n",
-			"/search ID SUBCMD\tspecial command for Policemen to search and pre-jail a player by ID\n",
-			"/wanted\t\t\tshows the wanted list of online players\n"
-		);
+		"/tut\t\t\tsame as /quest\n",
+		"/unlock\t\t\tunlocks the player's vehicle\n",
+		//
+		"\n{FFD700}Special Team-related Commands{FFFFFF}\n\n",
+		//
+		"/deal ID\t\t\tlists subcommands for dealerz\n",
+		"/fix ID\t\t\trepairs the player's vehicle\n",
+		"/hide\t\t\t(un)hides the player on map\n",
+		"/search ID SUBCMD\tspecial command for Policemen to search and pre-jail a player by ID\n",
+		"/wanted\t\t\tshows the wanted list of online players\n"
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_COMMON_CMDS, DIALOG_STYLE_MSGBOX, "Commands", stringToPrint, "Close", "");
 }
 
 stock ShowAdminsOnlineDialog(playerid)
 {
-	new 
-		adminCount = 0, 
+	new
+		adminCount = 0,
 		stringToPrint[1024];
 
 	format(stringToPrint, sizeof(stringToPrint), "");
 
-	for (new i = 0; i < MAX_PLAYERS; i++) 
+	for (new i = 0; i < MAX_PLAYERS; i++)
 	{
 		// IsPlayerAdmin(i) == RCON admin
 		if (IsPlayerConnected(i) && (gPlayers[i][AdminLevel] > 0 || IsPlayerAdmin(i)))
 		{
 			adminCount++;
 
-			new 
+			new
 				adminName[MAX_PLAYER_NAME];
 
 			// Omit RCON admin(s) in the output for now...
-			if (gPlayers[i][AdminLevel] > 0) 
+			if (gPlayers[i][AdminLevel] > 0)
 			{
 				GetPlayerName(i, adminName, sizeof(adminName));
 				format(stringToPrint, sizeof(stringToPrint), "{FFFFFF}%s[ID: %2d]\t{FFD700}%24s{FFFFFF} \t\tLevel: {00FF00}%d{FFFFFF}\n", stringToPrint, i, adminName, gPlayers[i][AdminLevel]);
@@ -408,7 +408,7 @@ stock ShowAdminsOnlineDialog(playerid)
 		}
 	}
 
-	if (!adminCount) 
+	if (!adminCount)
 	{
 		return SendClientMessage(playerid, COLOR_YELLOW, "[ ! ] No admin online!");
 	}
@@ -418,12 +418,12 @@ stock ShowAdminsOnlineDialog(playerid)
 
 stock ShowPlayerPocketDrugzDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[512] = "Substance/stuff\tIn pockets";
 
 	for (new i = 0; i < MAX_DRUG_TYPES; i++)
 	{
-		new 
+		new
 			partial[64];
 
 		format(partial, sizeof(partial), "\n%s\t%d", gDrugz[i][DrugName], gPlayers[playerid][Drugs][i]);
@@ -435,7 +435,7 @@ stock ShowPlayerPocketDrugzDialog(playerid)
 
 stock ShowRaceListDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[1024] = "Race ID and Name\tCost ($)\tPrize ($)";
 
 	for (new i = 1; i < MAX_RACE_COUNT; i++)
@@ -464,8 +464,8 @@ new
 // house. Now each row's property is kept in gPropertyListIDs.
 stock ShowPropertyListDialog(playerid)
 {
-	new 
-		stringToPrint[512] = "Property Name\tID", 
+	new
+		stringToPrint[512] = "Property Name\tID",
 		query[96],
 		rows = 0;
 
@@ -476,7 +476,7 @@ stock ShowPropertyListDialog(playerid)
 
 	for (new i = 0; i < MAX_PLAYER_PROPERTIES; i++)
 	{
-		new 
+		new
 			propertyid = gPlayers[playerid][Properties][i],
 			name[64];
 
@@ -487,7 +487,7 @@ stock ShowPropertyListDialog(playerid)
 
 		format(query, sizeof(query), "SELECT name FROM properties WHERE id = %d", propertyid);
 
-		new 
+		new
 			DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
 
 		if (result)
@@ -500,11 +500,11 @@ stock ShowPropertyListDialog(playerid)
 			DB_FreeResultSet(result);
 		}
 
-		format(stringToPrint, sizeof(stringToPrint), "%s\n%s\t%5d", 
-				stringToPrint,
-				name,
-				propertyid
-		      );
+		format(stringToPrint, sizeof(stringToPrint), "%s\n%s\t%5d",
+			stringToPrint,
+			name,
+			propertyid
+		);
 
 		gPropertyListIDs[playerid][rows++] = propertyid;
 	}
@@ -534,17 +534,17 @@ stock ShowBankWithdrawDialog(playerid)
 
 stock ShowPortListDialog(playerid)
 {
-	new 
+	new
 		portList[256];
 
 	format(portList, sizeof(portList), "%s\n%s\n%s\n%s\n%s",
-			"Las Venturas Escalators",
-			"San Fierro WangCars",
-			"Los Santos Airport",
-			"San Fierro Ship Parkour",
-			"Bone County Parkour"
-			//"Combat #2 (experimental)"
-		);
+		"Las Venturas Escalators",
+		"San Fierro WangCars",
+		"Los Santos Airport",
+		"San Fierro Ship Parkour",
+		"Bone County Parkour"
+		//"Combat #2 (experimental)"
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_PORT_LIST, DIALOG_STYLE_LIST, "Port List", portList, "Port", "Cancel");
 }
@@ -553,7 +553,7 @@ stock ShowPortListDialog(playerid)
 
 stock ShowTruckingPointListDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[1024] = "Point Name\tID";
 
 	for (new i = 0; i < MAX_TRUCKING_POINTS; i++)
@@ -564,10 +564,10 @@ stock ShowTruckingPointListDialog(playerid)
 		}
 
 		format(stringToPrint, sizeof(stringToPrint), "%s\n%s\t%d",
-				stringToPrint,
-				gTruckingPoints[i][Name],
-				gTruckingPoints[i][ID]
-			);
+			stringToPrint,
+			gTruckingPoints[i][Name],
+			gTruckingPoints[i][ID]
+		);
 	}
 
 	return ShowPlayerDialog(playerid, DIALOG_TRUCKING_POINT_LIST, DIALOG_STYLE_TABLIST_HEADERS, "Trucking Points", stringToPrint, "Edit", "Cancel");
@@ -575,7 +575,7 @@ stock ShowTruckingPointListDialog(playerid)
 
 stock ShowRaceEditorListDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[1024] = "Race Name\tID";
 
 	for (new i = 0; i < MAX_RACE_COUNT; i++)
@@ -586,10 +586,10 @@ stock ShowRaceEditorListDialog(playerid)
 		}
 
 		format(stringToPrint, sizeof(stringToPrint), "%s\n%s\t%d",
-				stringToPrint,
-				gRaces[i][Name],
-				gRaces[i][ID]
-			);
+			stringToPrint,
+			gRaces[i][Name],
+			gRaces[i][ID]
+		);
 	}
 
 	return ShowPlayerDialog(playerid, DIALOG_RACE_EDITOR_LIST, DIALOG_STYLE_TABLIST_HEADERS, "Race Editor", stringToPrint, "Edit", "Cancel");
@@ -597,7 +597,7 @@ stock ShowRaceEditorListDialog(playerid)
 
 stock ShowRaceOptionsDialog(playerid, raceid)
 {
-	new 
+	new
 		title[70];
 	format(title, sizeof(title), "Race '%s'", gRaces[raceid][Name]);
 
@@ -606,7 +606,7 @@ stock ShowRaceOptionsDialog(playerid, raceid)
 
 stock ShowGetPlayerListDialog(playerid)
 {
-	new 
+	new
 		j = 0,
 		stringToPrint[512] = "Name\tID";
 
@@ -617,17 +617,17 @@ stock ShowGetPlayerListDialog(playerid)
 			continue;
 		}
 
-		new 
+		new
 			playerName[MAX_PLAYER_NAME];
 		GetPlayerName(i, playerName);
 
 		gPlayers[playerid][OnlinePlayerList][j++] = i;
 
 		format(stringToPrint, sizeof(stringToPrint), "%s\n%s\t%d",
-				stringToPrint,
-				playerName,
-				i
-		      );
+			stringToPrint,
+			playerName,
+			i
+		);
 	}
 
 	return ShowPlayerDialog(playerid, DIALOG_GET_LIST, DIALOG_STYLE_TABLIST_HEADERS, "Player List", stringToPrint, "Get", "Cancel");
@@ -635,7 +635,7 @@ stock ShowGetPlayerListDialog(playerid)
 
 stock ShowGotoPlayerListDialog(playerid)
 {
-	new 
+	new
 		j = 0,
 		stringToPrint[1024] = "Name\tID";
 
@@ -646,17 +646,17 @@ stock ShowGotoPlayerListDialog(playerid)
 			continue;
 		}
 
-		new 
+		new
 			playerName[MAX_PLAYER_NAME];
 		GetPlayerName(i, playerName);
 
 		gPlayers[playerid][OnlinePlayerList][j++] = i;
 
 		format(stringToPrint, sizeof(stringToPrint), "%s\n%s\t%d",
-				stringToPrint,
-				playerName,
-				i
-		      );
+			stringToPrint,
+			playerName,
+			i
+		);
 	}
 
 	return ShowPlayerDialog(playerid, DIALOG_GOTO_LIST, DIALOG_STYLE_TABLIST_HEADERS, "Player List", stringToPrint, "Goto", "Cancel");
@@ -664,9 +664,9 @@ stock ShowGotoPlayerListDialog(playerid)
 
 stock ShowPlayerClickedDialog(playerid, clickedplayerid)
 {
-	new 
-		playerName[MAX_PLAYER_NAME], 
-		stringToPrint[512], 
+	new
+		playerName[MAX_PLAYER_NAME],
+		stringToPrint[512],
 		title[MAX_PLAYER_NAME + 17];
 
 	if (!IsPlayerConnected(clickedplayerid) || gPlayers[playerid][AdminLevel] < 1)
@@ -680,9 +680,9 @@ stock ShowPlayerClickedDialog(playerid, clickedplayerid)
 	gPlayers[playerid][ClickedPlayerID] = clickedplayerid;
 
 	format(stringToPrint, sizeof(stringToPrint), "%s\n%s",
-			"Set 100 HP + armour",
-			"Install nitro"
-		);
+		"Set 100 HP + armour",
+		"Install nitro"
+	);
 
 	if (gPlayers[playerid][AdminLevel] < 2)
 	{
@@ -690,11 +690,11 @@ stock ShowPlayerClickedDialog(playerid, clickedplayerid)
 	}
 
 	format(stringToPrint, sizeof(stringToPrint), "%s\n%s\n%s\n%s",
-			stringToPrint,
-			"Port (get) the player",
-			"Port (goto) to the player",
-			"Set skin ID"
-	      );
+		stringToPrint,
+		"Port (get) the player",
+		"Port (goto) to the player",
+		"Set skin ID"
+	);
 
 	if (gPlayers[playerid][AdminLevel] < 3)
 	{
@@ -702,15 +702,15 @@ stock ShowPlayerClickedDialog(playerid, clickedplayerid)
 	}
 
 	format(stringToPrint, sizeof(stringToPrint), "%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s",
-			stringToPrint,
-			"Set drunk level",
-			"Kick from server",
-			"Print the packet loss",
-			"Reset cash money",
-			"Spectate",
-			"Give weapons",
-			"Give a specific weapon"
-	      );
+		stringToPrint,
+		"Set drunk level",
+		"Kick from server",
+		"Print the packet loss",
+		"Reset cash money",
+		"Spectate",
+		"Give weapons",
+		"Give a specific weapon"
+	);
 
 	if (gPlayers[playerid][AdminLevel] < 4)
 	{
@@ -718,20 +718,20 @@ stock ShowPlayerClickedDialog(playerid, clickedplayerid)
 	}
 
 	format(stringToPrint, sizeof(stringToPrint), "%s\n%s\n%s\n%s",
-			stringToPrint,
-			"Ban",
-			"Send fakechat",
-			"Set admin level"
-	      );
+		stringToPrint,
+		"Ban",
+		"Send fakechat",
+		"Set admin level"
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_PLAYER_CLICKED_LIST, DIALOG_STYLE_LIST, title, stringToPrint, "Select", "Cancel");
 }
 
 stock ShowPlayerSkinIDSetDialog(playerid)
 {
-	new 
+	new
 		clickedplayerid = gPlayers[playerid][ClickedPlayerID],
-		playerName[MAX_PLAYER_NAME], 
+		playerName[MAX_PLAYER_NAME],
 		title[128];
 
 	GetPlayerName(clickedplayerid, playerName);
@@ -742,9 +742,9 @@ stock ShowPlayerSkinIDSetDialog(playerid)
 
 stock ShowPlayerDrunkLevelSetDialog(playerid)
 {
-	new 
+	new
 		clickedplayerid = gPlayers[playerid][ClickedPlayerID],
-		playerName[MAX_PLAYER_NAME], 
+		playerName[MAX_PLAYER_NAME],
 		title[128];
 
 	GetPlayerName(clickedplayerid, playerName);
@@ -755,9 +755,9 @@ stock ShowPlayerDrunkLevelSetDialog(playerid)
 
 stock ShowPlayerAdminLevelSetDialog(playerid)
 {
-	new 
+	new
 		clickedplayerid = gPlayers[playerid][ClickedPlayerID],
-		playerName[MAX_PLAYER_NAME], 
+		playerName[MAX_PLAYER_NAME],
 		title[128];
 
 	GetPlayerName(clickedplayerid, playerName);
@@ -768,9 +768,9 @@ stock ShowPlayerAdminLevelSetDialog(playerid)
 
 stock ShowPlayerGiveWeaponDialog(playerid)
 {
-	new 
+	new
 		clickedplayerid = gPlayers[playerid][ClickedPlayerID],
-		playerName[MAX_PLAYER_NAME], 
+		playerName[MAX_PLAYER_NAME],
 		title[128];
 
 	GetPlayerName(clickedplayerid, playerName);
@@ -781,9 +781,9 @@ stock ShowPlayerGiveWeaponDialog(playerid)
 
 stock ShowPlayerFakechatDialog(playerid)
 {
-	new 
+	new
 		clickedplayerid = gPlayers[playerid][ClickedPlayerID],
-		playerName[MAX_PLAYER_NAME], 
+		playerName[MAX_PLAYER_NAME],
 		title[128];
 
 	GetPlayerName(clickedplayerid, playerName);
@@ -796,45 +796,45 @@ stock ShowPlayerFakechatDialog(playerid)
 
 stock ShowDeathmatchOptionsDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[256];
 
 	if (!gDeathmatch[playerid][IsRegistered] && !gDeathmatch[playerid][InGame])
 	{
 		format(stringToPrint, sizeof(stringToPrint), "%s",
-				"Register to Deathmatch"
-		      );
+			"Register to Deathmatch"
+		);
 
 		return ShowPlayerDialog(playerid, DIALOG_DEATHMATCH_OPTIONS, DIALOG_STYLE_LIST, "Deathmatch Options", stringToPrint, "Select", "Cancel");
 	}
 
 	format(stringToPrint, sizeof(stringToPrint), "%s",
-			"Leave Deathmatch"
-	      );
+		"Leave Deathmatch"
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_DEATHMATCH_OPTIONS, DIALOG_STYLE_LIST, "Deathmatch Options", stringToPrint, "Select", "Cancel");
 }
 
 stock ShowPhoneOptionsDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[256];
 
 	format(stringToPrint, sizeof(stringToPrint), "%s\n%s\n%s\n%s\n%s\n%s",
-			"Check Bank account balance",
-			"Lock/Unlock personal vehicle",
-			"Send SMS to player",
-			"Call Taxi",
-			"Call Car mechanic",
-			"Call Pizza delivery"
-		);
+		"Check Bank account balance",
+		"Lock/Unlock personal vehicle",
+		"Send SMS to player",
+		"Call Taxi",
+		"Call Car mechanic",
+		"Call Pizza delivery"
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_PHONE_OPTIONS, DIALOG_STYLE_LIST, "Phone Operations List", stringToPrint, "Select", "Cancel");
 }
 
 stock ShowPhonePMPlayerListDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[512] = "Name\tID";
 
 	for (new i = 0; i < MAX_PLAYERS; i++)
@@ -844,15 +844,15 @@ stock ShowPhonePMPlayerListDialog(playerid)
 			continue;
 		}
 
-		new 
+		new
 			playerName[MAX_PLAYER_NAME];
 		GetPlayerName(i, playerName);
 
 		format(stringToPrint, sizeof(stringToPrint), "%s\n%s\t%d",
-				stringToPrint,
-				playerName,
-				i
-		      );
+			stringToPrint,
+			playerName,
+			i
+		);
 	}
 
 	return ShowPlayerDialog(playerid, DIALOG_PHONE_PM_PLAYER_LIST, DIALOG_STYLE_TABLIST_HEADERS, "Players List", stringToPrint, "Select", "Cancel");
@@ -860,9 +860,9 @@ stock ShowPhonePMPlayerListDialog(playerid)
 
 stock ShowPhonePMTextDialog(playerid, clickedplayerid)
 {
-	new 
+	new
 		j = 0,
-		playerName[MAX_PLAYER_NAME], 
+		playerName[MAX_PLAYER_NAME],
 		title[128];
 
 	for (new i = 0; i < MAX_PLAYERS; i++)
@@ -871,7 +871,7 @@ stock ShowPhonePMTextDialog(playerid, clickedplayerid)
 		{
 			continue;
 		}
-	
+
 		gPlayers[playerid][OnlinePlayerList][j++] = i;
 	}
 
@@ -885,65 +885,65 @@ stock ShowPhonePMTextDialog(playerid, clickedplayerid)
 
 stock ShowPlayerAccountDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[512],
 		team_name[64];
 
 	if (gPlayers[playerid][TeamID])
 	{
-		format(team_name, sizeof(team_name), "%s", 
-				gTeams[ _: gPlayers[playerid][TeamID] - 1 ][TeamName]
-			);
+		format(team_name, sizeof(team_name), "%s",
+			gTeams[ _: gPlayers[playerid][TeamID] - 1 ][TeamName]
+		);
 	}
 	else
 	{
 		team_name = "None";
 	}
 
-	new 
+	new
 		version[16];
 	GetPlayerVersion(playerid, version, sizeof(version));
 
 	format(stringToPrint, sizeof(stringToPrint), "Account details:\n\n{FFFFFF}Cash: \t\t{00FF00}${FFD700}%d{FFFFFF}\nTeam: \t\t{FFD700}%s{FFFFFF} (ID: {FFD700}%d{FFFFFF})\nSkin ID:\t\t{FFD700}%d{FFFFFF}\nAdmin level: \t{FFD700}%d{FFFFFF}\nWanted level: \t{FFD700}%d{FFFFFF}\nPlayTime: \t{FFD700}%3d h %3d min %2d sec{FFFFFF}\n\nClient version: \t{FFD700}%s{FFFFFF}",
-			GetPlayerMoney(playerid),
-			team_name,
-			_: gPlayers[playerid][TeamID],
-			GetPlayerSkin(playerid),
-			gPlayers[playerid][AdminLevel],
-			GetPlayerWantedLevel(playerid),
-			floatround(gPlayers[playerid][PlayTime] / 1000 / 3600),
-			floatround(gPlayers[playerid][PlayTime] / 1000 / 60 % 60),
-			floatround(gPlayers[playerid][PlayTime] / 1000 % 60),
-			version
-	      );
+		GetPlayerMoney(playerid),
+		team_name,
+		_: gPlayers[playerid][TeamID],
+		GetPlayerSkin(playerid),
+		gPlayers[playerid][AdminLevel],
+		GetPlayerWantedLevel(playerid),
+		floatround(gPlayers[playerid][PlayTime] / 1000 / 3600),
+		floatround(gPlayers[playerid][PlayTime] / 1000 / 60 % 60),
+		floatround(gPlayers[playerid][PlayTime] / 1000 % 60),
+		version
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_PLAYER_ACCOUNT, DIALOG_STYLE_MSGBOX, "Player Account Info", stringToPrint, "Close", "");
 }
 
 stock ShowServerHelpListDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[512];
 	format(stringToPrint, sizeof(stringToPrint), "%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s",
-			"Show Player Commands",
-			"Show Admin Commands",
-			"Show Server Rules",
-			"Show Gamemode Credits",
-			"Taxi Missions Info",
-			"Tow Mission Info",
-			"Trucking Missions Info",
-			"Combat Missions Info",
-			"Properties Info",
-			"Racing Info",
-			"Prizes Info"
-		);
+		"Show Player Commands",
+		"Show Admin Commands",
+		"Show Server Rules",
+		"Show Gamemode Credits",
+		"Taxi Missions Info",
+		"Tow Mission Info",
+		"Trucking Missions Info",
+		"Combat Missions Info",
+		"Properties Info",
+		"Racing Info",
+		"Prizes Info"
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_HELP_LIST, DIALOG_STYLE_LIST, "Server Help", stringToPrint, "Select", "Close");
 }
 
 stock ShowServerRulesDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[512];
 	format(stringToPrint, sizeof(stringToPrint), "{FFD700}Game Server Rules{FFFFFF}\n\n1. No Carkill, Helikill, or Bikekill\n2. No Minigun or Jetpack usage\n3. No Cheating\n\nAnti-Cheat filterscript enabled (cheating => kick, or ban)");
 
@@ -952,23 +952,23 @@ stock ShowServerRulesDialog(playerid)
 
 stock ShowGameEditorListDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[256];
 	format(stringToPrint, sizeof(stringToPrint), "%s\n%s\n%s\n%s\n%s\n%s",
-			"Property Editor",
-			"Trucking Editor",
-			"Race Editor",
-			"Police Bribe Editor",
-			"Rampage Editor",
-			"Prize Editor"
-		);
+		"Property Editor",
+		"Trucking Editor",
+		"Race Editor",
+		"Police Bribe Editor",
+		"Rampage Editor",
+		"Prize Editor"
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_EDITOR_LIST, DIALOG_STYLE_LIST, "Game Editors", stringToPrint, "Select", "Cancel");
 }
 
 stock ShowBribeEditorMainDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[256];
 	format(stringToPrint, sizeof(stringToPrint), "Add new bribe pickup\nDelete a pickup");
 
@@ -977,7 +977,7 @@ stock ShowBribeEditorMainDialog(playerid)
 
 stock ShowBribeEditorNoteDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[256];
 	format(stringToPrint, sizeof(stringToPrint), "{FFD700}Police Bribe Pickup Note{FFFFFF}\n\nAdd a note for a new police bribe pickup:\n");
 
@@ -986,13 +986,13 @@ stock ShowBribeEditorNoteDialog(playerid)
 
 stock ShowPropertyEditorMainDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[256];
 	format(stringToPrint, sizeof(stringToPrint), "%s\n%s\n%s",
-			"Draft New Property",
-			"List Existing Properties (personal)",
-			"List Existing Properties (commercial)"
-		);
+		"Draft New Property",
+		"List Existing Properties (personal)",
+		"List Existing Properties (commercial)"
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_PROPERTY_EDITOR_MAIN, DIALOG_STYLE_LIST, "Property Editor", stringToPrint, "Select", "Cancel");
 }
@@ -1004,32 +1004,32 @@ stock ShowPropertyEditorNewIDDialog(playerid)
 
 stock ShowRaceEditorMainDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[128];
 	format(stringToPrint, sizeof(stringToPrint), "%s\n%s",
-			"Draft New Race",
-			"List Existing Races"
-		);
+		"Draft New Race",
+		"List Existing Races"
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_RACE_EDITOR_MAIN, DIALOG_STYLE_LIST, "Race Editor", stringToPrint, "Select", "Cancel");
 }
 
 stock ShowRaceEditorOptionsDialog(playerid, raceid)
 {
-	new 
+	new
 		stringToPrint[256],
 		title[70];
 
 	format(title, sizeof(title), "Race '%s'", gRaces[raceid][Name]);
 
 	format(stringToPrint, sizeof(stringToPrint), "%s\n%s\n%s\n%s\n%s\n%s",
-			"Change Name",
-			"Change Cost in Dollars",
-			"Change Prize in Dollars",
-			"Change Start Coords",
-			"Record New Race Track/Path",
-			"Save Race Data"
-		);
+		"Change Name",
+		"Change Cost in Dollars",
+		"Change Prize in Dollars",
+		"Change Start Coords",
+		"Record New Race Track/Path",
+		"Save Race Data"
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_RACE_EDITOR_OPTIONS, DIALOG_STYLE_LIST, title, stringToPrint, "Select", "Cancel");
 }
@@ -1051,79 +1051,79 @@ stock ShowRaceEditorPrizeChangeDialog(playerid)
 
 stock ShowTruckingEditorMainDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[256];
 
 	format(stringToPrint, sizeof(stringToPrint), "%s%s",
-			"New Trucking Point\n",
-			"List Existing Points"
-	      );
+		"New Trucking Point\n",
+		"List Existing Points"
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_TRUCKING_EDITOR_MAIN, DIALOG_STYLE_LIST, "Trucking Point Editor", stringToPrint, "Select", "Cancel");
 }
 
 stock ShowTruckingEditorOptionsDialog(playerid)
 {
-	new 
-		stringToPrint[256], 
+	new
+		stringToPrint[256],
 		title[128];
 
 	format(stringToPrint, sizeof(stringToPrint), "%s%s%s%s%s%s%s%s",
-			"Change Name\n",
-			"Change Type\n",
-			"Record Checkpoint Coords\n",
-			"Record Info Pickup Coords\n",
-			"Record Truck Coords\n",
-			"Record Gas Trailer Coords\n",
-			"Record Freight Trailer Coords\n",
-			"Save Trucking Point"
-		);
+		"Change Name\n",
+		"Change Type\n",
+		"Record Checkpoint Coords\n",
+		"Record Info Pickup Coords\n",
+		"Record Truck Coords\n",
+		"Record Gas Trailer Coords\n",
+		"Record Freight Trailer Coords\n",
+		"Save Trucking Point"
+	);
 
-	format(title, sizeof(title), "Trucking Point (ID %d): %s", 
-			gTruckingEdit[playerid][ID],
-			gTruckingPoints[ gTruckingEdit[playerid][ID] ][Name]
-		);
+	format(title, sizeof(title), "Trucking Point (ID %d): %s",
+		gTruckingEdit[playerid][ID],
+		gTruckingPoints[ gTruckingEdit[playerid][ID] ][Name]
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_TRUCKING_EDITOR_OPTIONS, DIALOG_STYLE_LIST, title, stringToPrint, "Select", "Cancel");
 }
 
 stock ShowTruckingEditorNameDialog(playerid)
 {
-	new 
+	new
 		title[128];
 
 	format(title, sizeof(title), "Trucking Point ID: %d",
-			gTruckingEdit[playerid][ID]
-		);
+		gTruckingEdit[playerid][ID]
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_TRUCKING_EDITOR_NAME, DIALOG_STYLE_INPUT, title, "Enter new name for the trucking point:", "Apply", "Cancel");
 }
 
 stock ShowTruckingEditorTypeDialog(playerid)
 {
-	new 
-		stringToPrint[128], 
+	new
+		stringToPrint[128],
 		title[128];
 
 	format(stringToPrint, sizeof(stringToPrint), "%s%s",
-			"Petrol Station\n",
-			"Generic Freight Point"
-		);
+		"Petrol Station\n",
+		"Generic Freight Point"
+	);
 
 	format(title, sizeof(title), "Trucking Point ID: %d",
-			gTruckingEdit[playerid][ID]
-		);
+		gTruckingEdit[playerid][ID]
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_TRUCKING_EDITOR_TYPE, DIALOG_STYLE_LIST, title, stringToPrint, "Select", "Cancel");
 }
 
 stock ShowPrizesInfoDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[512];
 
 	format(stringToPrint, sizeof(stringToPrint), "{FFD700}Tiki Pickups{FFFFFF}\n\nTiki prizes have form of a small green sculpture pickup (Tiki).\nThese pickups are placed in the Los Santos area.\n\nPrize: ${00FF00}10M{FFFFFF} + a potential to receive the Admin level\n\n{FFD700}Pumpkin Pickups{FFFFFF}\n\nPumpkin prizes have form of a orange pumpkin pickups.\nThese are located mainly in the Bone County (desert) area.\n\nPrize: ${00FF00}1.5M{FFFFFF}");
-		
+
 	return ShowPlayerDialog(playerid, DIALOG_PRIZE_LIST, DIALOG_STYLE_MSGBOX, "Prizes Info", stringToPrint, "Close", "");
 }
 
@@ -1131,27 +1131,27 @@ stock ShowPrizesInfoDialog(playerid)
 
 stock ShowCreditsDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[1024];
 
 	format(stringToPrint, sizeof(stringToPrint), "%s%s%s, %s%s%d.%d.%d",
-			"{FFD700}CrazyRaceLife2{FFFFFF} (CRL2)\n\n",
-			"Credits: {00FF00}",
-			GAMEMODE_CREDITS_OG,
-			GAMEMODE_CREDITS_NEW,
-			"{FFFFFF}\nVersion: {00FF00}",
-		    CRAZY_RACE_LIFE_2_VERSION_MAJOR,
-			CRAZY_RACE_LIFE_2_VERSION_MINOR,
-			CRAZY_RACE_LIFE_2_VERSION_PATCH
-	      );
+		"{FFD700}CrazyRaceLife2{FFFFFF} (CRL2)\n\n",
+		"Credits: {00FF00}",
+		GAMEMODE_CREDITS_OG,
+		GAMEMODE_CREDITS_NEW,
+		"{FFFFFF}\nVersion: {00FF00}",
+		CRAZY_RACE_LIFE_2_VERSION_MAJOR,
+		CRAZY_RACE_LIFE_2_VERSION_MINOR,
+		CRAZY_RACE_LIFE_2_VERSION_PATCH
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_CREDITS, DIALOG_STYLE_MSGBOX, "Gamemode Credits", stringToPrint, "Close", "");
 }
 
 stock ShowWantedListDialog(playerid)
 {
-	new 
-		playerName[MAX_PLAYER_NAME], 
+	new
+		playerName[MAX_PLAYER_NAME],
 		stringToPrint[1024] = "{FFD700}Wanted levels by players{FFFFFF}:\n\n";
 
 	for (new i = 0; i < MAX_PLAYERS; i++)
@@ -1164,11 +1164,11 @@ stock ShowWantedListDialog(playerid)
 		GetPlayerName(i, playerName, sizeof(playerName));
 
 		format(stringToPrint, sizeof(stringToPrint), "%sWanted Level: {00FF00}%3d{FFFFFF}\t\t{FFD700}%s{FFFFFF} [ID: {00FF00}%2d{FFFFFF}]\n",
-				stringToPrint,
-				GetPlayerWantedLevel(i),
-				playerName,
-				i
-			);
+			stringToPrint,
+			GetPlayerWantedLevel(i),
+			playerName,
+			i
+		);
 	}
 
 	return ShowPlayerDialog(playerid, DIALOG_WANTED_LIST, DIALOG_STYLE_MSGBOX, "Wanted List", stringToPrint, "Close", "");
@@ -1176,7 +1176,7 @@ stock ShowWantedListDialog(playerid)
 
 stock ShowTaxiHelpDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[1024] = "{FFD700}Taxi Missions{FFFFFF}\n\nA mission can be invoked using the {FFD700}/taxi{FFFFFF} command.\nFor the mission to start, player needs to be in any taxi cab.\nThese vehicles are located at train stations and at airports all across the map.\n\n{FFD700}Commissions{FFFFFF}\n\nA commission is calculated using the done missions count and using a special distance coefficient:\nthe more missions driven and the more distance between a start and destination point, the more the commission.";
 
 	return ShowPlayerDialog(playerid, DIALOG_TAXI_HELP, DIALOG_STYLE_MSGBOX, "Taxi Missions", stringToPrint, "Close", "");
@@ -1184,7 +1184,7 @@ stock ShowTaxiHelpDialog(playerid)
 
 stock ShowTowHelpDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[1024] = "{FFD700}Tow Missions{FFFFFF}\n\nFor a mission to be started, a player needs to be driving any tow truck.\nThese vehicles are located at SF docks, where the car impound checkpoint is located too. A mission is started using the {FFD700}/tow{FFFFFF} command.\nPlayer should be using the controls for the hook rising and downing.\nThe hook must be full risen to tow any vehicle and using the {FFD700}SUBMISSION_KEY{FFFFFF} a vehicle is towed.\n\n{FFD700}Commissions{FFFFFF}\n\nA commission is calculated using the done missions count and using the special distance coefficient:\nthe more missions done and the more distance between the a mission start and the checkpoint, the more commission is earned.";
 
 	return ShowPlayerDialog(playerid, DIALOG_TOW_HELP, DIALOG_STYLE_MSGBOX, "Tow Missions", stringToPrint, "Close", "");
@@ -1192,7 +1192,7 @@ stock ShowTowHelpDialog(playerid)
 
 stock ShowTruckingHelpDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[1024] = "{FFD700}Trucking Missions{FFFFFF}\n\nA mission can be started using the {FFD700}/truck{FFFFFF} command.\nTo start the mission properly, player needs to drive a truck with a proper trailer attached.\nTrucks and trailers are usually located at petrol stations all across the map.\nA mission cannot be done without a trailer, so it needs to be attached the whole time.\n\n{FFD700}Commissions{FFFFFF}\n\nA trucking mission commission is calculated the similar way as at the taxi missions:\nthere is a base ($10k) and bonus taken from the mission done count and distance between the start and destination points.";
 
 	return ShowPlayerDialog(playerid, DIALOG_TRUCKING_HELP, DIALOG_STYLE_MSGBOX, "Trucking Missions", stringToPrint, "Close", "");
@@ -1200,7 +1200,7 @@ stock ShowTruckingHelpDialog(playerid)
 
 stock ShowCombatHelpDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[1024] = "{FFD700}Combat Missions{FFFFFF}\n\nA combat mission cna be invoked using the {FFD700}/combat{FFFFFF} command.\nCurrent settings spawn around 21 NPCs inside the LV Planning Centre interior.\nThe goal is to pick up as many briefcases as possible before leaving the interior at the top of the interior.\nThen, using a helicopter, a player is to carry the briefcases to the docks in LS to exchange them with money ($0.5M per briefcases).";
 
 	return ShowPlayerDialog(playerid, DIALOG_COMBAT_HELP, DIALOG_STYLE_MSGBOX, "Combat Missions", stringToPrint, "Close", "");
@@ -1208,7 +1208,7 @@ stock ShowCombatHelpDialog(playerid)
 
 stock ShowPropertyHelpDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[2048] = "{FFD700}Properties{FFFFFF}\n\nA property is a special type of building that can be either bought (a personal property), or rented (a commercial one).\n\n{FFD700}Personal properties{FFFFFF}\n\nA personal property can be bought using a custom dialog window that is shown to player when enterying a green house pickup.\nThe cost of the personal property is set a bit high, but according to other costs/commissions in the game it is still affordabele.\nThe perosnal property has a common private interior with a palette of pickups (health, skins, drugz and the exit pickup).\nThe property can be sold too, but a 10%% commission is taken by the real estate broker.\nA list of personal properties can be invoked using the {FFD700}/property{FFFFFF} command.\nThe personal property can be used as a spawn point and a custom vehicle can be attached to it as well.\n\n{FFD700}Commercial properties{FFFFFF}\n\nA commercial property is for rent only. It is usually a business located all across the map.\nWhen a player rents this type of property, a rent-lock is activated. This means that no player can rent it away from such player for 3 days.\nThe rented property generates a periodic commission, which is given to player in cash with a custom salary altogether.";
 
 	return ShowPlayerDialog(playerid, DIALOG_PROPERTY_HELP, DIALOG_STYLE_MSGBOX, "Properties Info", stringToPrint, "Close", "");
@@ -1216,7 +1216,7 @@ stock ShowPropertyHelpDialog(playerid)
 
 stock ShowRaceHelpDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[2048] = "{FFD700}Racing{FFFFFF}\n\nThis gamemode introduces a variety of racing options. A list of all races available can be invoked using the {FFD700}/race{FFFFFF} command.\nEach race has its start/register cost and a prize in dollars.\nThere are 3 types of races: air, ground and naval.\nBefore selecting a race, a player has to be inside any (suitable) vehicle as a driver.\nWhen a race is selected, the player is ported/warped to the starting point of such race.\nThe race starts when a player reaches the first race checkpoint.\nTo finish a race, all checkpoints have to be reached.\nDuring a race, the vehicle cannot be fixed using the {FFD700}/fix{FFFFFF} command, but a car mechanic can repair the vehicle though (so consider taking one with you when racing).\nThere is no limitation for vehicles (yet), this means that the race can be finished on foot too (after leaving a vehicle after a player registers themselves to the race).\nA race can be left prematurely by the {FFD700}/race{FFFFFF} command too.\n\n{FFD700}High Scores{FFFFFF}\n\nEach race being finished is listed in the high scores table: try the {FFD700}/scores{FFFFFF} command to invoke it.\nEach table shows the first 3 positions of racers ordered by the time elapsed when finishing such race (the lower, the better).";
 
 	return ShowPlayerDialog(playerid, DIALOG_RACE_HELP, DIALOG_STYLE_MSGBOX, "Racing Info", stringToPrint, "Close", "");
@@ -1224,14 +1224,14 @@ stock ShowRaceHelpDialog(playerid)
 
 stock ShowTaxiMissionStartOptionsDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[256];
 	format(stringToPrint, sizeof(stringToPrint), "%s%s%s%s",
-			"Las Venturas\n",
-			"San Fierro\n",
-			"Los Santos\n",
-			"Whole Map"
-		);
+		"Las Venturas\n",
+		"San Fierro\n",
+		"Los Santos\n",
+		"Whole Map"
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_TAXI_START_OPTIONS, DIALOG_STYLE_LIST, "Taxi Mission", stringToPrint, "Select", "Close");
 }
@@ -1241,35 +1241,35 @@ stock ShowTaxiMissionOptionsDialog(playerid)
 	new
 		stringToPrint[256];
 	format(stringToPrint, sizeof(stringToPrint), "%s%s",
-			"Show next destination\n",
-			"Exit minigame"
-		);
+		"Show next destination\n",
+		"Exit minigame"
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_TAXI_OPTIONS, DIALOG_STYLE_LIST, "Taxi Mission Options", stringToPrint, "Select", "Close");
 }
 
 stock ShowHighScoresOptionsDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[256];
 	format(stringToPrint, sizeof(stringToPrint), "%s%s%s%s%s%s",
-			"Races\n",
-			"Deathmatch\n",
-			"Missions\n",
-			"Combat\n",
-			"PlayTime\n",
-			"Properties"
-		);
+		"Races\n",
+		"Deathmatch\n",
+		"Missions\n",
+		"Combat\n",
+		"PlayTime\n",
+		"Properties"
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_HIGH_SCORES_OPTIONS, DIALOG_STYLE_LIST, "High Scores", stringToPrint, "Select", "Close");
 }
 
 stock ShowHighScoresPlayTimeDialog(playerid)
 {
-	new 
+	new
 		query[512] = "SELECT id, nickname, playtime FROM users WHERE playtime IS NOT 0 ORDER BY playtime DESC LIMIT 30";
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
 	if (!result)
 	{
@@ -1285,27 +1285,27 @@ stock ShowHighScoresPlayTimeDialog(playerid)
 		return 1;
 	}
 
-	new 
-		i = 1, 
+	new
+		i = 1,
 		stringToPrint[2048] = "{FFD700}Top 30 players by Playtime:{FFFFFF}\n";
 
 	do
 	{
-		new 
-			nickname[MAX_PLAYER_NAME], 
+		new
+			nickname[MAX_PLAYER_NAME],
 			value;
 
 		DB_GetFieldStringByName(result, "nickname", nickname, sizeof(nickname));
 		value = DB_GetFieldIntByName(result, "playtime");
 
-		format(stringToPrint, sizeof(stringToPrint), "%s\n%2d: %3d h %2d min %2d sec \t\t {FFD700}%s{FFFFFF}", 
-				stringToPrint, 
-				i, 
-				value / 1000 / 3600,
-				value / 1000 / 60 % 60,
-				value / 1000 % 60,
-				nickname
-			);
+		format(stringToPrint, sizeof(stringToPrint), "%s\n%2d: %3d h %2d min %2d sec \t\t {FFD700}%s{FFFFFF}",
+			stringToPrint,
+			i,
+			value / 1000 / 3600,
+			value / 1000 / 60 % 60,
+			value / 1000 % 60,
+			nickname
+		);
 		i++;
 	}
 	while (DB_SelectNextRow(result));
@@ -1436,12 +1436,12 @@ stock ShowHighScoresPropertiesDialog(playerid)
 				Float: share = totalArea[i] ? floatmul(floatdiv(rowCount[j], totalArea[i]), 100.0) : 0.0;
 
 			format(stringToPrint, sizeof(stringToPrint), "%s\n%d. {00FF00}%3d{FFFFFF} (%2.2f %%)\t\t{FFD700}%s{FFFFFF}",
-					stringToPrint,
-					rowRank[j],
-					rowCount[j],
-					share,
-					rowNickname[j]
-				);
+				stringToPrint,
+				rowRank[j],
+				rowCount[j],
+				share,
+				rowNickname[j]
+			);
 		}
 	}
 
@@ -1450,10 +1450,10 @@ stock ShowHighScoresPropertiesDialog(playerid)
 
 stock ShowHighScoresDeathmatchDialog(playerid)
 {
-	new 
+	new
 		query[512] = "SELECT s.value, u.nickname FROM ( SELECT type, value, user_id, ROW_NUMBER() OVER (PARTITION BY type ORDER BY value ASC) AS rank FROM high_scores ) s JOIN users u ON u.id = s.user_id WHERE s.rank <= 5 AND s.type = 2 ORDER BY s.value DESC, s.rank";
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
 	if (!result)
 	{
@@ -1475,8 +1475,8 @@ stock ShowHighScoresDeathmatchDialog(playerid)
 
 	do
 	{
-		new 
-			nickname[MAX_PLAYER_NAME], 
+		new
+			nickname[MAX_PLAYER_NAME],
 			value;
 
 		DB_GetFieldStringByName(result, "nickname", nickname, sizeof(nickname));
@@ -1497,14 +1497,14 @@ stock ShowHighScoresMissionListDialog(playerid)
 	new
 		stringToPrint[256];
 	format(stringToPrint, sizeof(stringToPrint), "%s%s%s%s%s%s%s",
-			"Combat\n",
-			"Drug\n",
-			"Rampage\n",
-			"Rob\n",
-			"Taxi\n",
-			"Tow\n",
-			"Truck"
-		);
+		"Combat\n",
+		"Drug\n",
+		"Rampage\n",
+		"Rob\n",
+		"Taxi\n",
+		"Tow\n",
+		"Truck"
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_HIGH_SCORES_MISSION_LIST, DIALOG_STYLE_LIST, "High Scores: Missions", stringToPrint, "Select", "Back");
 }
@@ -1513,10 +1513,10 @@ stock ShowHighScoresMissionListDialog(playerid)
 
 stock ShowHighScoresMissionTaxiDialog(playerid)
 {
-	new 
+	new
 		query[512] = "SELECT s.value, s.spec_id, u.nickname FROM ( SELECT type, value, spec_id, user_id, ROW_NUMBER() OVER (PARTITION BY type ORDER BY value DESC) AS rank FROM high_scores ) s JOIN users u ON u.id = s.user_id WHERE s.rank <= 10 AND s.type = 3 ORDER BY s.value DESC, s.rank";
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
 	if (!result)
 	{
@@ -1544,21 +1544,21 @@ stock ShowHighScoresMissionTaxiDialog(playerid)
 		switch (areaid)
 		{
 			case AREA_LV:
-				{
-					area = "(Las Venturas)";
-				}
+			{
+				area = "(Las Venturas)";
+			}
 			case AREA_SF:
-				{
-					area = "(San Fierro)";
-				}
+			{
+				area = "(San Fierro)";
+			}
 			case AREA_LS:
-				{
-					area = "(Los Santos)";
-				}
+			{
+				area = "(Los Santos)";
+			}
 			case AREA_ALL:
-				{
-					area = "(Whole map)";
-				}
+			{
+				area = "(Whole map)";
+			}
 		}
 
 		if (value)
@@ -1586,10 +1586,10 @@ stock ShowHighScoresMissionTaxiDialog(playerid)
 
 	do
 	{
-		new 
-			nickname[MAX_PLAYER_NAME], 
-			areaid, 
-			area[32], 
+		new
+			nickname[MAX_PLAYER_NAME],
+			areaid,
+			area[32],
 			value;
 
 		DB_GetFieldStringByName(result, "nickname", nickname, sizeof(nickname));
@@ -1599,21 +1599,21 @@ stock ShowHighScoresMissionTaxiDialog(playerid)
 		switch (areaid)
 		{
 			case AREA_LV:
-				{
-					area = "(Las Venturas)";
-				}
+			{
+				area = "(Las Venturas)";
+			}
 			case AREA_SF:
-				{
-					area = "(San Fierro)";
-				}
+			{
+				area = "(San Fierro)";
+			}
 			case AREA_LS:
-				{
-					area = "(Los Santos)";
-				}
+			{
+				area = "(Los Santos)";
+			}
 			case AREA_ALL:
-				{
-					area = "(Whole map)";
-				}
+			{
+				area = "(Whole map)";
+			}
 		}
 
 		if (value)
@@ -1650,8 +1650,8 @@ stock ShowHighScoresMissionTruckDialog(playerid)
 
 	do
 	{
-		new 
-			nickname[MAX_PLAYER_NAME], 
+		new
+			nickname[MAX_PLAYER_NAME],
 			value;
 
 		DB_GetFieldStringByName(result, "nickname", nickname, sizeof(nickname));
@@ -1682,8 +1682,8 @@ stock ShowHighScoresMissionTruckDialog(playerid)
 
 	do
 	{
-		new 
-			nickname[MAX_PLAYER_NAME], 
+		new
+			nickname[MAX_PLAYER_NAME],
 			value;
 
 		DB_GetFieldStringByName(result, "nickname", nickname, sizeof(nickname));
@@ -1723,9 +1723,9 @@ stock ShowHighScoresMissionTowDialog(playerid)
 
 	do
 	{
-		new 
-			nickname[MAX_PLAYER_NAME], 
-			done, 
+		new
+			nickname[MAX_PLAYER_NAME],
+			done,
 			models;
 
 		DB_GetFieldStringByName(result, "nickname", nickname, sizeof(nickname));
@@ -1757,9 +1757,9 @@ stock ShowHighScoresMissionTowDialog(playerid)
 
 	do
 	{
-		new 
-			nickname[MAX_PLAYER_NAME], 
-			done, 
+		new
+			nickname[MAX_PLAYER_NAME],
+			done,
 			models;
 
 		DB_GetFieldStringByName(result, "nickname", nickname, sizeof(nickname));
@@ -1803,10 +1803,10 @@ stock ShowHighScoresRampageDialog(playerid)
 
 	do
 	{
-		new 
-			nickname[MAX_PLAYER_NAME], 
+		new
+			nickname[MAX_PLAYER_NAME],
 			rampageName[64],
-			killed, 
+			killed,
 			time;
 
 		DB_GetFieldStringByName(result, "nickname", nickname, sizeof(nickname));
@@ -1818,7 +1818,7 @@ stock ShowHighScoresRampageDialog(playerid)
 		{
 			continue;
 		}
-			
+
 		format(stringToPrint, sizeof(stringToPrint), "%s\n{FFFFFF}%d: {00FF00}%3d{FFFFFF}\t%2d:%02d ({FFD700}%s{FFFFFF})\t\t {FFD700}%s{FFFFFF}", stringToPrint, i, killed, time / 1000 / 60, time / 1000 % 60, rampageName, nickname);
 		i++;
 	}
@@ -1843,10 +1843,10 @@ stock ShowHighScoresRampageDialog(playerid)
 
 	do
 	{
-		new 
-			nickname[MAX_PLAYER_NAME], 
+		new
+			nickname[MAX_PLAYER_NAME],
 			rampageName[64],
-			killed, 
+			killed,
 			time;
 
 		DB_GetFieldStringByName(result, "nickname", nickname, sizeof(nickname));
@@ -1858,7 +1858,7 @@ stock ShowHighScoresRampageDialog(playerid)
 		{
 			continue;
 		}
-		
+
 		format(stringToPrint, sizeof(stringToPrint), "%s\n{FFFFFF}%d: {00FF00}%3d{FFFFFF}\t%2d:%02d ({FFD700}%s{FFFFFF})\t\t {FFD700}%s{FFFFFF}", stringToPrint, i, killed, time / 1000 / 60, time / 1000 % 60, rampageName, nickname);
 		i++;
 
@@ -1976,8 +1976,8 @@ stock ShowHighScoresMissionDrugDialog(playerid)
 
 	do
 	{
-		new 
-			nickname[MAX_PLAYER_NAME], 
+		new
+			nickname[MAX_PLAYER_NAME],
 			amount,
 			time;
 
@@ -1989,7 +1989,7 @@ stock ShowHighScoresMissionDrugDialog(playerid)
 		{
 			continue;
 		}
-			
+
 		format(stringToPrint, sizeof(stringToPrint), "%s\n{FFFFFF}%d: {00FF00}%3d{FFFFFF}\t %3d:%02d min\t\t {FFD700}%s{FFFFFF}", stringToPrint, i, amount, time / 1000 / 60, time / 1000 % 60, nickname);
 		i++;
 	}
@@ -2012,8 +2012,8 @@ stock ShowHighScoresMissionDrugDialog(playerid)
 
 	do
 	{
-		new 
-			nickname[MAX_PLAYER_NAME], 
+		new
+			nickname[MAX_PLAYER_NAME],
 			amount,
 			time;
 
@@ -2025,7 +2025,7 @@ stock ShowHighScoresMissionDrugDialog(playerid)
 		{
 			continue;
 		}
-			
+
 		format(stringToPrint, sizeof(stringToPrint), "%s\n{FFFFFF}%d: {00FF00}%3d{FFFFFF}\t %3d:%02d min\t\t {FFD700}%s{FFFFFF}", stringToPrint, i, amount, time / 1000 / 60, time / 1000 % 60, nickname);
 		i++;
 	}
@@ -2038,11 +2038,11 @@ stock ShowHighScoresMissionDrugDialog(playerid)
 
 stock ShowHighScoresCombatDialog(playerid)
 {
-	new 
-		query[512] = "SELECT s.value, s.spec_id, u.nickname FROM ( SELECT type, value, spec_id, user_id, ROW_NUMBER() OVER (PARTITION BY type ORDER BY value DESC) AS rank FROM high_scores ) s JOIN users u ON u.id = s.user_id WHERE s.rank <= 10 AND s.type = 5 ORDER BY s.value DESC, s.rank", 
+	new
+		query[512] = "SELECT s.value, s.spec_id, u.nickname FROM ( SELECT type, value, spec_id, user_id, ROW_NUMBER() OVER (PARTITION BY type ORDER BY value DESC) AS rank FROM high_scores ) s JOIN users u ON u.id = s.user_id WHERE s.rank <= 10 AND s.type = 5 ORDER BY s.value DESC, s.rank",
 		stringToPrint[1024];
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
 	if (!result)
 	{
@@ -2051,17 +2051,17 @@ stock ShowHighScoresCombatDialog(playerid)
 		return 0;
 	}
 
-	new 
-		i = 1, 
+	new
+		i = 1,
 		s = 0;
 
 	format(stringToPrint, sizeof(stringToPrint), "{FFD700}Top 10 Combat missions and players{FFFFFF}\n");
 
 	do
 	{
-		new 
-			nickname[MAX_PLAYER_NAME], 
-			value, 
+		new
+			nickname[MAX_PLAYER_NAME],
+			value,
 			missionid;
 
 		DB_GetFieldStringByName(result, "nickname", nickname, sizeof(nickname));
@@ -2106,9 +2106,9 @@ stock ShowHighScoresCombatDialog(playerid)
 
 	do
 	{
-		new 
-			nickname[MAX_PLAYER_NAME], 
-			done, 
+		new
+			nickname[MAX_PLAYER_NAME],
+			done,
 			missionid;
 
 		DB_GetFieldStringByName(result, "nickname", nickname, sizeof(nickname));
@@ -2132,11 +2132,11 @@ stock ShowHighScoresCombatDialog(playerid)
 
 stock ShowCombatListDialog(playerid)
 {
-	new 
-		stringToPrint[512], 
+	new
+		stringToPrint[512],
 		query[256] = "select id, name from combat_mission where id > 0";
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
 	if (!result)
 	{
@@ -2153,8 +2153,8 @@ stock ShowCombatListDialog(playerid)
 
 	do
 	{
-		new 
-			id, 
+		new
+			id,
 			name[64];
 
 		id = DB_GetFieldIntByName(result, "id");
@@ -2171,11 +2171,11 @@ stock ShowCombatListDialog(playerid)
 
 stock ShowPlayerLocaleListDialog(playerid)
 {
-	new 
-		stringToPrint[128], 
+	new
+		stringToPrint[128],
 		query[64] = "SELECT lang_name FROM locale_types";
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
 	if (!result)
 	{
@@ -2192,7 +2192,7 @@ stock ShowPlayerLocaleListDialog(playerid)
 
 	do
 	{
-		new 
+		new
 			name[64];
 
 		DB_GetFieldStringByName(result, "lang_name", name, sizeof(name));
@@ -2208,11 +2208,11 @@ stock ShowPlayerLocaleListDialog(playerid)
 
 stock ShowBlackMarketItemListDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[1024],
-		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, 
+		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle,
 			"SELECT i.id, u.id AS uid, u.nickname, t.id AS tid, t.name, i.amount, i.value, p.price FROM (SELECT id, drug_type, settler_id, amount, value FROM black_market_items) i JOIN users u ON u.id = i.settler_id JOIN drug_types t ON t.id = i.drug_type JOIN drug_prices p ON p.id = i.drug_type");
-	if (!result) 
+	if (!result)
 	{
 		print("Database error: cannot fetch black market items!");
 		return 1;
@@ -2224,7 +2224,7 @@ stock ShowBlackMarketItemListDialog(playerid)
 		return SendClientMessage(playerid, COLOR_YELLOW, "[ MARKET ] No offers set on market!");
 	}
 
-	new 
+	new
 		i = 0;
 
 	do
@@ -2234,12 +2234,12 @@ stock ShowBlackMarketItemListDialog(playerid)
 			break;
 		}
 
-		new 
+		new
 			settler_id = DB_GetFieldIntByName(result, "uid"),
-		    	offer_id = DB_GetFieldIntByName(result, "id"),
-		    	type = DB_GetFieldIntByName(result, "tid") - 1,
-		    	Float: amount = DB_GetFieldFloatByName(result, "amount"),
-		   	price = DB_GetFieldIntByName(result, "price"),
+			offer_id = DB_GetFieldIntByName(result, "id"),
+			type = DB_GetFieldIntByName(result, "tid") - 1,
+			Float: amount = DB_GetFieldFloatByName(result, "amount"),
+			price = DB_GetFieldIntByName(result, "price"),
 			value = DB_GetFieldIntByName(result, "value"),
 			nickname[MAX_PLAYER_NAME], drug_name[64];
 
@@ -2258,14 +2258,14 @@ stock ShowBlackMarketItemListDialog(playerid)
 		gBlackMarketItems[i][Type] = DrugType: type;
 
 		format(stringToPrint, sizeof(stringToPrint), "%s{FFFFFF}[%3d] {FFD700}%.2f{FFFFFF} %s (%s): {00FF00}$%d{FFFFFF} (mkt: %d)\n",
-				stringToPrint,
-				offer_id,
-				amount,
-				drug_name,
-				nickname,
-				value,
-				floatround(price * gBlackMarketRatio)
-			);
+			stringToPrint,
+			offer_id,
+			amount,
+			drug_name,
+			nickname,
+			value,
+			floatround(price * gBlackMarketRatio)
+		);
 
 		i++;
 	}
@@ -2278,7 +2278,7 @@ stock ShowBlackMarketItemListDialog(playerid)
 
 stock ShowBlackMarketMainDialog(playerid, bool: withFence = false)
 {
-	new 
+	new
 		stringToPrint[128] = "List actual market items\nPlace new offer";
 
 	if (withFence)
@@ -2305,13 +2305,13 @@ stock ShowFenceDialog(playerid)
 		return SendClientMessageLocalized(playerid, I18N_FENCE_CLOSED);
 	}
 
-	new 
+	new
 		caption[64],
 		stringToPrint[512] = "Substance/stuff\tIn pockets\tFence pays per unit";
 
 	for (new i = 0; i < MAX_DRUG_TYPES; i++)
 	{
-		new 
+		new
 			partial[64];
 
 		format(partial, sizeof(partial), "\n%s\t%d\t$%.2f", gDrugz[i][DrugName], gPlayers[playerid][Drugs][i], GetFenceUnitPrice(i));
@@ -2333,24 +2333,24 @@ stock ShowFenceAmountDialog(playerid)
 		return 1;
 	}
 
-	new 
+	new
 		stringToPrint[256];
 	format(stringToPrint, sizeof(stringToPrint), "{FFD700}Fence{FFFFFF}\n\nSubstance: {FFD700}%s{FFFFFF}\nIn pockets: {00FF00}%d{FFFFFF}\nFence pays (per unit): {00FF00}$%.2f{FFFFFF}\n\nSet the amount you want to sell:",
-			gDrugz[drugid][DrugName],
-			gPlayers[playerid][Drugs][drugid],
-			GetFenceUnitPrice(drugid)
-		);
+		gDrugz[drugid][DrugName],
+		gPlayers[playerid][Drugs][drugid],
+		GetFenceUnitPrice(drugid)
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_FENCE_AMOUNT, DIALOG_STYLE_INPUT, "Fence", stringToPrint, "Sell", "Close");
 }
 
 stock ShowBlackMarketNewDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[512] = "Substance/stuff\tIn pockets\tMarket price";
 
 	new DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, "SELECT id, name, price FROM drug_prices");
-	if (!result) 
+	if (!result)
 	{
 		print("Database error: cannot fetch drug type names and prices!");
 		return 1;
@@ -2358,25 +2358,25 @@ stock ShowBlackMarketNewDialog(playerid)
 
 	do
 	{
-		new 
+		new
 			id = DB_GetFieldIntByName(result, "id");
 		if (!id)
 		{
 			continue;
 		}
 
-		new 
+		new
 			name[64],
 			price = DB_GetFieldIntByName(result, "price");
 
 		DB_GetFieldStringByName(result, "name", name, sizeof(name));
 
-		format(stringToPrint, sizeof(stringToPrint), "%s\n%s\t%d\t%d", 
-				stringToPrint, 
-				name, 
-				gPlayers[playerid][Drugs][id - 1], 
-				floatround(price * gBlackMarketRatio) 
-			);
+		format(stringToPrint, sizeof(stringToPrint), "%s\n%s\t%d\t%d",
+			stringToPrint,
+			name,
+			gPlayers[playerid][Drugs][id - 1],
+			floatround(price * gBlackMarketRatio)
+		);
 	}
 	while (DB_SelectNextRow(result));
 
@@ -2387,7 +2387,7 @@ stock ShowBlackMarketNewDialog(playerid)
 
 stock ShowBlackMarketAmountDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[256] = "{FFD700}New Market Offer{FFFFFF}\n\nSet the amount you want to place in offer:";
 
 	return ShowPlayerDialog(playerid, DIALOG_BLACK_MARKET_AMOUNT, DIALOG_STYLE_INPUT, "Black Market New Offer", stringToPrint, "Set", "Close");
@@ -2395,7 +2395,7 @@ stock ShowBlackMarketAmountDialog(playerid)
 
 stock ShowBlackMarketValueDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[256] = "{FFD700}New Market Offer{FFFFFF}\n\nSet the value per unit you want to place in offer:";
 
 	return ShowPlayerDialog(playerid, DIALOG_BLACK_MARKET_VALUE, DIALOG_STYLE_INPUT, "Black Market New Offer", stringToPrint, "Set", "Close");
@@ -2403,11 +2403,11 @@ stock ShowBlackMarketValueDialog(playerid)
 
 stock ShowDealMainDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[512] = "Substance/stuff\tIn pockets\tMarket price";
 
 	new DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, "SELECT id, name, price FROM drug_prices");
-	if (!result) 
+	if (!result)
 	{
 		print("Database error: cannot fetch drug type names and prices!");
 		return 1;
@@ -2415,25 +2415,25 @@ stock ShowDealMainDialog(playerid)
 
 	do
 	{
-		new 
+		new
 			id = DB_GetFieldIntByName(result, "id");
 		if (!id)
 		{
 			continue;
 		}
 
-		new 
+		new
 			name[64],
 			price = DB_GetFieldIntByName(result, "price");
 
 		DB_GetFieldStringByName(result, "name", name, sizeof(name));
 
 		format(stringToPrint, sizeof(stringToPrint), "%s\n%s\t%d\t%d",
-				stringToPrint,
-				name,
-				gPlayers[playerid][Drugs][id - 1],
-				floatround(price * gBlackMarketRatio)
-			);
+			stringToPrint,
+			name,
+			gPlayers[playerid][Drugs][id - 1],
+			floatround(price * gBlackMarketRatio)
+		);
 	}
 	while (DB_SelectNextRow(result));
 
@@ -2444,7 +2444,7 @@ stock ShowDealMainDialog(playerid)
 
 stock ShowDealAmountDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[256] = "{FFD700}New Deal Offer{FFFFFF}\n\nSet the amount you want to place in offer:";
 
 	return ShowPlayerDialog(playerid, DIALOG_DEAL_AMOUNT, DIALOG_STYLE_INPUT, "Deal New Offer", stringToPrint, "Set", "Close");
@@ -2452,7 +2452,7 @@ stock ShowDealAmountDialog(playerid)
 
 stock ShowDealValueDialog(playerid)
 {
-	new 
+	new
 		stringToPrint[256] = "{FFD700}New Deal Offer{FFFFFF}\n\nSet the value per unit you want to place in offer:";
 
 	return ShowPlayerDialog(playerid, DIALOG_DEAL_VALUE, DIALOG_STYLE_INPUT, "Deal New Offer", stringToPrint, "Set", "Close");
@@ -2460,7 +2460,7 @@ stock ShowDealValueDialog(playerid)
 
 stock ShowDealPlayerListDialog(playerid)
 {
-	new 
+	new
 		j = 0,
 		stringToPrint[1024] = "Name\tID";
 
@@ -2471,17 +2471,17 @@ stock ShowDealPlayerListDialog(playerid)
 			continue;
 		}
 
-		new 
+		new
 			playerName[MAX_PLAYER_NAME];
 		GetPlayerName(i, playerName);
 
 		gPlayers[playerid][OnlinePlayerList][j++] = i;
 
 		format(stringToPrint, sizeof(stringToPrint), "%s\n%s\t%d",
-				stringToPrint,
-				playerName,
-				i
-		      );
+			stringToPrint,
+			playerName,
+			i
+		);
 	}
 
 	return ShowPlayerDialog(playerid, DIALOG_DEAL_PLAYER_LIST, DIALOG_STYLE_TABLIST_HEADERS, "Player List", stringToPrint, "Goto", "Cancel");
@@ -2497,10 +2497,10 @@ stock ShowDealConfirmationDialog(playerid)
 	new
 		stringToPrint[256];
 	format(stringToPrint, sizeof(stringToPrint), "{FFD700}New Deal Offer{FFFFFF}\n\nSubstance: {FFD700}%s{FFFFFF}\nAmount: {00FF00}%d{FFFFFF}\nValue (per unit): {00FF00}%d{FFFFFF}\n\nAre you accepting such offer?",
-			gDrugz[ _: gPlayers[playerid][SelectedDrugID] - 1 ][DrugName],
-			gPlayers[playerid][SelectedDrugAmount],
-			gPlayers[playerid][SelectedDrugValue]
-		);
+		gDrugz[ _: gPlayers[playerid][SelectedDrugID] - 1 ][DrugName],
+		gPlayers[playerid][SelectedDrugAmount],
+		gPlayers[playerid][SelectedDrugValue]
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_DEAL_CONFIRMATION, DIALOG_STYLE_MSGBOX, "Deal Confirmation", stringToPrint, "Accept", "Decline");
 }
@@ -2515,11 +2515,11 @@ stock ShowTaxiDriverDealDialog(playerid, DrugType: type, amount, price)
 
 	GetLocalizedString(playerid, I18N_TAXI_DEAL_OFFER_FMT, stringToPrint, sizeof(stringToPrint));
 	format(stringToPrint, sizeof(stringToPrint), stringToPrint,
-			gDrugz[drugid][DrugName],
-			amount,
-			price,
-			floatround(float(gDrugz[drugid][DrugPrice] * amount) * gBlackMarketRatio)
-		);
+		gDrugz[drugid][DrugName],
+		amount,
+		price,
+		floatround(float(gDrugz[drugid][DrugPrice] * amount) * gBlackMarketRatio)
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_TAXI_DRIVER_DEAL, DIALOG_STYLE_MSGBOX, "Taxi Driver", stringToPrint, "Buy", "No thanks");
 }
@@ -2618,14 +2618,14 @@ stock ShowPlayerQuestListDialog(playerid)
 			PlayerLocale: locale = gPlayers[playerid][Locale];
 
 		format(stringToPrint, sizeof(stringToPrint), "%s\n{%06x}%s\t%d\t{%06x}%d\t%d",
-				stringToPrint,
-				color,
-				gQuestLabels[i][locale],
-				gQuests[i][Reward],
-				color,
-				gPlayerQuests[playerid][i][Progress],
-				gQuests[i][Target]
-			);
+			stringToPrint,
+			color,
+			gQuestLabels[i][locale],
+			gQuests[i][Reward],
+			color,
+			gPlayerQuests[playerid][i][Progress],
+			gQuests[i][Target]
+		);
 	}
 
 	return ShowPlayerDialog(playerid, DIALOG_QUEST_LIST, DIALOG_STYLE_TABLIST_HEADERS, "Quest List", stringToPrint, "Show", "Close");
@@ -2638,9 +2638,9 @@ stock ShowPlayerQuestDescDialog(playerid, questid)
 		stringToPrint[512];
 
 	format(stringToPrint, sizeof(stringToPrint), "{FFD700}%s{FFFFFF}\n\n%s",
-			gQuestLabels[questid][locale],
-			gQuestDesc[questid][locale]
-		);
+		gQuestLabels[questid][locale],
+		gQuestDesc[questid][locale]
+	);
 
 	return ShowPlayerDialog(playerid, DIALOG_QUEST_DESC, DIALOG_STYLE_MSGBOX, "Quest Description", stringToPrint, "Back", "");
 }

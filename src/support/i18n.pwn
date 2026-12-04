@@ -374,7 +374,7 @@ enum
 	I18N_RACE_STALE_CANCELLED_FMT
 }
 
-new gI18nMessageColor[] = 
+new gI18nMessageColor[] =
 {
 	COLOR_GREEN,
 	COLOR_RED,
@@ -706,7 +706,7 @@ new gI18nMessageColor[] =
 	COLOR_RED
 };
 
-new gI18nMessages[][PlayerLocale][MAX_MESSAGE_LEN] = 
+new gI18nMessages[][PlayerLocale][MAX_MESSAGE_LEN] =
 {
 	{
 		"Welcome to the gamemode CrazyRaceLife2! /help",
@@ -924,9 +924,9 @@ new gI18nMessages[][PlayerLocale][MAX_MESSAGE_LEN] =
 		"[ DRUGZ ] Zbog voznje pod uticajem placas kaznu $25000, vozilo je oduzeto"
 	},
 	{
-		 "[ CASH ] Received a bonus of $%d!",
-		 "[ CASH ] Ziskana odmena $%d!",
-		 "[ CASH ] Dobijena nagrada $%d!"
+		"[ CASH ] Received a bonus of $%d!",
+		"[ CASH ] Ziskana odmena $%d!",
+		"[ CASH ] Dobijena nagrada $%d!"
 	},
 	{
 		"[ DRUGZ ] You have used a breathalyzer, the player is sober",
@@ -1795,7 +1795,7 @@ new gI18nMessages[][PlayerLocale][MAX_MESSAGE_LEN] =
 		"[ TAXI ] Druga mini-igra je vec pokrenuta, zavrsi je da bi zapoceo taxi misiju!"
 	},
 	{
-		"~w~Done:____~g~%d~n~~w~Earned:__~g~$~y~%d~n~~w~Time:____~b~%d~y~:~b~%02d", 
+		"~w~Done:____~g~%d~n~~w~Earned:__~g~$~y~%d~n~~w~Time:____~b~%d~y~:~b~%02d",
 		"~w~Jizd:_____~g~%d~n~~w~Vydelek:_~g~$~y~%d~n~~w~Cas:_____~b~%d~y~:~b~%02d",
 		"~w~Voznji:__~g~%d~n~~w~Zarada:__~g~$~y~%d~n~~w~Vrijeme:_~b~%d~y~:~b~%02d"
 	},

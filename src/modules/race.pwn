@@ -96,7 +96,7 @@ enum PlayerRace
 	LastCheckpointTimestamp
 }
 
-new 
+new
 	gRaces[MAX_RACE_COUNT][Race],
 	gRaceCoords[MAX_RACE_COUNT][MAX_RACE_CP][Coords],
 	gPlayerRace[MAX_PLAYERS][PlayerRace],
@@ -130,7 +130,7 @@ static Race_LoadFromRow(DBResult: result)
 	gRaces[id][Name] = raceName;
 
 	gRaces[id][ID] = id;
-	
+
 	gRaces[id][Type] = DB_GetFieldIntByName(result, "type");
 	gRaces[id][CostDollars] = DB_GetFieldIntByName(result, "cost_dollars");
 	gRaces[id][PrizeDollars] = DB_GetFieldIntByName(result, "prize_dollars");
@@ -185,14 +185,14 @@ static Race_LoadFromRow(DBResult: result)
 // must not run while a race is under way (see Race_LoadRace).
 stock Race_Init()
 {
-	new 
+	new
 		query[512];
 
 	format(query, sizeof(query), "SELECT id, name, type, cost_dollars, prize_dollars, start_x, start_y, start_z FROM races ORDER BY id ASC");
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		print("Database error: cannot fetch race data!");
 		return 0;
@@ -201,7 +201,7 @@ stock Race_Init()
 	if (!DB_GetRowCount(result))
 	{
 		DB_FreeResultSet(result);
-		
+
 		print("No races to load!");
 		return 1;
 	}
@@ -223,14 +223,14 @@ stock Race_Init()
 // stack another start label on every race.
 stock Race_LoadRace(raceid)
 {
-	new 
+	new
 		query[256];
 
 	format(query, sizeof(query), "SELECT id, name, type, cost_dollars, prize_dollars, start_x, start_y, start_z FROM races WHERE id = %d", raceid);
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		printf("Database error: cannot fetch race data (race_id: %d)!", raceid);
 		return 0;
@@ -357,9 +357,9 @@ stock Race_RegisterPlayer(playerid, raceid)
 
 	GetLocalizedString(playerid, I18N_RACE_REGISTERED_FMT, stringToPrint, sizeof(stringToPrint));
 	format(stringToPrint, sizeof(stringToPrint), stringToPrint,
-			gRaces[raceid][Name], 
-			gRaces[raceid][CostDollars]
-		);
+		gRaces[raceid][Name],
+		gRaces[raceid][CostDollars]
+	);
 
 	SendClientMessage(playerid, COLOR_LIGHTGREEN, stringToPrint);
 
@@ -388,10 +388,10 @@ stock Race_AnnounceCountdown(playerid, raceid)
 
 		GetLocalizedString(i, I18N_RACE_COUNTDOWN_STARTED_FMT, stringToPrint, sizeof(stringToPrint));
 		format(stringToPrint, sizeof(stringToPrint), stringToPrint,
-				playerName,
-				gRaces[raceid][Name],
-				RACE_COUNTDOWN_SECONDS
-			);
+			playerName,
+			gRaces[raceid][Name],
+			RACE_COUNTDOWN_SECONDS
+		);
 
 		SendClientMessage(i, COLOR_LIGHTGREEN, stringToPrint);
 	}
@@ -518,25 +518,25 @@ static Race_CalculateStartingCoords(raceid)
 		{
 			// Middle
 			case 0:
+			{
+				if (lineNo > 0)
 				{
-					if (lineNo > 0)
-					{
-						X[arrayPos] = floatsub(X[lineBasePos - 3], gapCosA);
-						Y[arrayPos] = floatsub(Y[lineBasePos - 3], gapSinA);
-					}
+					X[arrayPos] = floatsub(X[lineBasePos - 3], gapCosA);
+					Y[arrayPos] = floatsub(Y[lineBasePos - 3], gapSinA);
 				}
+			}
 			// Right
 			case 1:
-				{
-					X[arrayPos] = floatsub(X[lineBasePos], gapCosB);
-					Y[arrayPos] = floatsub(Y[lineBasePos], gapSinB);
-				}
+			{
+				X[arrayPos] = floatsub(X[lineBasePos], gapCosB);
+				Y[arrayPos] = floatsub(Y[lineBasePos], gapSinB);
+			}
 			// Left
 			case 2:
-				{
-					X[arrayPos] = floatadd(X[lineBasePos], gapCosB);
-					Y[arrayPos] = floatadd(Y[lineBasePos], gapSinB);
-				}
+			{
+				X[arrayPos] = floatadd(X[lineBasePos], gapCosB);
+				Y[arrayPos] = floatadd(Y[lineBasePos], gapSinB);
+			}
 		}
 	}
 
@@ -564,7 +564,7 @@ static Race_SetPlayerPos(playerid, raceid)
 	//   3     1     2              0
 	//
 	//   6-GAP-4     5              1
-	//        
+	//
 	//        ...
 	new
 		vehicleid = GetPlayerVehicleID(playerid);
@@ -675,7 +675,7 @@ public Race_UpdateRaceInfoText(raceid)
 		return 1;
 	}
 
-	new 
+	new
 		stringToPrint[128];
 
 	for (new i = 0; i < MAX_RACE_PLAYERS; i++)
@@ -692,14 +692,14 @@ public Race_UpdateRaceInfoText(raceid)
 
 		GetLocalizedString(playerid, I18N_RACE_INFO_TEXT_FMT, stringToPrint, sizeof(stringToPrint));
 		format(stringToPrint, sizeof(stringToPrint), stringToPrint,
-				raceid, 
-				gPlayerRace[playerid][CheckpointDoneCount], 
-				gRaces[raceid][CheckPointCount],
-				gPlayerRace[playerid][Position],
-				gRaces[raceid][RegisteredCount],
-				floatround(floatround(gPlayerRace[playerid][TimeElapsed] / 1000) / 60), 
-				floatround(gPlayerRace[playerid][TimeElapsed] / 1000) % 60
-			);
+			raceid,
+			gPlayerRace[playerid][CheckpointDoneCount],
+			gRaces[raceid][CheckPointCount],
+			gPlayerRace[playerid][Position],
+			gRaces[raceid][RegisteredCount],
+			floatround(floatround(gPlayerRace[playerid][TimeElapsed] / 1000) / 60),
+			floatround(gPlayerRace[playerid][TimeElapsed] / 1000) % 60
+		);
 
 		TextDrawSetString(gRaceInfoText[playerid], stringToPrint);
 		TextDrawShowForPlayer(playerid, gRaceInfoText[playerid]);
@@ -752,10 +752,10 @@ stock Race_CalculatePosition(raceid, playerid)
 			}
 		}
 	}
-	
+
 	gPlayerRace[playerid][Position] = position;
 
-	return 1;	
+	return 1;
 }
 
 stock Race_CheckCheckpoint(playerid)
@@ -789,14 +789,14 @@ stock Race_LoadRaceCheckpoints(raceid)
 		return 1;
 	}
 
-	new 
+	new
 		query[512];
 
 	format(query, sizeof(query), "SELECT seq_no, x, y, z, rot FROM race_coords WHERE race_id = %d ORDER BY seq_no ASC", raceid);
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		print("Database error: cannot fetch race coords data!");
 		return 0;
@@ -843,30 +843,30 @@ stock Race_SetNextCheckpoint(playerid, raceid)
 	}
 
 	// Fetch the relative position in such race (position of checkpoints)
-	new 
-		raceCpPosition = gPlayerRace[playerid][CheckpointDoneCount], 
+	new
+		raceCpPosition = gPlayerRace[playerid][CheckpointDoneCount],
 		raceType = gRaces[raceid][Type];
 
 	// Prepare the coords to show a race checkpoint
-	new 
-		Float: x0, 
-		Float: y0, 
-		Float: z0, 
-		Float: x1, 
-		Float: y1, 
-		Float: z1, 
+	new
+		Float: x0,
+		Float: y0,
+		Float: z0,
+		Float: x1,
+		Float: y1,
+		Float: z1,
 		CP_TYPE: cpType;
 
-	switch (raceType) 
+	switch (raceType)
 	{
 		case 1:
-			{
-				cpType = CP_TYPE_GROUND_NORMAL;
-			}
+		{
+			cpType = CP_TYPE_GROUND_NORMAL;
+		}
 		case 2:
-			{
-				cpType = CP_TYPE_AIR_NORMAL;
-			}
+		{
+			cpType = CP_TYPE_AIR_NORMAL;
+		}
 	}
 
 	// End the race
@@ -886,19 +886,19 @@ stock Race_SetNextCheckpoint(playerid, raceid)
 		x1 = gRaceCoords[raceid][raceCpPosition + 1][CoordX];
 		y1 = gRaceCoords[raceid][raceCpPosition + 1][CoordY];
 		z1 = gRaceCoords[raceid][raceCpPosition + 1][CoordZ];
-	} 
+	}
 	else
 	{
 		switch (raceType)
 		{
 			case 1:
-				{
-					cpType = CP_TYPE_GROUND_FINISH;
-				}
+			{
+				cpType = CP_TYPE_GROUND_FINISH;
+			}
 			case 2:
-				{
-					cpType = CP_TYPE_AIR_FINISH;
-				}
+			{
+				cpType = CP_TYPE_AIR_FINISH;
+			}
 		}
 	}
 
@@ -925,7 +925,7 @@ stock Race_AbortMinigame(playerid, bool: success = false)
 	gPlayers[playerid][InMinigame] = false;
 	gPlayerRace[playerid][IsRegistered] = false;
 
-	new 
+	new
 		gameText[32],
 		raceid = gPlayerRace[playerid][RaceID];
 
@@ -945,8 +945,8 @@ stock Race_AbortMinigame(playerid, bool: success = false)
 
 		// The record is the one before this finish: Race_SaveNewScore below
 		// makes this the record when it is one.
-		new 
-			playerName[MAX_PLAYER_NAME], 
+		new
+			playerName[MAX_PLAYER_NAME],
 			stringToPrint[256],
 			time = gPlayerRace[playerid][TimeElapsed],
 			racers = gRaces[raceid][StartedCount],
@@ -970,30 +970,30 @@ stock Race_AbortMinigame(playerid, bool: success = false)
 			{
 				GetLocalizedString(i, I18N_RACE_NEW_RECORD_FMT, stringToPrint, sizeof(stringToPrint));
 				format(stringToPrint, sizeof(stringToPrint), stringToPrint,
-						playerName,
-						gRaces[raceid][Name],
-						time / 60000,
-						(time / 1000) % 60,
-						prize
-					);
+					playerName,
+					gRaces[raceid][Name],
+					time / 60000,
+					(time / 1000) % 60,
+					prize
+				);
 			}
 			else if (prize)
 			{
 				GetLocalizedString(i, I18N_RACE_FINISHED_FMT, stringToPrint, sizeof(stringToPrint));
 				format(stringToPrint, sizeof(stringToPrint), stringToPrint,
-						playerName, 
-						gRaces[raceid][Name], 
-						prize
-					);
+					playerName,
+					gRaces[raceid][Name],
+					prize
+				);
 			}
 			else
 			{
 				GetLocalizedString(i, I18N_RACE_FINISHED_PLACE_FMT, stringToPrint, sizeof(stringToPrint));
 				format(stringToPrint, sizeof(stringToPrint), stringToPrint,
-						playerName,
-						gRaces[raceid][Name],
-						place
-					);
+					playerName,
+					gRaces[raceid][Name],
+					place
+				);
 			}
 
 			SendClientMessage(i, COLOR_LIGHTGREEN, stringToPrint);
@@ -1022,7 +1022,7 @@ stock Race_AbortMinigame(playerid, bool: success = false)
 		SendClientMessageLocalized(playerid, I18N_RACE_ENDED_PREMATURELY);
 
 		GetLocalizedString(playerid, I18N_RACE_ABORTED_GAMETEXT, gameText, sizeof(gameText));
-		GameTextForPlayer(playerid, gameText, 3000, 3); 
+		GameTextForPlayer(playerid, gameText, 3000, 3);
 	}
 
 	gPlayerRace[playerid][CheckpointDoneCount] = 0;
@@ -1066,11 +1066,11 @@ public Race_CancelStaleRaces()
 		}
 
 		printf("[race] race %d (%s) called off: no checkpoint for %d s, %d racer(s) out",
-				raceid,
-				gRaces[raceid][Name],
-				now - gRaces[raceid][LastProgressTime],
-				gRaces[raceid][RegisteredCount]
-			);
+			raceid,
+			gRaces[raceid][Name],
+			now - gRaces[raceid][LastProgressTime],
+			gRaces[raceid][RegisteredCount]
+		);
 
 		new
 			stringToPrint[128];
@@ -1113,24 +1113,24 @@ public Race_CancelStaleRaces()
 
 stock Race_SaveNewScore(raceid, playerid, time, vehicleModel)
 {
-	new 
+	new
 		nickname[MAX_PLAYER_NAME];
 	GetPlayerName(playerid, nickname);
 
-	new 
+	new
 		query[256];
-	format(query, sizeof(query), "INSERT INTO high_scores (type, spec_id, user_id, value, vehicle_model, time) VALUES (%d, %d, %d, %d, %d, %d)", 
-			1,
-			raceid, 
-			gPlayers[playerid][OrmID], 
-			time, 
-			vehicleModel,
-			time
-		);
+	format(query, sizeof(query), "INSERT INTO high_scores (type, spec_id, user_id, value, vehicle_model, time) VALUES (%d, %d, %d, %d, %d, %d)",
+		1,
+		raceid,
+		gPlayers[playerid][OrmID],
+		time,
+		vehicleModel,
+		time
+	);
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		SendClientMessageLocalized(playerid, I18N_RACE_DATABASE_ERROR);
 		printf("Database error: cannot write high score data (race_id: %d, nickname: %s)!", raceid, nickname);
@@ -1158,17 +1158,17 @@ enum HighScores
 	VehicleModel[3]
 };
 
-new 
+new
 	gHighScores[MAX_RACE_COUNT][HighScores];
 
 stock InitHighScores()
 {
-	new 
+	new
 		query[512];
 
 	format(query, sizeof(query), "select spec_id, nickname, value, vehicle_model from ( select spec_id, u.nickname, value, vehicle_model, row_number() over ( PARTITION by spec_id ORDER by value ASC ) as rank from high_scores join users as u on u.id = user_id where type = 1 ) ranked where rank <= 3 order by spec_id, rank;");
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
 	if (!result)
 	{
@@ -1176,12 +1176,12 @@ stock InitHighScores()
 		return 0;
 	}
 
-	new 
+	new
 		raceIds[MAX_RACE_COUNT];
 
 	do
 	{
-		new 
+		new
 			raceId = DB_GetFieldIntByName(result, "spec_id"),
 			i = raceIds[raceId],
 			name[64];
@@ -1191,17 +1191,17 @@ stock InitHighScores()
 		switch (i)
 		{
 			case 0:
-				{
-					gHighScores[raceId][Nickname1] = name;
-				}
+			{
+				gHighScores[raceId][Nickname1] = name;
+			}
 			case 1:
-				{
-					gHighScores[raceId][Nickname2] = name;
-				}
+			{
+				gHighScores[raceId][Nickname2] = name;
+			}
 			case 2:
-				{
-					gHighScores[raceId][Nickname3] = name;
-				}
+			{
+				gHighScores[raceId][Nickname3] = name;
+			}
 		}
 
 		gHighScores[raceId][Time][i] = DB_GetFieldIntByName(result, "value");
@@ -1275,12 +1275,12 @@ stock Race_FormatLabel(raceid, text[], size)
 	}
 
 	return format(text, size, "%s\n{FFFFFF}Record: %s, %d:%02d%s\n{CCCCCC}/race to join",
-			gRaces[raceid][Name],
-			gHighScores[raceid][Nickname1],
-			best / 60000,
-			(best / 1000) % 60,
-			vehicle
-		);
+		gRaces[raceid][Name],
+		gHighScores[raceid][Nickname1],
+		best / 60000,
+		(best / 1000) % 60,
+		vehicle
+	);
 }
 
 // Every race's start label again, after the records changed.
@@ -1309,7 +1309,7 @@ stock Race_UpdateLabels()
 
 stock SaveRaceData(playerid)
 {
-	new 
+	new
 		raceid = gPlayerRaceEdit[playerid][ID];
 
 	if (raceid == -1)
@@ -1342,15 +1342,15 @@ stock SaveRaceData(playerid)
 	new
 		query[512];
 	format(query, sizeof(query), "INSERT INTO races (id, name, type, cost_dollars, prize_dollars, start_x, start_y, start_z) VALUES (%d, '%q', %d, %d, %d, %.2f, %.2f, %.2f)",
-			raceid,
-			gPlayerRaceEdit[playerid][Name],
-			1,
-			gPlayerRaceEdit[playerid][CostDollars],
-			gPlayerRaceEdit[playerid][PrizeDollars],
-			gPlayerRaceEdit[playerid][Start][CoordX],
-			gPlayerRaceEdit[playerid][Start][CoordY],
-			gPlayerRaceEdit[playerid][Start][CoordZ]
-		);
+		raceid,
+		gPlayerRaceEdit[playerid][Name],
+		1,
+		gPlayerRaceEdit[playerid][CostDollars],
+		gPlayerRaceEdit[playerid][PrizeDollars],
+		gPlayerRaceEdit[playerid][Start][CoordX],
+		gPlayerRaceEdit[playerid][Start][CoordY],
+		gPlayerRaceEdit[playerid][Start][CoordZ]
+	);
 
 	result = DB_ExecuteQuery(gDbConnectionHandle, query);
 	if (!result)
@@ -1369,13 +1369,13 @@ stock SaveRaceData(playerid)
 	for (new i = 0; i < gPlayerRaceEdit[playerid][EditTrackCoordNo]; i++)
 	{
 		format(query, sizeof(query), "INSERT INTO race_coords (race_id, seq_no, x, y, z, rot) VALUES (%d, %d, %.2f, %.2f, %.2f, %.2f)",
-				raceid,
-				i + 1,
-				gPlayerRaceEditTrackCoords[playerid][i][CoordX],
-				gPlayerRaceEditTrackCoords[playerid][i][CoordY],
-				gPlayerRaceEditTrackCoords[playerid][i][CoordZ],
-				0.0
-			);
+			raceid,
+			i + 1,
+			gPlayerRaceEditTrackCoords[playerid][i][CoordX],
+			gPlayerRaceEditTrackCoords[playerid][i][CoordY],
+			gPlayerRaceEditTrackCoords[playerid][i][CoordZ],
+			0.0
+		);
 
 		result = DB_ExecuteQuery(gDbConnectionHandle, query);
 		if (!result)
@@ -1406,4 +1406,3 @@ stock SaveRaceData(playerid)
 
 	return 1;
 }
-

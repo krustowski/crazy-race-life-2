@@ -1,5 +1,5 @@
 /*
- *   
+ *
  *    d8888888b 88888888b d8888888b 888888888 8888 8888 88888888b d8888888b d8888888b d8888888b 8888 8888 8888888b d8888888b d8888888b
  *    888888888 888888888 888888888 888888888 8888 8888 888888888 888888888 888888888 888888888 8888 8888 88888888 888888888 888888888
  *    8888 8888 8888 8888      8888     d888P 8888 8888 8888 8888      8888 8888 8888 8888 8888 8888      8888     8888 8888      8888
@@ -34,19 +34,19 @@ public OnGameModeInit()
 	// Show the release version in the server browser / query (e.g. "CrazyRaceLife2 v0.13.0").
 	new modeText[32];
 	format(modeText, sizeof(modeText), "%s v%d.%d.%d", GAMEMODE_NAME,
-			CRAZY_RACE_LIFE_2_VERSION_MAJOR,
-			CRAZY_RACE_LIFE_2_VERSION_MINOR,
-			CRAZY_RACE_LIFE_2_VERSION_PATCH
-	      );
+		CRAZY_RACE_LIFE_2_VERSION_MAJOR,
+		CRAZY_RACE_LIFE_2_VERSION_MINOR,
+		CRAZY_RACE_LIFE_2_VERSION_PATCH
+	);
 	SetGameModeText(modeText);
 
 	AllowAdminTeleport(true);
 	AllowInteriorWeapons(true);
 	DisableInteriorEnterExits();
-	EnableStuntBonusForAll(true);  
+	EnableStuntBonusForAll(true);
 	EnableZoneNames(true);
 	ShowNameTags(true);
-	ShowPlayerMarkers(PLAYER_MARKERS_MODE: true); 
+	ShowPlayerMarkers(PLAYER_MARKERS_MODE: true);
 	UsePlayerPedAnims();
 
 	// SA-MP requires at least one registered class. Without one the client has
@@ -120,9 +120,9 @@ public OnGameModeExit()
 
 public OnPlayerConnect(playerid)
 {
-	new 
-		playerNameRaw[MAX_PLAYER_NAME], 
-		playerName[MAX_PLAYER_NAME], 
+	new
+		playerNameRaw[MAX_PLAYER_NAME],
+		playerName[MAX_PLAYER_NAME],
 		stringToPrint[128];
 
 	ResetPlayerState(playerid);
@@ -162,22 +162,22 @@ public OnPlayerConnect(playerid)
 	//GetLocalizedString(playerid, I18N_WELCOME_MESSAGE_VERSION_FMT, stringToPrint, sizeof(stringToPrint));
 
 	format(stringToPrint, sizeof(stringToPrint), "%s",
-			"{FFD700}CrazyRaceLife2{FFFFFF} (CRL2)"
-	      );
+		"{FFD700}CrazyRaceLife2{FFFFFF} (CRL2)"
+	);
 	SendClientMessage(playerid, COLOR_GREY, stringToPrint);
 	format(stringToPrint, sizeof(stringToPrint), "%s%s, %s",
-			"Credits: {00FF00}",
-			GAMEMODE_CREDITS_OG,
-			GAMEMODE_CREDITS_NEW
-	      );
+		"Credits: {00FF00}",
+		GAMEMODE_CREDITS_OG,
+		GAMEMODE_CREDITS_NEW
+	);
 	SendClientMessage(playerid, COLOR_GREY, stringToPrint);
 	format(stringToPrint, sizeof(stringToPrint), "%s%d.%d.%d (%s)",
-			"Version: {FFD700}",
-		    CRAZY_RACE_LIFE_2_VERSION_MAJOR,
-			CRAZY_RACE_LIFE_2_VERSION_MINOR,
-			CRAZY_RACE_LIFE_2_VERSION_PATCH,
-			SAMPCTL_BUILD_COMMIT_SHORT
-	      );
+		"Version: {FFD700}",
+		CRAZY_RACE_LIFE_2_VERSION_MAJOR,
+		CRAZY_RACE_LIFE_2_VERSION_MINOR,
+		CRAZY_RACE_LIFE_2_VERSION_PATCH,
+		SAMPCTL_BUILD_COMMIT_SHORT
+	);
 	SendClientMessage(playerid, COLOR_GREY, stringToPrint);
 	SendClientMessage(playerid, COLOR_INVISIBLE, "");
 
@@ -201,7 +201,7 @@ public OnPlayerConnect(playerid)
 	// Ask the user to login/register.
 	gPlayers[playerid][LoginAttempts] = 0;
 
-	if (IsPlayerConnected(playerid)) 
+	if (IsPlayerConnected(playerid))
 	{
 		//ShowAuthDialog(playerid);
 		gPlayers[playerid][LoginTimer] = Timer: SetTimerEx("ShowAuthDialog", 500, false, "i", playerid);
@@ -266,7 +266,7 @@ public OnPlayerDisconnect(playerid, reason)
 
 	SetTimerEx("SendMessageToWebhook", 250, false, "isi", playerid, "disconnected", reason);
 
-	new 
+	new
 		stringToPrint[128];
 
 	for (new i = 0; i < MAX_PLAYERS; i++)
@@ -359,7 +359,7 @@ public OnPlayerSpawn(playerid)
 
 	if (gPlayers[playerid][TeamID])
 	{
-		new 
+		new
 			teamid = _: (gPlayers[playerid][TeamID] - PLAYER_TEAM: 1);
 
 		SetPlayerColor(playerid, gTeams[teamid][Color]);
@@ -372,7 +372,7 @@ public OnPlayerSpawn(playerid)
 
 			if (gTeams[teamid][Weapons][i] && gTeams[teamid][Ammo][i])
 			{
-       				gPlayers[playerid][OnDeathGunsTimer][i] = Timer: SetTimerEx("GivePlayerWeaponEx", 2000, false, "i,i,i,i", playerid, i, gTeams[teamid][Weapons][i], gTeams[teamid][Ammo][i]);
+				gPlayers[playerid][OnDeathGunsTimer][i] = Timer: SetTimerEx("GivePlayerWeaponEx", 2000, false, "i,i,i,i", playerid, i, gTeams[teamid][Weapons][i], gTeams[teamid][Ammo][i]);
 			}
 		}
 	}
@@ -423,7 +423,7 @@ public OnNPCCreate(npcid)
 
 public OnNPCSpawn(npcid)
 {
-	new 
+	new
 		raceIdx = GetRaceIndexByNPC(npcid),
 		taxiIdx = GetTaxiIndexByNPC(npcid),
 		truckIdx = GetTruckIndexByNPC(npcid);
@@ -571,7 +571,7 @@ public OnPlayerDeath(playerid, killerid, WEAPON: reason)
 		return ResetPlayerDeathmatchState(playerid);
 	}
 
-	AbortRampageMission(playerid); 
+	AbortRampageMission(playerid);
 
 	if (IsPlayerConnected(killerid) && gRampageMission[killerid][Active])
 	{
@@ -598,7 +598,7 @@ public OnPlayerDeath(playerid, killerid, WEAPON: reason)
 
 	CreateDeathMoneyPickup(playerid);
 
-	if (killerid != INVALID_PLAYER_ID && IsPlayerConnected(killerid) && killerid != playerid) 
+	if (killerid != INVALID_PLAYER_ID && IsPlayerConnected(killerid) && killerid != playerid)
 	{
 		//HandleCarKill(playerid, killerid, reason);
 	}
@@ -704,10 +704,10 @@ public OnPlayerText(playerid, text[])
 
 		text[0] = ' ';
 		format(stringToPrint, sizeof(stringToPrint), "{00FF00}%s: {FFFFFF}(ID: %d): {00FF00}[Admin Chat]:{FFFFFF}%s",
-				gPlayers[playerid][Name],
-				playerid,
-				text
-			);
+			gPlayers[playerid][Name],
+			playerid,
+			text
+		);
 
 		for (new i = 0; i < MAX_PLAYERS; i++)
 		{
@@ -803,7 +803,7 @@ public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
 		{
 			return 1;
 		}
-		
+
 		format(gameText, sizeof(gameText), "~w~%s", gVehicleNames[ modelid - 400 ]);
 		GameTextForPlayer(playerid, gameText, 4000, 1);
 	}
@@ -923,7 +923,7 @@ public OnPlayerEnterRaceCheckpoint(playerid)
 	{
 		return 1;
 	}
-	
+
 	if (CheckTruckingCheckpoint(playerid))
 	{
 		return 1;
@@ -1099,7 +1099,7 @@ public OnPlayerSelectedMenuRow(playerid, row)
 {
 	new
 		Menu: currentMenu = GetPlayerMenu(playerid);
-		
+
 	gPlayers[playerid][TeamMenuShown] = false;
 
 	if (row == 2)
@@ -1211,38 +1211,38 @@ public OnPlayerEditAttachedObject(playerid, EDIT_RESPONSE:response, index, model
 	switch (response)
 	{
 		case EDIT_RESPONSE_FINAL:
-			{
-				gPlayerAO[playerid][X] = fOffsetX;
-				gPlayerAO[playerid][Y] = fOffsetY;
-				gPlayerAO[playerid][Z] = fOffsetZ;
-				gPlayerAO[playerid][rX] = fRotX;
-				gPlayerAO[playerid][rY] = fRotY;
-				gPlayerAO[playerid][rZ] = fRotZ;
-				gPlayerAO[playerid][sX] = fScaleX;
-				gPlayerAO[playerid][sY] = fScaleY;
-				gPlayerAO[playerid][sZ] = fScaleZ;
-			}
+		{
+			gPlayerAO[playerid][X] = fOffsetX;
+			gPlayerAO[playerid][Y] = fOffsetY;
+			gPlayerAO[playerid][Z] = fOffsetZ;
+			gPlayerAO[playerid][rX] = fRotX;
+			gPlayerAO[playerid][rY] = fRotY;
+			gPlayerAO[playerid][rZ] = fRotZ;
+			gPlayerAO[playerid][sX] = fScaleX;
+			gPlayerAO[playerid][sY] = fScaleY;
+			gPlayerAO[playerid][sZ] = fScaleZ;
+		}
 		case EDIT_RESPONSE_CANCEL:
-			{
-				SetPlayerAttachedObject(playerid, index, modelid, boneid, gPlayerAO[playerid][X], gPlayerAO[playerid][Y], gPlayerAO[playerid][Z], gPlayerAO[playerid][rX], gPlayerAO[playerid][rY], gPlayerAO[playerid][rZ], gPlayerAO[playerid][sX], gPlayerAO[playerid][sY], gPlayerAO[playerid][sZ]);
+		{
+			SetPlayerAttachedObject(playerid, index, modelid, boneid, gPlayerAO[playerid][X], gPlayerAO[playerid][Y], gPlayerAO[playerid][Z], gPlayerAO[playerid][rX], gPlayerAO[playerid][rY], gPlayerAO[playerid][rZ], gPlayerAO[playerid][sX], gPlayerAO[playerid][sY], gPlayerAO[playerid][sZ]);
 
-				new 
-					stringToPrint[512];
-				format(stringToPrint, sizeof(stringToPrint), "AO: X: %.2f, Y: %.2f, Z: %.2f, rX: %.2f, rY: %.2f, rZ: %.2f, sX: %.2f, sY: %.2f, sZ: %.2f", 
-						gPlayerAO[playerid][X],
-						gPlayerAO[playerid][Y],
-						gPlayerAO[playerid][Z],
-						gPlayerAO[playerid][rX],
-						gPlayerAO[playerid][rY],
-						gPlayerAO[playerid][rZ],
-						gPlayerAO[playerid][sX],
-						gPlayerAO[playerid][sY],
-						gPlayerAO[playerid][sZ]
-				      );
+			new
+				stringToPrint[512];
+			format(stringToPrint, sizeof(stringToPrint), "AO: X: %.2f, Y: %.2f, Z: %.2f, rX: %.2f, rY: %.2f, rZ: %.2f, sX: %.2f, sY: %.2f, sZ: %.2f",
+				gPlayerAO[playerid][X],
+				gPlayerAO[playerid][Y],
+				gPlayerAO[playerid][Z],
+				gPlayerAO[playerid][rX],
+				gPlayerAO[playerid][rY],
+				gPlayerAO[playerid][rZ],
+				gPlayerAO[playerid][sX],
+				gPlayerAO[playerid][sY],
+				gPlayerAO[playerid][sZ]
+			);
 
-				SendClientMessage(playerid, COLOR_GREY, stringToPrint);
-				ClearAnimations(playerid);
-			}
+			SendClientMessage(playerid, COLOR_GREY, stringToPrint);
+			ClearAnimations(playerid);
+		}
 	}
 
 	return 1;
@@ -1252,7 +1252,7 @@ public OnPlayerLeavePlayerGangZone(playerid, zoneid)
 {
 	if (zoneid == gDeathmatchGangZone[playerid])
 	{
-		new 
+		new
 			stringToPrint[64];
 		format(stringToPrint, sizeof(stringToPrint), "[ DEATHMATCH ] Get back to the arena!");
 		SendClientMessage(playerid, COLOR_RED, stringToPrint);
@@ -1263,14 +1263,14 @@ public OnPlayerLeavePlayerGangZone(playerid, zoneid)
 
 /*public OnPlayerRequestDownload(playerid, DOWNLOAD_REQUEST: type, crc)
 {
-	if (!IsPlayerConnected(playerid)) 
+	if (!IsPlayerConnected(playerid))
 	{
 		return 0;
 	}
 
-	new 
-		fullURL[256], 
-		fileName[64], 
+	new
+		fullURL[256],
+		fileName[64],
 		foundFileName = 0;
 
 	if (type == DOWNLOAD_REQUEST_TEXTURE_FILE)

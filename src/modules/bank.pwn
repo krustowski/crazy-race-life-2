@@ -9,20 +9,20 @@
 
 #define MAX_ATM_PICKUPS 19
 
-new 
+new
 	gBankPickups[MAX_ATM_PICKUPS],
 	Float: gBankLocation[MAX_ATM_PICKUPS][4];
 
 stock InitBankLocations()
 {
-	new 
+	new
 		query[128];
 
 	format(query, sizeof(query), "SELECT id, x, y, z FROM atm_coords");
 
-	new 
+	new
 		DBResult: result = DB_ExecuteQuery(gDbConnectionHandle, query);
-	if (!result) 
+	if (!result)
 	{
 		print("Database error: cannot list ATM coords!");
 		print(query);
@@ -30,7 +30,7 @@ stock InitBankLocations()
 		return 0;
 	}
 
-	new 
+	new
 		i = 0;
 
 	if (!DB_GetRowCount(result))
@@ -76,4 +76,3 @@ stock CheckPlayerBankLocation(playerid)
 
 	return 0;
 }
-

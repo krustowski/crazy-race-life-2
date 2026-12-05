@@ -118,7 +118,7 @@ The switch cases fall into recognizable groups, in file order:
 
 | Function | Description |
 |---|---|
-| `stock HandleDialogResponse(playerid, dialogid, response, listitem, inputtext[])` (`src/support/response.pwn:11`) | Single dispatcher for every `ShowPlayerDialog` response in the gamemode; called from `OnDialogResponse` in `src/main.pwn:883`. |
+| `stock HandleDialogResponse(playerid, dialogid, response, listitem, inputtext[])` (`src/support/response.pwn:11`) | Single dispatcher for every `ShowPlayerDialog` response in the gamemode; called from `OnDialogResponse` in `src/main.pwn:890`. |
 
 ## Helpers (`src/support/helpers.pwn`, ~432 lines)
 

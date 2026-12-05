@@ -9,7 +9,7 @@ An animation-driven pizza delivery minigame for the Pizzaboyz team: pick up a pi
 
 ## Overview
 
-There is no command. The minigame is bound to `KEY_SUBMISSION` in `HandlePlayerKeyStateChange` (`src/modules/player.pwn:1432`), behind an `IsPlayerInTeam(playerid, TEAM_PIZZAGUYS)` check — the same key that starts trucking, taxi and tow work (of those, only taxi missions are tied to a team, see [Teams](team.md)). Pressing it starts a delivery, or aborts one already in progress.
+There is no command. The minigame is bound to `KEY_SUBMISSION` in `HandlePlayerKeyStateChange` (`src/modules/player.pwn:1457`), behind an `IsPlayerInTeam(playerid, TEAM_PIZZAGUYS)` check — the same key that starts trucking, taxi and tow work (of those, only taxi missions are tied to a team, see [Teams](team.md)). Pressing it starts a delivery, or aborts one already in progress.
 
 State lives in `gPizzaMission[MAX_PLAYERS][PizzaMission]`: an `Active` flag, the customer `NPCid`, the current `DeliveryState`, one reused `DeliveryTimer` handle, and the customer's position.
 

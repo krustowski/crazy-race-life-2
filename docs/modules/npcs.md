@@ -10,7 +10,7 @@ Three parallel sets of state track the three NPC kinds — race (`gRaceDriverNPC
 
 The lifecycle is driven entirely by SA-MP/open.mp NPC callbacks in `src/main.pwn`, which call back into this file:
 
-1. `InitNPCs()` (called once from `OnGameModeInit` in `main.pwn:77`) creates every race/taxi/truck vehicle and its matching `NPC_Create()` bot up front.
+1. `InitNPCs()` (called once from `OnGameModeInit` in `main.pwn:84`) creates every race/taxi/truck vehicle and its matching `NPC_Create()` bot up front.
 2. `OnNPCCreate` (`main.pwn`) fires per bot and, via three staggered one-shot timers (100/200/300 ms), calls `Race_SpawnNPC` / `Taxi_SpawnNPC` / `Truck_SpawnNPC`, which position the NPC at its spawn row, set its skin, and call `NPC_Spawn`.
 3. `OnNPCSpawn` (`main.pwn`) puts the NPC in its vehicle's driver seat (`DRIVER_SEAT` = 0) and, after a 1s timer, calls `Race_StartInitialPlayback` / `Taxi_StartInitialPlayback` / `Truck_StartInitialPlayback`, which starts recording file `NPC_TRACK_<KIND>_<idx:02d>_0`.
 4. `OnNPCPlaybackEnd` (`main.pwn`) calls all three `*NPC_StartNextPlayback()` stocks unconditionally (each is a no-op if the `npcid` doesn't map to that kind); each advances to the next playback file in sequence, wrapping back to `_0` after `NUM_PLAYBACK_FILES` (10) segments for taxi/truck, or always resetting to `_0` for race (single-loop track). Truck segments run from one petrol station to the next. When one ends within range of a station that has room in its tank, `TruckNPC_StartNextPlayback` waits `TRUCK_UNLOAD_MS` (30 s) before `Truck_PlayNextSegment` starts the next file, so the tanker can top the station up ([fuel.md](fuel.md)).

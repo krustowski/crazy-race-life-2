@@ -34,7 +34,7 @@ gameplay        → FireQuestEvent()      called by the module that owns the eve
        └─ progress ≥ target → CompleteQuest()      upsert progress + completed_at, pay reward, announce it
 ```
 
-`InitQuests` (`src/main.pwn:60`) joins `quest_types` to `quest_labels` filtered on `active = 1`, so one row comes back per quest **per locale** — the `if (!gQuests[id][ID])` guard is what keeps `gQuestCount` counting quests rather than rows. A row whose quest id is outside `1 .. MAX_QUESTS - 1` or whose locale has no `PlayerLocale` slot is skipped and logged, rather than indexing out of bounds, which would abort `OnGameModeInit` and every `Init*` after it.
+`InitQuests` (`src/main.pwn:67`) joins `quest_types` to `quest_labels` filtered on `active = 1`, so one row comes back per quest **per locale** — the `if (!gQuests[id][ID])` guard is what keeps `gQuestCount` counting quests rather than rows. A row whose quest id is outside `1 .. MAX_QUESTS - 1` or whose locale has no `PlayerLocale` slot is skipped and logged, rather than indexing out of bounds, which would abort `OnGameModeInit` and every `Init*` after it.
 
 `LoadPlayerQuests` runs from `CompletePlayerLogin` (`src/modules/auth.pwn:56`) only: after `SetPlayerAccountLogin`, and after a gamemode restart (`ResumePlayerAfterRestart`). The registration path deliberately skips it: a brand-new account has no `quests` rows to read. Right after it, the login path reports the player's current commercial share (see [Level events](#level-events)), so commercial properties rented before the quest existed count without another rent.
 
@@ -44,12 +44,12 @@ gameplay        → FireQuestEvent()      called by the module that owns the eve
 
 | Event | Fired from | Quest |
 |---|---|---|
-| `QUEST_EVT_PROPERTY_RENTED` | `real.pwn:1371` | Rent a property |
-| `QUEST_EVT_PROPERTY_BOUGHT` | `real.pwn:1486` | Buy a property |
+| `QUEST_EVT_PROPERTY_RENTED` | `real.pwn:1383` | Rent a property |
+| `QUEST_EVT_PROPERTY_BOUGHT` | `real.pwn:1498` | Buy a property |
 | `QUEST_EVT_RACE_FINISHED` | `race.pwn:1013` | Finish a race |
-| `QUEST_EVT_TEAM_JOINED` | `player.pwn:2136` | Join a team |
-| `QUEST_EVT_PM_SENT` | `player.pwn:524` | Send a private message |
-| `QUEST_EVT_BANK_DEPOSIT` | `player.pwn:952` | Deposit money in the bank |
+| `QUEST_EVT_TEAM_JOINED` | `player.pwn:2164` | Join a team |
+| `QUEST_EVT_PM_SENT` | `player.pwn:548` | Send a private message |
+| `QUEST_EVT_BANK_DEPOSIT` | `player.pwn:976` | Deposit money in the bank |
 | `QUEST_EVT_DEATHMATCH_PLAYED` | `deathmatch.pwn:391` | Play a deathmatch round |
 | `QUEST_EVT_DEATHMATCH_WON` | `deathmatch.pwn:320` | Win a deathmatch round |
 | `QUEST_EVT_TRUCKING_DONE` | `trucking.pwn:170` | Complete 3 trucking runs |
@@ -130,7 +130,7 @@ Both dialog functions live in `support/dialogs.pwn` (`:2562`, `:2594`) with ever
 - **Include position:** first included from `modules/drugz.pwn:583` (`drugz.pwn` itself comes in from `modules/player.pwn:128`), so the `QUEST_EVT_*` constants exist before `drugz.pwn:596` and `player.pwn:499` use them. The later includes at `modules/player.pwn:446`, `modules/race.pwn:825`, `modules/player.pwn:1949` and `src/support/includes.pwn:118` are no-ops: no build passes `-Z+`, so pawncc reads the file again each time, and its `_CRL2_QUEST` guard ends each later read at once — see [Architecture](../architecture.md#include-order-srcsupportincludespwn).
 
 !!! warning "Why the dialogs are not in `quest.pwn`"
-    `quest.pwn` is compiled from inside `player.pwn` at line 446 — well before `support/dialogs.pwn` and its `DIALOG_*` constants exist. Defining the quest dialogs in `quest.pwn` requires `#include "support/dialogs.pwn"` there, which drags `dialogs.pwn` (and, through it, `taxi.pwn`) in ahead of the `bool:`-tagged `IsPlayerInTeam` at `player.pwn:1546`, producing a *"function with tag result used before definition, forcing reparse"* warning. Keeping the two `Show*` functions in `dialogs.pwn` avoids the cycle entirely.
+    `quest.pwn` is compiled from inside `player.pwn` at line 446 — well before `support/dialogs.pwn` and its `DIALOG_*` constants exist. Defining the quest dialogs in `quest.pwn` requires `#include "support/dialogs.pwn"` there, which drags `dialogs.pwn` (and, through it, `taxi.pwn`) in ahead of the `bool:`-tagged `IsPlayerInTeam` at `player.pwn:1571`, producing a *"function with tag result used before definition, forcing reparse"* warning. Keeping the two `Show*` functions in `dialogs.pwn` avoids the cycle entirely.
 
 ## Notes
 

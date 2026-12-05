@@ -404,10 +404,23 @@ stock SpawnProperty(propertyId)
 		return 0;
 	}
 
+	// gPropertyCoords[] holds MAX_PROPERTY_PICKUPS points per property. One
+	// more row would stop the caller with a run time error: at boot, every
+	// property after this one would stay unspawned.
 	new
-		i = 0;
+		rows = DB_GetRowCount(result);
 
-	do
+	if (rows > MAX_PROPERTY_PICKUPS)
+	{
+		printf("Database warning: property %d has %d coords, only the first %d are used", gProperties[propertyId][ID], rows, MAX_PROPERTY_PICKUPS);
+		rows = MAX_PROPERTY_PICKUPS;
+	}
+	else if (!rows)
+	{
+		printf("Database warning: property %d has no coords", gProperties[propertyId][ID]);
+	}
+
+	for (new i = 0; i < rows; i++)
 	{
 		new
 			PropertyPoint: propPoint = PropertyPoint: DB_GetFieldIntByName(result, "type"),
@@ -593,9 +606,8 @@ stock SpawnProperty(propertyId)
 			{}
 		}
 
-		i++;
+		DB_SelectNextRow(result);
 	}
-	while (DB_SelectNextRow(result));
 
 	DB_FreeResultSet(result);
 

@@ -60,6 +60,7 @@ main()
 	RUN_TEST(PlayerRegistration);
 	RUN_TEST(PlayerDealConfirmation);
 	RUN_TEST(PlayerSaveAndLoad);
+	RUN_TEST(DrugzLoadFailureKeepsStash);
 	RUN_TEST(RespawnFallback);
 	RUN_TEST(RestartKeepsPlayers);
 
@@ -118,6 +119,7 @@ main()
 	RUN_TEST(RealEstateAutosave);
 	RUN_TEST(PropertyListPicksListedRow);
 	RUN_TEST(CommercialLabelDropsExpiredLock);
+	RUN_TEST(SpawnPropertyCapsCoords);
 	RUN_TEST(PlayersAutosave);
 
 	RUN_TEST(RacesLoadFromDB);

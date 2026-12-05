@@ -213,3 +213,58 @@ Test: CommercialLabelDropsExpiredLock()
 
 	TEST_END("CommercialLabelDropsExpiredLock");
 }
+
+// More coords rows than gPropertyCoords[] has room for: SpawnProperty reads
+// the first MAX_PROPERTY_PICKUPS and warns (one more was a run time error, which
+// at boot left every later property unspawned). No rows reads none.
+Test: SpawnPropertyCapsCoords()
+{
+	TEST_START("SpawnPropertyCapsCoords");
+
+	new
+		s = REAL_TEST_FIRST_SLOT,
+		query[256];
+
+	SetUpRealTestProperty(s, REAL_TEST_FIRST_ID, PROPERTY_TYPE_PERSONAL, 0, false);
+
+	format(query, sizeof(query), "DELETE FROM property_coords WHERE property_id = %d", REAL_TEST_FIRST_ID);
+	ExecDBStatement(query);
+
+	// No rows: nothing is read into the slots
+	gPropertyCoords[s][0][PickupType] = SPAWN_POINT;
+	ASSERT_EQ(SpawnProperty(s), 1);
+	ASSERT_TRUE(gPropertyCoords[s][0][PickupType] == SPAWN_POINT);
+
+	// Spawn points only: no pickups or vehicles to clean up afterwards
+	for (new i = 0; i <= MAX_PROPERTY_PICKUPS; i++)
+	{
+		format(query, sizeof(query), "INSERT INTO property_coords (property_id, type, primary_x, primary_y, primary_z, primary_rot) VALUES (%d, %d, %d.0, 0.0, 10.0, 0.0)", REAL_TEST_FIRST_ID, _: SPAWN_POINT, i + 1);
+		ExecDBStatement(query);
+	}
+
+	ASSERT_EQ(SpawnProperty(s), 1);
+
+	new
+		Float: firstX = gPropertyCoords[s][0][Primary][CoordX],
+		Float: lastX = gPropertyCoords[s][MAX_PROPERTY_PICKUPS - 1][Primary][CoordX];
+
+	ASSERT_TRUE(gPropertyCoords[s][MAX_PROPERTY_PICKUPS - 1][PickupType] == SPAWN_POINT);
+	ASSERT_TRUE(firstX == 1.0);
+	ASSERT_TRUE(lastX == float(MAX_PROPERTY_PICKUPS));
+
+	format(query, sizeof(query), "DELETE FROM property_coords WHERE property_id = %d", REAL_TEST_FIRST_ID);
+	ExecDBStatement(query);
+
+	for (new i = 0; i < MAX_PROPERTY_PICKUPS; i++)
+	{
+		gPropertyCoords[s][i][PickupType] = NULL_POINT;
+		gPropertyCoords[s][i][Primary][CoordX] = 0.0;
+		gPropertyCoords[s][i][Primary][CoordY] = 0.0;
+		gPropertyCoords[s][i][Primary][CoordZ] = 0.0;
+		gPropertyCoords[s][i][Primary][CoordR] = 0.0;
+	}
+
+	TearDownRealTestProperties();
+
+	TEST_END("SpawnPropertyCapsCoords");
+}

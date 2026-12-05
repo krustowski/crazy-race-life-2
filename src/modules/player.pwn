@@ -103,6 +103,9 @@ enum Player
 	PlayTime,
 
 	Drugs[MAX_DRUG_TYPES],
+	// The login could not read the drugz row, so Drugs[] is not the stored
+	// stash: SavePlayerData leaves the row alone rather than zero it.
+	bool: DrugsLoadFailed,
 	Properties[MAX_PLAYER_PROPERTIES],
 
 	Timer: OnDeathGunsTimer[11],
@@ -235,21 +238,36 @@ stock LoadPlayerData(playerid)
 			DBResult: result_drugz = DB_ExecuteQuery(gDbConnectionHandle, query);
 		if (!result_drugz)
 		{
-			print("Database error: cannot fetch user data (drugz)!");
+			// The rest of the load goes on: stopping here would leave the
+			// player logged in without their cash, and the next save would
+			// write that. The pockets start empty instead, and the stored
+			// stash is kept out of the saves (DrugsLoadFailed).
+			printf("Database error: cannot fetch user data (drugz, ID: %d)!", gPlayers[playerid][OrmID]);
+
+			for (new i = 0; i < MAX_DRUG_TYPES; i++)
+			{
+				gPlayers[playerid][Drugs][i] = 0;
+			}
+
+			gPlayers[playerid][DrugsLoadFailed] = true;
 		}
+		else
+		{
+			gPlayers[playerid][Drugs][COCAINE] = DB_GetFieldIntByName(result_drugz, "cocaine");
+			gPlayers[playerid][Drugs][HEROIN] = DB_GetFieldIntByName(result_drugz, "heroin");
+			gPlayers[playerid][Drugs][METH] = DB_GetFieldIntByName(result_drugz, "meth");
+			gPlayers[playerid][Drugs][FENT] = DB_GetFieldIntByName(result_drugz, "fent");
+			gPlayers[playerid][Drugs][ZAZA] = DB_GetFieldIntByName(result_drugz, "zaza");
+			gPlayers[playerid][Drugs][TOBACCO] = DB_GetFieldIntByName(result_drugz, "tobacco");
+			gPlayers[playerid][Drugs][PCP] = DB_GetFieldIntByName(result_drugz, "pcp");
+			gPlayers[playerid][Drugs][PAPER] = DB_GetFieldIntByName(result_drugz, "paper");
+			gPlayers[playerid][Drugs][LIGHTER] = DB_GetFieldIntByName(result_drugz, "lighter");
+			gPlayers[playerid][Drugs][JOINT] = DB_GetFieldIntByName(result_drugz, "joint");
 
-		gPlayers[playerid][Drugs][COCAINE] = DB_GetFieldIntByName(result_drugz, "cocaine");
-		gPlayers[playerid][Drugs][HEROIN] = DB_GetFieldIntByName(result_drugz, "heroin");
-		gPlayers[playerid][Drugs][METH] = DB_GetFieldIntByName(result_drugz, "meth");
-		gPlayers[playerid][Drugs][FENT] = DB_GetFieldIntByName(result_drugz, "fent");
-		gPlayers[playerid][Drugs][ZAZA] = DB_GetFieldIntByName(result_drugz, "zaza");
-		gPlayers[playerid][Drugs][TOBACCO] = DB_GetFieldIntByName(result_drugz, "tobacco");
-		gPlayers[playerid][Drugs][PCP] = DB_GetFieldIntByName(result_drugz, "pcp");
-		gPlayers[playerid][Drugs][PAPER] = DB_GetFieldIntByName(result_drugz, "paper");
-		gPlayers[playerid][Drugs][LIGHTER] = DB_GetFieldIntByName(result_drugz, "lighter");
-		gPlayers[playerid][Drugs][JOINT] = DB_GetFieldIntByName(result_drugz, "joint");
+			DB_FreeResultSet(result_drugz);
 
-		DB_FreeResultSet(result_drugz);
+			gPlayers[playerid][DrugsLoadFailed] = false;
+		}
 
 		GivePlayerMoney(playerid, gPlayers[playerid][Cash]);
 		SetPlayerHealth(playerid, gPlayers[playerid][Health]);
@@ -362,33 +380,39 @@ stock SavePlayerData(playerid)
 		DB_FreeResultSet(result);
 
 		//
-		//  Drugz
+		//  Drugz (not when the login could not read them: Drugs[] would
+		//  overwrite the stored stash, see LoadPlayerData)
 		//
 
-		format(query, sizeof(query), "INSERT INTO drugz (owner_type, owner_id, cocaine, heroin, meth, fent, zaza, tobacco, pcp, paper, lighter, joint) VALUES (%d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d) ON CONFLICT(owner_id) DO UPDATE SET cocaine = excluded.cocaine, heroin = excluded.heroin, meth = excluded.meth, fent = excluded.fent, zaza = excluded.zaza, tobacco = excluded.tobacco, pcp = excluded.pcp, paper = excluded.paper, lighter = excluded.lighter, joint = excluded.joint",
-			1,
-			gPlayers[playerid][OrmID],
-			gPlayers[playerid][Drugs][COCAINE],
-			gPlayers[playerid][Drugs][HEROIN],
-			gPlayers[playerid][Drugs][METH],
-			gPlayers[playerid][Drugs][FENT],
-			gPlayers[playerid][Drugs][ZAZA],
-			gPlayers[playerid][Drugs][TOBACCO],
-			gPlayers[playerid][Drugs][PCP],
-			gPlayers[playerid][Drugs][PAPER],
-			gPlayers[playerid][Drugs][LIGHTER],
-			gPlayers[playerid][Drugs][JOINT]
-		);
-
-		new
-			DBResult: result_drugz = DB_ExecuteQuery(gDbConnectionHandle, query);
-		if (!result_drugz)
+		if (!gPlayers[playerid][DrugsLoadFailed])
 		{
-			printf("Database error: cannot write user data (drugz, ID: %d)!", gPlayers[playerid][OrmID]);
-			print(query);
-		}
+			format(query, sizeof(query), "INSERT INTO drugz (owner_type, owner_id, cocaine, heroin, meth, fent, zaza, tobacco, pcp, paper, lighter, joint) VALUES (%d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d) ON CONFLICT(owner_id) DO UPDATE SET cocaine = excluded.cocaine, heroin = excluded.heroin, meth = excluded.meth, fent = excluded.fent, zaza = excluded.zaza, tobacco = excluded.tobacco, pcp = excluded.pcp, paper = excluded.paper, lighter = excluded.lighter, joint = excluded.joint",
+				1,
+				gPlayers[playerid][OrmID],
+				gPlayers[playerid][Drugs][COCAINE],
+				gPlayers[playerid][Drugs][HEROIN],
+				gPlayers[playerid][Drugs][METH],
+				gPlayers[playerid][Drugs][FENT],
+				gPlayers[playerid][Drugs][ZAZA],
+				gPlayers[playerid][Drugs][TOBACCO],
+				gPlayers[playerid][Drugs][PCP],
+				gPlayers[playerid][Drugs][PAPER],
+				gPlayers[playerid][Drugs][LIGHTER],
+				gPlayers[playerid][Drugs][JOINT]
+			);
 
-		DB_FreeResultSet(result_drugz);
+			new
+				DBResult: result_drugz = DB_ExecuteQuery(gDbConnectionHandle, query);
+			if (!result_drugz)
+			{
+				printf("Database error: cannot write user data (drugz, ID: %d)!", gPlayers[playerid][OrmID]);
+				print(query);
+			}
+			else
+			{
+				DB_FreeResultSet(result_drugz);
+			}
+		}
 
 		SendClientMessageLocalized(playerid, I18N_AUTOSAVE_SUCCESS);
 	}
@@ -2031,6 +2055,9 @@ stock ResetPlayerState(playerid)
 	// Reset the auth status for a new player.
 	gPlayers[playerid][IsLogged] = false;
 	gPlayers[playerid][TeamID] = TEAM_NONE;
+
+	// Not the failed drugz load of whoever had this slot before
+	gPlayers[playerid][DrugsLoadFailed] = false;
 
 	// Not the level of whoever had this slot before: the login loads the own one
 	gPlayers[playerid][AdminLevel] = 0;

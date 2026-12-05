@@ -275,6 +275,78 @@ Test: PlayerSaveAndLoad()
 	TEST_END("PlayerSaveAndLoad");
 }
 
+// A login that cannot read the drugz row still loads the rest (cash above
+// all: the next save writes GetPlayerMoney), starts with empty pockets, and
+// leaves the stored stash alone instead of saving those zeros over it.
+Test: DrugzLoadFailureKeepsStash()
+{
+	TEST_START("DrugzLoadFailureKeepsStash");
+
+	new
+		playerid = CreateTestPlayer(),
+		password[] = "test1234",
+		nickname[] = "drugz_load_tester",
+		query[128];
+
+	DeleteTestUser(nickname);
+	format(gPlayers[playerid][Name], MAX_PLAYER_NAME, "%s", nickname);
+
+	ASSERT_EQ(SetPlayerAccountRegistration(playerid, password), 1);
+
+	for (new i = 0; i < MAX_DRUG_TYPES; i++)
+	{
+		gPlayers[playerid][Drugs][i] = 0;
+	}
+
+	gPlayers[playerid][Drugs][ZAZA] = 7;
+	ASSERT_EQ(SavePlayerData(playerid), 1);
+
+	format(query, sizeof(query), "SELECT zaza FROM drugz WHERE owner_id = %d AND owner_type = 1", gPlayers[playerid][OrmID]);
+	ASSERT_EQ(QueryTestInt(query), 7);
+
+	// The drugz query fails (no such table), the users one does not
+	ExecDBStatement("ALTER TABLE drugz RENAME TO drugz_hidden_by_test");
+
+	ResetPlayerMoney(playerid);
+	gPlayers[playerid][Drugs][ZAZA] = 99;
+
+	ASSERT_EQ(LoadPlayerData(playerid), 1);
+
+	ExecDBStatement("ALTER TABLE drugz_hidden_by_test RENAME TO drugz");
+
+	ASSERT_EQ(GetPlayerMoney(playerid), 10000);
+	ASSERT_EQ(gPlayers[playerid][Drugs][ZAZA], 0);
+	ASSERT_TRUE(gPlayers[playerid][DrugsLoadFailed]);
+
+	// The save keeps the stash it could not read
+	ASSERT_EQ(SavePlayerData(playerid), 1);
+	ASSERT_EQ(QueryTestInt(query), 7);
+
+	// A load that reads it lets the saves write it again
+	ASSERT_EQ(LoadPlayerData(playerid), 1);
+	ASSERT_EQ(gPlayers[playerid][Drugs][ZAZA], 7);
+	ASSERT_FALSE(gPlayers[playerid][DrugsLoadFailed]);
+
+	gPlayers[playerid][Drugs][ZAZA] = 5;
+	ASSERT_EQ(SavePlayerData(playerid), 1);
+	ASSERT_EQ(QueryTestInt(query), 5);
+
+	// Not carried over to the next player in the slot
+	gPlayers[playerid][DrugsLoadFailed] = true;
+	ResetPlayerState(playerid);
+	ASSERT_FALSE(gPlayers[playerid][DrugsLoadFailed]);
+
+	format(query, sizeof(query), "DELETE FROM drugz WHERE owner_id = %d AND owner_type = 1", gPlayers[playerid][OrmID]);
+	ExecDBStatement(query);
+	DeleteTestUser(nickname);
+
+	gPlayers[playerid][Drugs][ZAZA] = 0;
+	ResetPlayerMoney(playerid);
+	DestroyTestPlayer(playerid);
+
+	TEST_END("DrugzLoadFailureKeepsStash");
+}
+
 Test: RespawnFallback()
 {
 	TEST_START("RespawnFallback");

@@ -514,3 +514,19 @@ stock CheckGenericPickup(playerid, pickupid)
 
 	return 0;
 }
+
+stock bool: CheckPickupLastTick(playerid, pickupid)
+{
+	new
+		tick = GetTickCount();
+	
+	if (gLastPickupID[playerid] == pickupid && (tick - gLastPickupTick[playerid]) < PICKUP_RETRIGGER_DELAY_MS)
+	{
+		return true;
+	}
+
+	gLastPickupID[playerid] = pickupid;
+	gLastPickupTick[playerid] = tick;
+
+	return false;
+}

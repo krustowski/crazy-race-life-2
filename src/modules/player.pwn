@@ -134,6 +134,16 @@ enum Player
 	SkinOperation: SkinOp
 }
 
+enum AttachedObject
+{
+	Offset[Coords],
+	Rotation[Coords],
+	Scale[Coords]
+}
+
+new
+	gPlayerAO[MAX_PLAYERS][AttachedObject];
+
 new
 	gPlayers[MAX_PLAYERS][Player];
 
@@ -2168,4 +2178,179 @@ stock SetPlayerTeamEx(playerid, teamid)
 	RedrawRealZonesForAll();
 
 	return 1;
+}
+
+stock SendWelcomeMessage(playerid)
+{
+	new
+		stringToPrint[256];
+
+	// Send a welcome text to the connecting new player.
+	SendClientMessage(playerid, COLOR_INVISIBLE, "");
+	SendClientMessageLocalized(playerid, I18N_WELCOME_MESSAGE);
+
+	format(stringToPrint, sizeof(stringToPrint), "%s",
+		"{FFD700}CrazyRaceLife2{FFFFFF} (CRL2) SA:MP/open.mp Freeroam Gamemode"
+	);
+	SendClientMessage(playerid, COLOR_GREY, stringToPrint);
+	format(stringToPrint, sizeof(stringToPrint), "%s%s, %s",
+		"Credits: {00FF00}",
+		GAMEMODE_CREDITS_OG,
+		GAMEMODE_CREDITS_NEW
+	);
+	SendClientMessage(playerid, COLOR_GREY, stringToPrint);
+	format(stringToPrint, sizeof(stringToPrint), "%s%d.%d.%d (%s)",
+		"Version: {FFD700}",
+		CRAZY_RACE_LIFE_2_VERSION_MAJOR,
+		CRAZY_RACE_LIFE_2_VERSION_MINOR,
+		CRAZY_RACE_LIFE_2_VERSION_PATCH,
+		SAMPCTL_BUILD_COMMIT_SHORT
+	);
+	SendClientMessage(playerid, COLOR_GREY, stringToPrint);
+	SendClientMessage(playerid, COLOR_INVISIBLE, "");
+
+	return 1;
+}
+
+stock BroadcastPlayerConnected(const playerName[MAX_PLAYER_NAME])
+{
+	if (!strlen(playerName))
+	{
+		return 0;
+	}
+
+	new
+		stringToPrint[128];
+
+	for (new i = 0; i < MAX_PLAYERS; i++)
+	{
+		if (!IsPlayerConnected(i))
+		{
+			continue;
+		}
+
+		GetLocalizedString(i, I18N_PLAYER_CONNECTED_FMT, stringToPrint, sizeof(stringToPrint));
+		format(stringToPrint, sizeof(stringToPrint), stringToPrint, playerName);
+		SendClientMessage(i, COLOR_GREY, stringToPrint);
+	}
+
+	return 1;
+}
+
+stock PreloadAnimLibs(playerid)
+{
+	if (playerid >= MAX_PLAYERS)
+	{
+		return 0;
+	}
+
+	PreloadAnimLib(playerid, "CARRY");
+	PreloadAnimLib(playerid, "SHOP");
+	PreloadAnimLib(playerid, "DEALER");
+	PreloadAnimLib(playerid, "FOOD");
+	PreloadAnimLib(playerid, "PED");
+	PreloadAnimLib(playerid, "BAR");
+
+	return 1;
+}
+
+stock bool: HasPlayerAdminLevel(playerid, level = 1)
+{
+	if (playerid >= MAX_PLAYERS)
+	{
+		return false;
+	}
+
+	if (IsPlayerAdmin(playerid))
+	{
+		return true;
+	}
+
+	return gPlayers[playerid][AdminLevel] >= level;
+}
+
+stock bool: IsPlayerLogged(playerid)
+{
+	if (playerid >= MAX_PLAYERS)
+	{
+		return false;
+	}
+
+	return gPlayers[playerid][IsLogged];
+}
+
+stock bool: IsPlayerInAnyTeam(playerid)
+{
+	if (playerid >= MAX_PLAYERS)
+	{
+		return false;
+	}
+
+	return gPlayers[playerid][TeamID] > PLAYER_TEAM: 0;
+}
+
+stock bool: IsPlayerTeamMatch(playerid, otherid)
+{
+	if (playerid >= MAX_PLAYERS || otherid >= MAX_PLAYERS)
+	{
+		return false;
+	}
+
+	return gPlayers[playerid][TeamID] == gPlayers[otherid][TeamID];
+}
+
+stock SetPlayerAttachedObjectCoords(playerid, Float: fOffsetX, Float: fOffsetY, Float: fOffsetZ, Float: fRotX, Float: fRotY, Float: fRotZ, Float: fScaleX, Float: fScaleY, Float: fScaleZ)
+{
+	if (playerid >= MAX_PLAYERS)
+	{
+		return 0;
+	}
+
+	gPlayerAO[playerid][Offset][CoordX] = fOffsetX;
+	gPlayerAO[playerid][Offset][CoordY] = fOffsetY;
+	gPlayerAO[playerid][Offset][CoordZ] = fOffsetZ;
+	gPlayerAO[playerid][Rotation][CoordX] = fRotX;
+	gPlayerAO[playerid][Rotation][CoordY] = fRotY;
+	gPlayerAO[playerid][Rotation][CoordZ] = fRotZ;
+	gPlayerAO[playerid][Scale][CoordX] = fScaleX;
+	gPlayerAO[playerid][Scale][CoordY] = fScaleY;
+	gPlayerAO[playerid][Scale][CoordZ] = fScaleZ;
+
+	return 1;
+}
+
+stock SetPlayerAttachedObjectEx(playerid, index, modelid, boneid)
+{
+	new
+		Float: fOffsetX = gPlayerAO[playerid][Offset][CoordX],
+		Float: fOffsetY = gPlayerAO[playerid][Offset][CoordY],
+		Float: fOffsetZ = gPlayerAO[playerid][Offset][CoordZ],
+		Float: fRotX = gPlayerAO[playerid][Rotation][CoordX],
+		Float: fRotY = gPlayerAO[playerid][Rotation][CoordY],
+		Float: fRotZ = gPlayerAO[playerid][Rotation][CoordZ],
+		Float: fScaleX = gPlayerAO[playerid][Scale][CoordX],
+		Float: fScaleY = gPlayerAO[playerid][Scale][CoordY],
+		Float: fScaleZ = gPlayerAO[playerid][Scale][CoordZ];
+
+	SetPlayerAttachedObject(playerid, index, modelid, boneid, fOffsetX, fOffsetY, fOffsetZ, fRotX, fRotY, fRotZ, fScaleX, fScaleY, fScaleZ);
+
+	return 1;
+}
+
+stock bool: CheckTeamPickup(playerid, pickupid)
+{
+	for (new i = 0; i < MAX_TEAMS; i++)
+	{
+		for (new j = 0; j < MAX_TEAM_PICKUPS; j++)
+		{
+			if (pickupid == _: gTeams[i][Pickups][j] && !gPlayers[playerid][TeamMenuShown])
+			{
+				gPlayers[playerid][TeamMenuShown] = true;
+
+				return bool: ShowMenuForPlayer(Menu:gTeams[i][Menus][0], playerid);
+			}
+		}
+	}
+
+	return false;
 }

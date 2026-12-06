@@ -16,25 +16,31 @@
 #define STRONG_TAGS
 
 // Hotfix for the OOM errors
-#pragma dynamic 		1000000
+#pragma dynamic 		10000
+#pragma tabsize 		4
+
+//
+//  Stdlib + core includes
+//
 
 #include <open.mp>
 
-//#include <a_mysql>
 #include <core>
 #include <float>
 #include <file>
 #include <string>
 
-#pragma tabsize 8
+//#include <a_mysql>
 
 //
-//  Basic definitions.
+//  Basic definitions
 //
+
+#define MODS_ENABLED		false
 
 // Build the gamemode with features only available when running on the r2 samp
 // server.
-#define R2_SERVER			false
+#define R2_SERVER			true
 
 // Debug output: DebugPrint() and trace lines such as [wanted]. Off unless the
 // build turns it on: `make build DEBUG=1` (the sampctl "debug" build) or

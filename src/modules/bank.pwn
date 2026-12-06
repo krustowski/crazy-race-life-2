@@ -76,3 +76,23 @@ stock CheckPlayerBankLocation(playerid)
 
 	return 0;
 }
+
+stock bool: CheckATMPickup(playerid, pickupid)
+{
+	for (new i = 0; i < MAX_ATM_PICKUPS; i++)
+	{
+		if (GetPlayerDialogID(playerid) != INVALID_DIALOG_ID)
+		{
+			break;
+		}
+
+		if (gBankPickups[i] != pickupid)
+		{
+			continue;
+		}
+
+		return bool: ShowBankOptionsDialog(playerid);
+	}
+
+	return false;
+}

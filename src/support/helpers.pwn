@@ -259,6 +259,74 @@ stock EnsurePickupCreated(model, type, Float:X, Float:Y, Float:Z)
 	return pId;
 }
 
+// Show the release version in the server browser / query (e.g. "CrazyRaceLife2 v0.13.0").
+stock SetGameModeTextVersion()
+{
+	new modeText[32];
+	format(modeText, sizeof(modeText), "%s v%d.%d.%d", GAMEMODE_NAME,
+		CRAZY_RACE_LIFE_2_VERSION_MAJOR,
+		CRAZY_RACE_LIFE_2_VERSION_MINOR,
+		CRAZY_RACE_LIFE_2_VERSION_PATCH
+	);
+	SetGameModeText(modeText);
+
+	return 1;
+}
+
+stock ApplyDefaultServerSettings()
+{
+	AllowAdminTeleport(true);
+	AllowInteriorWeapons(true);
+	DisableInteriorEnterExits();
+	EnableStuntBonusForAll(true);
+	EnableZoneNames(true);
+	ShowNameTags(true);
+	ShowPlayerMarkers(PLAYER_MARKERS_MODE: true);
+	UsePlayerPedAnims();
+
+	// SA-MP requires at least one registered class. Without one the client has
+	// no spawn data to work from: the class-selection handshake never resolves
+	// and it cycles the "Loading..." screen, and SpawnPlayer() falls back to
+	// (0.0, 0.0, 0.0) -- Blueberry Acres.
+	AddPlayerClass(0, SPAWN_DEFAULT_X, SPAWN_DEFAULT_Y, SPAWN_DEFAULT_Z, 0.0);
+
+	return 1;
+}
+
+stock RunGameModulesInits()
+{
+	InitDB();
+	InitPoliceBribePickups();
+	InitRampageSlots();
+	InitRampagePickups();
+	InitBankLocations();
+	InitDrugValues();
+	InitDrugPickups();
+	InitDruggeryPoints();
+
+	InitQuests();
+	InitTeams();
+
+	InitRealEstateProperties();
+	Race_Init();
+	InitHighScores();
+	InitTrucking();
+	InitGasStations();
+
+	//InitVehicleModels();
+
+	InitPickups();
+	InitObjects();
+	InitVehicles();
+	InitTexts();
+	InitTimers();
+
+	InitNPCs();
+	InitTaxiStops();
+
+	return 1;
+}
+
 // GTA:SA object model for a weapon id, or 0 where no pickup model exists
 // (fist, the unused ids 19-21, anything out of range).
 stock GetWeaponModel(weaponid)

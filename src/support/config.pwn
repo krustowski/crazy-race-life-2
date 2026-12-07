@@ -28,7 +28,7 @@
 
 // Build the gamemode with features only available when running on the r2 samp
 // server.
-#define R2_SERVER			true
+#define R2_SERVER			false
 
 // Debug output: DebugPrint() and trace lines such as [wanted]. Off unless the
 // build turns it on: `make build DEBUG=1` (the sampctl "debug" build) or

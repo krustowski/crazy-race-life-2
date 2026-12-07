@@ -34,6 +34,17 @@ airline:
 		-Z+ \
 		-i${PWD}/dependencies/omp-stdlib
 
+# The VIP filterscript (filterscripts/vip.pwn): its own vip.db, crl2 untouched.
+# Load it with "rcon loadfs vip".
+vip:
+	@LD_LIBRARY_PATH=${HOME}/.config/sampctl/pawn/openmultiplayer/compiler/v3.10.11 DYLD_LIBRARY_PATH=${HOME}/.config/sampctl/pawn/openmultiplayer/compiler/v3.10.11 \
+		${HOME}/.config/sampctl/pawn/openmultiplayer/compiler/v3.10.11/pawncc \
+		${PWD}/filterscripts/vip.pwn \
+		-o${PWD}/filterscripts/vip.amx \
+		-d3 \
+		-Z+ \
+		-i${PWD}/dependencies/omp-stdlib
+
 .PHONY: tests docs docs-check fmt
 
 # The tests run on ./omp-server against the real natives (NPCs as players) and

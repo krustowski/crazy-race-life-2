@@ -61,7 +61,7 @@ The Robberz team (`TEAM_ROBBERS`, `teams.id` 10) is added by migration `000013_r
 |---|---|
 | Colour | `9932CCAA` (purple) |
 | Skin | 271 (Ryder) |
-| Loadout | baseball bat (5) ×1, silenced 9mm (23) ×170, sawn-off (26) ×50, micro Uzi (28) ×300 |
+| Loadout | tear gas (17) ×3, baseball bat (5) ×1, sawn-off (26) ×50, micro Uzi (28) ×300, silenced 9mm (23) ×170 (`000034`) |
 | Salary | $1000 + up to $500, the lowest of all teams, since robbers earn by robbing |
 | Map icon | `E_MAPICON_ID_RYDER` at the job pickup (`support/mapicons.pwn`) |
 

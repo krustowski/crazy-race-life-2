@@ -51,7 +51,7 @@ A skin lives in three places, and they drift apart silently if you set only one:
 
 `SetPlayerSkinEx(playerid, skinid)` sets all three and is what every skin change should call. Setting only the live ped means the skin is reverted by the next respawn and never reaches the database — which is exactly what `SetPlayerTeamEx` used to do, so a team skin looked right until the player next died.
 
-Current call sites: `SetPlayerTeamEx` (team skin, `src/modules/player.pwn:2133` — invoked *after* `SetPlayerTeam` so the spawn-info refresh carries the new team), `SelectPropertySkin` (property wardrobe, `src/modules/real.pwn:2408`), `/skin` (`src/support/dcmd.pwn`), and the admin skin dialog (`src/support/response.pwn`).
+Current call sites: `SetPlayerTeamEx` (team skin, `src/modules/player.pwn:2133` — invoked *after* `SetPlayerTeam` so the spawn-info refresh carries the new team), `SelectPropertySkin` (property wardrobe, `src/modules/real.pwn:2472`), `/skin` (`src/support/dcmd.pwn`), and the admin skin dialog (`src/support/response.pwn`).
 
 The two remaining bare `SetPlayerSkin` calls — in `OnPlayerSpawn` and `LoadPlayerData` — are *apply* sites that push the already-cached `gPlayers[][Skin]` onto the ped, so they correctly stay as they are.
 

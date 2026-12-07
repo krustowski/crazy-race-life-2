@@ -19,7 +19,7 @@ Players sign in with their game nickname and password. The gateway checks these 
 |---|---|
 | `/docs/`, `/login` | everyone, signed in or not |
 | `/api/pulse`: whether the server is up, its hostname and gamemode, how many are playing | everyone; it is what a SA-MP server browser shows, and it carries no player names |
-| `/`, `/stats/`, `/map/` | any signed-in player, admin level 0 included |
+| `/`, `/stats/`, `/map/`, `/teams` (statsui's Teams tab) | any signed-in player, admin level 0 included |
 | the RCON console and the server's raw log (`/stats/api/rcon`, `/stats/api/rcon/log`) | admin level 4 and up (`GATEWAY_MIN_ADMIN_RCON`) |
 | the Tiki and Pumpkin spawns on the map (`/map/api/prizes`) | admin level 4 and up (`GATEWAY_MIN_ADMIN_PRIZES`) |
 
@@ -99,5 +99,7 @@ The tools query the gamemode's tables directly. The gateway reads `users` (`nick
 ```shell
 make test            # in crl2-web-portal: all three, mapui's from this checkout's migrations
 ```
+
+statsui's Teams tab reads each team's data from `teams` and `team_coords`, but what a team alone can do is written down by hand in the portal's `statsui/teams.go`, from [Teams](modules/team.md). Its test reads this checkout's `src/` and fails when a file starts or stops checking for a team (`TEAM_POLICE` and the like) without `teams.go` following, so a new team-only feature here wants a line there too.
 
 Each tool's own `README.md` in the portal repository (`gateway/`, `statsui/`, `mapui/`) and its `docker/README.md` go further: every setting, the APIs, and troubleshooting the live map.

@@ -6,21 +6,21 @@ A player can belong to one of ten job/faction teams, or to none. The team sets t
 
 ## Teams at a glance
 
-| ID | Team | Colour | Skin | Loadout | Salary / 5 min | Team-only features | Join pickups |
+| ID | Team | Colour | Skins | Loadout | Salary / 5 min | Team-only features | Join pickups |
 |---|---|---|---|---|---|---|---|
 | 0 | *(none)* | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#FFFFFF"></span> `FFFFFF` | — | — | — | — | — |
-| 1 | Mechanics | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#008B8B"></span> `008B8B` | 50 | Knife, Tec-9 ×500 | $1,800–2,799 | `/fix`, repair key | 9, Pay 'n' Spray icon |
-| 2 | Adminz | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#29FF06"></span> `29FF06` | 29 | Tec-9 ×1000 | $2,100–3,649 | `/hide` | 1, no icon |
-| 3 | Police | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#0000BB"></span> `0000BB` | 285 | AK-47 ×500, M4 ×100, Tec-9 ×111 | $1,500–2,499 | `/search`, `/wanted` | 6, police icon |
-| 4 | Truckerz | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#FF66FF"></span> `FF66FF` | 50 | Tec-9 ×100 | $1,150–2,149 | none (see below) | 1, no icon |
-| 5 | Taximen | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#008000"></span> `008000` | 107 | Baseball bat, AK-47 ×100, M4 ×1000 | $1,500–2,699 | Taxi missions | 8, car impound icon |
-| 6 | Dustmen | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#A52A2A"></span> `A52A2A` | 230 | Knife, Tec-9 ×10 | $1,500–1,749 | none | 1, no icon |
-| 7 | Pizzaboyz | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#ADFF2F"></span> `ADFF2F` | 250 | Knife, Desert Eagle ×111 | $1,250–1,749 | Pizza minigame *(unfinished)* | 1, pizza icon |
-| 8 | Hackerz | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#FFFFFF"></span> `FFFFFF` | 170 | Knife, Desert Eagle ×111 | $1,500–2,399 | Hack property vehicle locks | 1, no icon |
-| 9 | Dealerz | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#FF8C00"></span> `FF8C00` | 29 | Knife, Tec-9 ×100 | $2,150–3,949 | `/deal`, `/drug`, market updates | 1, Madd Dogg icon |
-| 10 | Robberz | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#9932CC"></span> `9932CC` | 271 | Baseball bat, silenced 9mm ×170, sawn-off ×50, micro Uzi ×300 | $1,000–1,499 | Property robbery | 1, Ryder icon |
+| 1 | Mechanics | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#008B8B"></span> `008B8B` | 50, 268, 42, 192, 27 | Chainsaw, fire extinguisher ×500, 9mm ×150 | $1,800–2,799 | `/fix`, repair key | 9, Pay 'n' Spray icon |
+| 2 | Adminz | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#29FF06"></span> `29FF06` | 165, 166, 295, 286, 141 | Parachute, katana, sniper rifle ×20, Desert Eagle ×100 | $2,100–3,649 | `/hide` | 1, no icon |
+| 3 | Police | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#0000BB"></span> `0000BB` | 280, 307, 282, 284, 285 | Nightstick, shotgun ×50, MP5 ×300, M4 ×150, 9mm ×200 | $1,500–2,499 | `/search`, `/wanted` | 6, police icon |
+| 4 | Truckerz | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#FF66FF"></span> `FF66FF` | 202, 133, 15, 34, 201 | Pool cue, country rifle ×30, shotgun ×60 | $1,150–2,149 | none (see below) | 1, no icon |
+| 5 | Taximen | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#008000"></span> `008000` | 261, 7, 182, 142, 255 | Baseball bat, Tec-9 ×200, Desert Eagle ×70 | $1,500–2,699 | Taxi missions | 8, car impound icon |
+| 6 | Dustmen | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#A52A2A"></span> `A52A2A` | 16, 260, 8, 35, 230 | Shovel, 9mm ×100 | $1,500–1,749 | none | 1, no icon |
+| 7 | Pizzaboyz | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#ADFF2F"></span> `ADFF2F` | 155, 167, 205, 168, 209 | Knife, micro Uzi ×250 | $1,250–1,749 | Pizza minigame *(unfinished)* | 1, pizza icon |
+| 8 | Hackerz | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#FFFFFF"></span> `FFFFFF` | 289, 70, 181, 72, 13 | Camera ×50, silenced 9mm ×150 | $1,500–2,399 | Hack property vehicle locks | 1, no icon |
+| 9 | Dealerz | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#FF8C00"></span> `FF8C00` | 29, 28, 30, 254, 298 | Molotov ×3, brass knuckles, AK-47 ×150, Tec-9 ×250 | $2,150–3,949 | `/deal`, `/drug`, market updates | 1, Madd Dogg icon |
+| 10 | Robberz | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#9932CC"></span> `9932CC` | 271, 86, 102, 108, 195 | Tear gas ×3, baseball bat, sawn-off ×50, micro Uzi ×300, silenced 9mm ×170 | $1,000–1,499 | Property robbery | 1, Ryder icon |
 
-Colours are stored as `RRGGBBAA` with alpha `AA`. The table shows them without the alpha. The salary range is `salary_base_dollars` plus `random(salary_volatile_dollars)`. The Truckerz colour was `FF0000` (red) until migration `000021`, see [Colours](#colours).
+Colours are stored as `RRGGBBAA` with alpha `AA`. The table shows them without the alpha. The salary range is `salary_base_dollars` plus `random(salary_volatile_dollars)`. The Truckerz colour was `FF0000` (red) until migration `000021`, see [Colours](#colours). The skins are listed in slot order; joining gives the first.
 
 ## What every team member gets
 
@@ -29,8 +29,8 @@ These apply to every team; the next section lists what each team adds on top.
 - **Colour.** `SetPlayerColor` gives the player the team colour on login (`LoadPlayerData`), on joining (`SetPlayerTeamEx`) and on every spawn (`OnPlayerSpawn`). It colours the radar blip, the map marker and the nametag.
 - **Team chat.** A chat line that starts with `!` goes only to online members of the sender's team, prefixed `[Team Chat]` in the team colour (`OnPlayerText` in `main.pwn`). Players without a team cannot use it; their `!` line goes to public chat.
 - **Salary.** `SendPlayerSalary` runs every 5 minutes (`TIMER_SEND_PLAYER_SALARY`) and pays every logged-in team member who is not AFK, as cash, with a chat line and a game text.
-- **Loadout.** On every spawn the player's weapons are reset and the team's weapons are given back 2 seconds later. Joining a team gives the loadout the same way, without the reset.
-- **Skin.** Joining sets the skin to the team's first skin (`skins` holds five slots, only the first is used). Leaving does not change the skin back.
+- **Loadout.** On every spawn the player's weapons are reset and the team's weapons are given back 2 seconds later. Joining a team gives the loadout the same way, without the reset. The loadouts in the table come from migration `000034_team_loadouts.sql`: each team has a signature melee weapon, a gun that fits the job, and for some a tool or throwable (the Mechanics' fire extinguisher, the Adminz' parachute, the Hackerz' camera, the Dealerz' molotovs, the Robberz' tear gas). Each list ends with the main gun, because the give timers are set in list order and the last weapon given is the one the player holds.
+- **Skin.** Joining sets the skin to the team's first skin. Leaving does not change the skin back. `skins` holds five slots, and since migration `000035_team_skins.sql` every team fills all five, for a random team skin on joining later: five skins that fit the job, no skin in two teams, and the first one each team's signature look (`TeamSkinsAreValid` in `test_team.pwn` checks the lists). Until that lands, only the first is used.
 - **No friendly fire.** `SetPlayerTeam` puts the player in the SA:MP team with the same id. SA:MP blocks weapon damage between players of the same team, and damage to a vehicle driven by a teammate.
 - **Druggery zones.** A druggery zone (`property_coords` type 8) of an owned property is drawn as a gang zone in the owner's team colour (`RedrawRealZones` in `real.pwn`). Joining a team, buying or selling a property redraws them for everyone.
 - **Saved.** The team id is stored in `users.team` and restored on login. Joining saves the player straight away.
@@ -62,6 +62,7 @@ Every row of `team_coords` is a team pickup: model 1581 (the ID card), created i
 
 - **`/search [playerID] drunk`** checks a player within 15 units. If the target is driving with a drunk level above 1999, they are thrown out of the car, the car is locked for them, they are fined $25,000 and the officer gets a $4,000–9,999 bonus. Otherwise both sides get a negative result. The usage text offers a `drugz` mode, but the handler ignores the second word and always runs the drunk check.
 - **`/wanted`** lists the wanted players. It is also open to admins (`AdminLevel` ≥ 1 or RCON).
+- **No drugs in NPC cabs.** An NPC taxi driver never offers a police officer drugs: `StartTaxiRide` skips the deal roll for `TEAM_POLICE` (see [The driver's deal](taxistop.md#the-drivers-deal)).
 - Nothing else treats police differently: kills raise the killer's wanted level the same way for every team (`RaisePlayerWantedLevel` in `radar.pwn`).
 
 ### Truckerz (4)
@@ -141,12 +142,12 @@ When you set a team colour:
 | `stock ExtractSkinsFromString(const input[], ints[5])` (`src/modules/team.pwn:137`) | Splits a comma-separated skin-ID string into an array. |
 | `stock ExtractWeaponsAmmuFromString(const input[], ints[MAX_TEAM_WEAPONS])` (`src/modules/team.pwn:158`) | Splits a comma-separated weapon or ammo string into an array. |
 | `stock CheckTaxiDriversOnline()` / `CheckCarMechanicsOnline()` / `CheckPizzaguysOnline()` (`src/modules/team.pwn:179`, `:184`, `:189`) | Stubs that always return 0. |
-| `stock SetPlayerTeamEx(playerid, teamid)` (`src/modules/player.pwn:2133`) | Joins a team; `teamid` is the `gTeams[]` index, not the team id. |
-| `stock bool: IsPlayerInTeam(playerid, PLAYER_TEAM: teamid)` (`src/modules/player.pwn:1192`) | The team check used by taxi, pizza, mechanics, hackers and robbers. Commands in `dcmd.pwn` compare `gPlayers[playerid][TeamID]` directly. |
+| `stock SetPlayerTeamEx(playerid, teamid)` (`src/modules/player.pwn:2143`) | Joins a team; `teamid` is the `gTeams[]` index, not the team id. |
+| `stock bool: IsPlayerInTeam(playerid, PLAYER_TEAM: teamid)` (`src/modules/player.pwn:1202`) | The team check used by taxi, pizza, mechanics, hackers and robbers. Commands in `dcmd.pwn` compare `gPlayers[playerid][TeamID]` directly. |
 
 ### Data & integration
 
-`gPlayers[playerid][TeamID]` holds the team id; `main.pwn` and `modules/player.pwn` write it (see [Player Core](player.md)). `gTeams[]` is read by `support/pickups.pwn` (pickups and menus), `support/dialogs.pwn` (account dialog), `modules/player.pwn` (join, salary, login colour), `modules/npcs.pwn` (NPC marker colours) and `main.pwn` (spawn, team chat, menus). `real.pwn` reads `teams.color` straight from the database for the druggery zones, and so does the portal's map UI (`mapui` in crl2-web-portal). Tables: `teams` and `team_coords`, see [Database Schema](../database.md).
+`gPlayers[playerid][TeamID]` holds the team id; `main.pwn` and `modules/player.pwn` write it (see [Player Core](player.md)). `gTeams[]` is read by `support/pickups.pwn` (pickups and menus), `support/dialogs.pwn` (account dialog), `modules/player.pwn` (join, salary, login colour), `modules/npcs.pwn` (NPC marker colours) and `main.pwn` (spawn, team chat, menus). `real.pwn` reads `teams.color` straight from the database for the druggery zones, and so does the portal's map UI (`mapui` in crl2-web-portal). The portal's Teams tab (statsui, `/teams`) shows every team from the database, with each team's own features from this page kept in its `statsui/teams.go`; see [Web Portal](../portal.md#when-the-schema-changes). Tables: `teams` and `team_coords`, see [Database Schema](../database.md).
 
 ## Notes
 
@@ -154,7 +155,7 @@ When you set a team colour:
 - **Adminz is open to everyone.** Joining has no `AdminLevel` check, so `/hide` is available to anyone who reaches the Adminz pickup (on a rooftop in Las Venturas).
 - **`/hide` keeps its flag across spawns.** A respawn restores the visible team colour, and so does leaving the team, but `Hidden` stays set. The next `/hide` then reports "reverted" and leaves the player visible.
 - **Hackerz look teamless.** Both use white `FFFFFF`.
-- **Shared skins.** Mechanics and Truckerz both use skin 50; Adminz and Dealerz both use skin 29.
 - **Leaving is not saved straight away.** Unlike joining, *Leave team* does not call `SavePlayerData` or redraw the druggery zones. The change reaches the database with the next periodic save.
 - **One menu per pickup.** `pickups.pwn` creates a new menu for every pickup row and keeps only the last in `Menus[0]`, so teams with several pickups leave unused menus behind (30 menus in total today; SA:MP allows 128).
-- `ExtractSkinsFromString` and `ExtractWeaponsAmmuFromString` are identical apart from the array size, a candidate for de-duplication.
+- `ExtractSkinsFromString` and `ExtractWeaponsAmmuFromString` are identical apart from the array size, a candidate for de-duplication. Neither checks the array bound, so a string with more than 11 entries would write past `MAX_TEAM_WEAPONS`.
+- **One weapon per slot.** GTA holds one weapon per slot, so a second weapon in the same slot replaces the first. Before `000034`, Police and Taximen both listed an AK-47 and an M4 (both slot 5) and only ever got the M4. A loadout must also leave out the heat-seeker, flamethrower and minigun (the [anticheat](anticheat.md) kicks for them) and the satchel charge (the client adds a detonator the server never granted). The `TeamLoadoutsFitTheSlots` test checks every team's loadout in the database for all of this.

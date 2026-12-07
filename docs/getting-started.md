@@ -198,6 +198,22 @@ This writes the two recordings into `npcmodes/recordings/` with `utils/airline/g
 
 Loaded before the gamemode, the airline takes vehicle IDs 1 and 2 and two NPC slots. The taxi and pizza missions count every NPC (`NPC_GetAll`), so they get two fewer customers.
 
+## VIP filterscript
+
+`filterscripts/vip.pwn` (0.1.0) gives VIP status to crl2 accounts without touching the gamemode. It keeps who is a VIP, and until when, in its own `scriptfiles/vip.db`, keyed by `users.id`. It reads that id from the `crl2_login` PVar, which crl2 sets at login (`CompletePlayerLogin`) and keeps across a gmx. Build it with `make vip` and load it with `rcon loadfs vip`, or `filterscripts vip` in `server.cfg`.
+
+| | |
+|---|---|
+| `/vip` | your VIP status and the days left |
+| `/vips` | the VIPs online |
+| `/vcmd` | the VIP commands |
+| `/rainbow` | VIP: cycles the colours of the vehicle you drive, and puts them back when you stop or leave the driver's seat |
+| `$text` | VIP chat, for VIPs and RCON admins. From anyone else, a `$` line is public chat. |
+| `/vip [playerID] [days]` | RCON admin: makes the player a VIP for that many days from now (up to 3650). `0` takes it away. |
+| `rcon vip list`, `rcon vip [playerID] [days]`, `rcon vip del [accountID]` | the same from the console. `del` also works for a player who is offline. |
+
+It hands out nothing that crl2's [anticheat](modules/anticheat.md) would take back (weapons, health, armour, a jetpack), and no money or race advantages. If an owner saves their property vehicle's mods while `/rainbow` runs, the current rainbow colour is saved as the car's colour.
+
 ## Web portal
 
 The stats dashboard, the map and these docs run as a web portal in front of the same database. It is its own repository, crl2-web-portal; checked out beside this one, `make portal` there starts it locally; see [Web Portal](portal.md).

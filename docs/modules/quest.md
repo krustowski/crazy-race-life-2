@@ -44,8 +44,8 @@ gameplay        → FireQuestEvent()      called by the module that owns the eve
 
 | Event | Fired from | Quest |
 |---|---|---|
-| `QUEST_EVT_PROPERTY_RENTED` | `real.pwn:1383` | Rent a property |
-| `QUEST_EVT_PROPERTY_BOUGHT` | `real.pwn:1498` | Buy a property |
+| `QUEST_EVT_PROPERTY_RENTED` | `real.pwn:1439` | Rent a property |
+| `QUEST_EVT_PROPERTY_BOUGHT` | `real.pwn:1555` | Buy a property |
 | `QUEST_EVT_RACE_FINISHED` | `race.pwn:1013` | Finish a race |
 | `QUEST_EVT_TEAM_JOINED` | `player.pwn:2164` | Join a team |
 | `QUEST_EVT_PM_SENT` | `player.pwn:548` | Send a private message |

@@ -6,7 +6,7 @@ The gamemode is not the only reader. The [Web Portal](portal.md) tools open the 
 
 ## Migration workflow
 
-- Migration files live in `sql/migrations/`, named `NNNNNN_description.sql` (`000001` through `000033`), each wrapped in `-- +goose up` / `-- +goose Down` markers so the same file carries both the forward migration and its rollback.
+- Migration files live in `sql/migrations/`, named `NNNNNN_description.sql` (`000001` through `000034`), each wrapped in `-- +goose up` / `-- +goose Down` markers so the same file carries both the forward migration and its rollback.
 - Migrations are applied with a vendored [goose](https://github.com/pressly/goose) binary checked into the repo at `utils/goose` (a statically-linked Go executable, not a system-wide install). The `Makefile` target is:
 
   ```make
@@ -32,6 +32,7 @@ The gamemode is not the only reader. The [Web Portal](portal.md) tools open the 
 - `000031_prizes.sql` creates nothing; it seeds the 11 hidden treasure prizes (4 Tikis, 7 Pumpkins, ids 1–11) from the production database snapshot of 2026-11-25, all shown (`hidden = 0`). `000001` had created `prize_coords` empty, so before this a database built from the migrations had no prizes. Every insert is `INSERT OR IGNORE`, so on the production database it only bumps the version and keeps which prizes have been found. See [`modules/prizes.md`](modules/prizes.md).
 - `000032_prize_castillo_pumpkin.sql` creates nothing; it adds one more Pumpkin, shown, in El Castillo del Diablo (31.86, 2278.12, 114.98). It was not in the production database, so it takes the next free id (12 on a database built from the migrations) instead of a fixed one, and a guard on its coordinates keeps it from being added twice. Its `Down` deletes it by those coordinates. See [`modules/prizes.md`](modules/prizes.md).
 - `000033_race_parkour_bike_challenge.sql` creates nothing; it adds race 17, "Bone County Parkour Park Bike Challenge", built in-game on the r2 test server on 2026-11-29: 20 checkpoints along the Bone County Parkour Park's course (`support/parkour.pwn`), from beside its `/port` teleport, where `support/vehicles.pwn` parks mountain bikes and BMXs for it. It was never on the production database, whose ids could not be checked, so the race takes the next free id (17 on a database built from the migrations) and its checkpoints follow it by name; a database that has a race of that name already is left as it is. Its `Down` deletes both by the name.
+- `000034_team_loadouts.sql` creates nothing; it gives every team a new loadout (`teams.weapons`/`ammu`): a signature melee weapon, a gun that fits the job, and for some a tool or throwable, one weapon per slot. Before it, Police and Taximen listed an AK-47 and an M4 in the same slot and only got the M4. Its `Down` restores the `000001`/`000013` loadouts. See [`modules/team.md`](modules/team.md#teams-at-a-glance).
 - `000015_properties_races_rampages.sql` creates nothing; it is a bulk data migration carrying the world data built with the in-game editors since `000014`: 223 properties with their `property_coords` (including the first `BLACK_MARKET_POINT`), races 12–15 with their `race_coords`, and rampages 1–2 with their `rampage_coords` (the same rows as `sql/rampage_dump.sql`). Properties are seeded unowned and unoccupied. Every insert is `INSERT OR IGNORE`, because the production database already holds these rows; there the migration only bumps the version.
 - `000016_combat_sherman_dam.sql` adds `interior` and the `DOOR` target columns (`target_x`/`target_y`/`target_z`/`target_interior`) to `combat_coords` and the `COORD_SPAWN` (10) coord type, moves missions 1 and 2's start positions out of `SetCombatMission` into `SPAWN` rows, and adds combat mission 3, Sherman Dam, with its layout. Its `Down` half drops the columns again (SQLite 3.35+).
 - `000017_properties_followup.sql` creates nothing; like `000015` it seeds world data built in-game, here the three properties added after that snapshot (21601, 21701 Sherman Dam, 21801) with their `property_coords`, unowned and with `INSERT OR IGNORE`, so on the production database it only bumps the version.
@@ -69,7 +70,7 @@ The gamemode is not the only reader. The [Web Portal](portal.md) tools open the 
 
 | Table | Columns | Keys | Introduced |
 |---|---|---|---|
-| `teams` | `id` INTEGER, `name` TEXT, `color` TEXT, `skins` TEXT, `weapons` TEXT, `ammu` TEXT, `salary_base_dollars` INTEGER NOT NULL, `salary_volatile_dollars` INTEGER NOT NULL, `pickups` TEXT, `menus` TEXT | PK `id` | `000001`; row 10 (Robberz) added by `000013`; Truckerz colour changed by `000021` |
+| `teams` | `id` INTEGER, `name` TEXT, `color` TEXT, `skins` TEXT, `weapons` TEXT, `ammu` TEXT, `salary_base_dollars` INTEGER NOT NULL, `salary_volatile_dollars` INTEGER NOT NULL, `pickups` TEXT, `menus` TEXT | PK `id` | `000001`; row 10 (Robberz) added by `000013`; Truckerz colour changed by `000021`; loadouts replaced by `000034`; five skins a team since `000035` |
 | `team_coords` | `id` INTEGER, `team_id` INTEGER NOT NULL, `x`/`y`/`z` REAL | PK `id`; FK `team_id` → `teams.id` | `000001`; Robberz job pickup added by `000013` |
 
 ### Real Estate & Properties

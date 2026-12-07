@@ -293,40 +293,6 @@ stock ApplyDefaultServerSettings()
 	return 1;
 }
 
-stock RunGameModulesInits()
-{
-	InitDB();
-	InitPoliceBribePickups();
-	InitRampageSlots();
-	InitRampagePickups();
-	InitBankLocations();
-	InitDrugValues();
-	InitDrugPickups();
-	InitDruggeryPoints();
-
-	InitQuests();
-	InitTeams();
-
-	InitRealEstateProperties();
-	Race_Init();
-	InitHighScores();
-	InitTrucking();
-	InitGasStations();
-
-	//InitVehicleModels();
-
-	InitPickups();
-	InitObjects();
-	InitVehicles();
-	InitTexts();
-	InitTimers();
-
-	InitNPCs();
-	InitTaxiStops();
-
-	return 1;
-}
-
 // GTA:SA object model for a weapon id, or 0 where no pickup model exists
 // (fist, the unused ids 19-21, anything out of range).
 stock GetWeaponModel(weaponid)

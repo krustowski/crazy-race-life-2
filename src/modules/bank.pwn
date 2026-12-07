@@ -79,13 +79,13 @@ stock CheckPlayerBankLocation(playerid)
 
 stock bool: CheckATMPickup(playerid, pickupid)
 {
+	if (GetPlayerDialogID(playerid) != INVALID_DIALOG_ID)
+	{
+		return false;
+	}
+
 	for (new i = 0; i < MAX_ATM_PICKUPS; i++)
 	{
-		if (GetPlayerDialogID(playerid) != INVALID_DIALOG_ID)
-		{
-			break;
-		}
-
 		if (gBankPickups[i] != pickupid)
 		{
 			continue;

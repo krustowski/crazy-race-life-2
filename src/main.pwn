@@ -291,9 +291,13 @@ public OnPlayerSpawn(playerid)
 		{
 			KillTimer(_: gPlayers[playerid][OnDeathGunsTimer][i]);
 
-			if (gTeams[teamid][Weapons][i] && gTeams[teamid][Ammo][i])
+			new
+				weaponid = gTeams[teamid][Weapons][i],
+				ammo = gTeams[teamid][Ammo][i];
+
+			if (weaponid && ammo)
 			{
-				gPlayers[playerid][OnDeathGunsTimer][i] = Timer: SetTimerEx("GivePlayerWeaponEx", 2000, false, "iiii", playerid, i, gTeams[teamid][Weapons][i], gTeams[teamid][Ammo][i]);
+				gPlayers[playerid][OnDeathGunsTimer][i] = Timer: SetTimerEx("GivePlayerWeaponEx", 2000, false, "iiii", playerid, i, weaponid, ammo);
 			}
 		}
 	}
@@ -462,7 +466,7 @@ public OnPlayerPickUpPickup(playerid, pickupid)
 		return 1;
 	}
 
-	if (CheckPickupLastTick(playerid, pickupid))
+	if (IsPickupRetrigger(playerid, pickupid))
 	{
 		return 1;
 	}
@@ -610,7 +614,7 @@ public OnPlayerText(playerid, text[])
 
 		for (new i = 0; i < MAX_PLAYERS; i++)
 		{
-			if (IsPlayerConnected(i) && gPlayers[i][AdminLevel])
+			if (IsPlayerConnected(i) && HasPlayerAdminLevel(i))
 			{
 				SendClientMessage(i, COLOR_LIGHTGREEN, stringToPrint);
 			}
@@ -833,13 +837,15 @@ public OnPlayerLeavePlayerGangZone(playerid, zoneid)
 	return 1;
 }
 
-/*public OnPlayerRequestDownload(playerid, DOWNLOAD_REQUEST: type, crc)
+public OnPlayerRequestDownload(playerid, DOWNLOAD_REQUEST: type, crc)
 {
 	if (!IsPlayerConnected(playerid))
 	{
 		return 0;
 	}
 
+#if MODS_ENABLED
+#include "support/models.pwn"
 	new
 		fullURL[256],
 		fileName[64],
@@ -859,6 +865,7 @@ public OnPlayerLeavePlayerGangZone(playerid, zoneid)
 		format(fullURL, sizeof fullURL, "%s/%s", gModelsUrl, fileName);
 		RedirectDownload(playerid, fullURL);
 	}
+#endif
 
 	return 0;
 }
@@ -866,7 +873,7 @@ public OnPlayerLeavePlayerGangZone(playerid, zoneid)
 public OnPlayerFinishedDownloading(playerid, virtualworld)
 {
 	return 1;
-}*/
+}
 
 //
 //  Vehicle callbacks
@@ -948,6 +955,7 @@ public OnVehicleMod(playerid, vehicleid, componentid)
 		}
 
 		gProperties[i][Vehicle][Components][_: componentType] = CARMODTYPE: componentid;
+		MarkPropertyDirty(i);
 		SendClientMessageLocalized(playerid, I18N_REAL_VEHICLE_MOD_SAVED);
 	}
 
@@ -964,7 +972,7 @@ public OnVehiclePaintjob(playerid, vehicleid, paintjobid)
 public OnEnterExitModShop(playerid, enterexit, interiorid)
 {
 	// If enterexit is 0, this means they are exiting
-	if (enterexit == 0) 
+	if (enterexit == 0)
 	{
 		UpdatePropertyVehicle(playerid);
 	}

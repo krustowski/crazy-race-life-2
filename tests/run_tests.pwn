@@ -83,6 +83,8 @@ main()
 	RUN_TEST(HelpersListParsing);
 
 	RUN_TEST(TeamsLoadFromDB);
+	RUN_TEST(TeamLoadoutsFitTheSlots);
+	RUN_TEST(TeamSkinsAreValid);
 	RUN_TEST(TeamMembership);
 
 	RUN_TEST(QuestsLoadFromDB);

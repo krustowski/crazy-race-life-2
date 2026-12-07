@@ -52,6 +52,8 @@ stock ClearAutosaveTestProperties()
 		{
 			gProperties[slot][Drugs][d] = 0;
 		}
+
+		gPropertyDirty[slot] = false;
 	}
 
 	return 1;
@@ -106,10 +108,17 @@ Test: RealEstateAutosave()
 	gProperties[shop][Cost] = 90000;
 	gProperties[shop][Type] = PROPERTY_TYPE_COMMERCIAL;
 
+	MarkPropertyDirty(house);
+	MarkPropertyDirty(shop);
+
 	SaveRealEstateData();
 
 	// The save opened its own transaction and closed it again
 	ASSERT_FALSE(gDbInTransaction);
+
+	// Committed, so both are clean again
+	ASSERT_FALSE(gPropertyDirty[house]);
+	ASSERT_FALSE(gPropertyDirty[shop]);
 
 	// The apostrophe in the name is escaped, not cutting the INSERT short
 	format(query, sizeof(query), "SELECT COUNT(*) FROM properties WHERE id = %d AND name = 'Joe''s Place' AND type = %d AND user_id = %d AND vehicle_id = %d AND cost = 50000 AND occupied = 1 AND custom_interior = 1 AND locked_until_timestamp = 1234567",
@@ -132,11 +141,21 @@ Test: RealEstateAutosave()
 	format(query, sizeof(query), "SELECT COUNT(*) FROM drugz WHERE owner_type = 2 AND owner_id = %d AND zaza = 0", shopid);
 	ASSERT_EQ(QueryTestInt(query), 1);
 
-	// Saving again updates the same rows rather than adding new ones
+	// A change nobody marked is not written: the autosave only writes the
+	// dirty ones (it used to rewrite every property every time)
 	gProperties[house][Occupied] = false;
+	SaveRealEstateData();
+
+	format(query, sizeof(query), "SELECT occupied FROM properties WHERE id = %d", houseid);
+	ASSERT_EQ(QueryTestInt(query), 1);
+
+	// Saving again updates the same rows rather than adding new ones
 	gProperties[house][Drugs][ZAZA] = 0;
 	gProperties[shop][UserID] = owner;
 	gProperties[shop][Occupied] = true;
+
+	MarkPropertyDirty(house);
+	MarkPropertyDirty(shop);
 
 	SaveRealEstateData();
 
@@ -162,6 +181,7 @@ Test: RealEstateAutosave()
 	ASSERT_TRUE(outer);
 
 	gProperties[house][Occupied] = true;
+	MarkPropertyDirty(house);
 	SaveRealEstateData();
 
 	ASSERT_TRUE(gDbInTransaction);
@@ -171,6 +191,19 @@ Test: RealEstateAutosave()
 
 	format(query, sizeof(query), "SELECT occupied FROM properties WHERE id = %d", houseid);
 	ASSERT_EQ(QueryTestInt(query), 0);
+
+	// The save could not know whether the outer transaction would commit, so
+	// the house stayed dirty, and the next save of its own writes it
+	ASSERT_TRUE(gPropertyDirty[house]);
+	ASSERT_FALSE(gPropertyDirty[shop]);
+
+	SaveRealEstateData();
+
+	ASSERT_FALSE(gDbInTransaction);
+	ASSERT_FALSE(gPropertyDirty[house]);
+
+	format(query, sizeof(query), "SELECT occupied FROM properties WHERE id = %d", houseid);
+	ASSERT_EQ(QueryTestInt(query), 1);
 
 	CloseTestTransaction();
 	ClearAutosaveTestProperties();

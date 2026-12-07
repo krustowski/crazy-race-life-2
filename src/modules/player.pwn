@@ -2142,13 +2142,15 @@ stock ResetPlayerState(playerid)
 
 stock SetPlayerTeamEx(playerid, teamid)
 {
+	ResetPlayerWeapons(playerid);
+
 	for (new i = 0; i < MAX_TEAM_WEAPONS; i++)
 	{
 		KillTimer(_: gPlayers[playerid][OnDeathGunsTimer][i]);
 
 		if (gTeams[teamid][Weapons][i] && gTeams[teamid][Ammo][i])
 		{
-			gPlayers[playerid][OnDeathGunsTimer][i] = Timer: SetTimerEx("GivePlayerWeaponEx", 2000, false, "i,i,i,i", playerid, i, gTeams[teamid][Weapons][i], gTeams[teamid][Ammo][i]);
+			gPlayers[playerid][OnDeathGunsTimer][i] = Timer: SetTimerEx("GivePlayerWeaponEx", 2000, false, "iiii", playerid, i, gTeams[teamid][Weapons][i], gTeams[teamid][Ammo][i]);
 		}
 	}
 
@@ -2158,7 +2160,7 @@ stock SetPlayerTeamEx(playerid, teamid)
 	gPlayers[playerid][TeamID] = PLAYER_TEAM: gTeams[teamid][ID];
 
 	// After the team is assigned, so the spawn info refresh inside picks it up.
-	SetPlayerSkinEx(playerid, gTeams[teamid][Skins][0]);
+	SetPlayerSkinEx(playerid, gTeams[teamid][Skins][random(5)]);
 
 	new
 		stringToPrint[128];
@@ -2254,9 +2256,19 @@ stock PreloadAnimLibs(playerid)
 	return 1;
 }
 
+stock bool: CheckPlayerID(playerid)
+{
+	if (playerid < 0 || playerid >= MAX_PLAYERS || !IsPlayerConnected(playerid))
+	{
+		return false;
+	}
+
+	return true;
+}
+
 stock bool: HasPlayerAdminLevel(playerid, level = 1)
 {
-	if (playerid >= MAX_PLAYERS)
+	if (!CheckPlayerID(playerid))
 	{
 		return false;
 	}
@@ -2271,7 +2283,7 @@ stock bool: HasPlayerAdminLevel(playerid, level = 1)
 
 stock bool: IsPlayerLogged(playerid)
 {
-	if (playerid >= MAX_PLAYERS)
+	if (!CheckPlayerID(playerid))
 	{
 		return false;
 	}
@@ -2281,7 +2293,7 @@ stock bool: IsPlayerLogged(playerid)
 
 stock bool: IsPlayerInAnyTeam(playerid)
 {
-	if (playerid >= MAX_PLAYERS)
+	if (!CheckPlayerID(playerid))
 	{
 		return false;
 	}
@@ -2291,7 +2303,12 @@ stock bool: IsPlayerInAnyTeam(playerid)
 
 stock bool: IsPlayerTeamMatch(playerid, otherid)
 {
-	if (playerid >= MAX_PLAYERS || otherid >= MAX_PLAYERS)
+	if (!CheckPlayerID(playerid) || !CheckPlayerID(otherid))
+	{
+		return false;
+	}
+
+	if (!gPlayers[playerid][TeamID] || !gPlayers[otherid][TeamID])
 	{
 		return false;
 	}
@@ -2301,7 +2318,7 @@ stock bool: IsPlayerTeamMatch(playerid, otherid)
 
 stock SetPlayerAttachedObjectCoords(playerid, Float: fOffsetX, Float: fOffsetY, Float: fOffsetZ, Float: fRotX, Float: fRotY, Float: fRotZ, Float: fScaleX, Float: fScaleY, Float: fScaleZ)
 {
-	if (playerid >= MAX_PLAYERS)
+	if (!CheckPlayerID(playerid))
 	{
 		return 0;
 	}

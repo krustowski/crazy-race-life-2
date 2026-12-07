@@ -138,6 +138,7 @@ stock HandleDialogResponse(playerid, dialogid, response, listitem, inputtext[])
 					// Save all at home
 					gProperties[propertyID][Drugs][drugID] += gPlayers[playerid][Drugs][drugID];
 					gPlayers[playerid][Drugs][drugID] = 0;
+					MarkPropertyDirty(propertyID);
 
 					SendClientMessage(playerid, COLOR_ORANGE, "[ DRUGZ ] Saved at home");
 				}
@@ -146,6 +147,7 @@ stock HandleDialogResponse(playerid, dialogid, response, listitem, inputtext[])
 					// Withdraw all to pockets
 					gPlayers[playerid][Drugs][drugID] += gProperties[propertyID][Drugs][drugID];
 					gProperties[propertyID][Drugs][drugID] = 0;
+					MarkPropertyDirty(propertyID);
 
 					SendClientMessage(playerid, COLOR_ORANGE, "[ DRUGZ ] Saved to your pockets");
 				}

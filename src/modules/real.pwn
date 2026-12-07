@@ -154,6 +154,20 @@ new
 new
 	bool: gPropertyLabelShowsLock[MAX_PROPERTIES];
 
+// Whether a property has changed since its rows were last written: set by
+// MarkPropertyDirty() wherever a field SaveRealEstateData() writes changes,
+// and cleared once a save has committed it. Only these are written, so an
+// autosave with nothing changed writes nothing (it used to upsert all ~900
+// rows every 3 minutes, which held the server up for 0.3-0.5 s on r2 even
+// with nobody online).
+new
+	bool: gPropertyDirty[MAX_PROPERTIES];
+
+// SaveRealEstateData()'s note of the properties it has written and not yet
+// seen committed (a global, not a 512 cell local on the stack).
+new
+	bool: gPropertyWritten[MAX_PROPERTIES];
+
 // Utilized by lvl5 admins when editing a property.
 new
 	gPropertyEdit[MAX_PLAYERS][Property];
@@ -829,23 +843,40 @@ stock IsPlayerOwnerOfArrayID(playerid, arrayid)
 	return (gProperties[arrayid][UserID] == gPlayers[playerid][OrmID]);
 }
 
+// Marks a property (its gProperties[] index) to be written by the next
+// SaveRealEstateData(). Call it after changing any field that function
+// writes: the owner, occupied, the lock, the type, the car or the stash.
+stock MarkPropertyDirty(arrayid)
+{
+	if (arrayid < 0 || arrayid >= MAX_PROPERTIES)
+	{
+		return 0;
+	}
+
+	gPropertyDirty[arrayid] = true;
+	return 1;
+}
+
 stock SaveRealEstateData()
 {
 	new
 		query[1024];
 
-	// Every property gets a property and a drugz upsert (plus one for its
-	// vehicle), so ~400 properties are ~900 writes. Outside a transaction each
-	// would commit and wait on its own disk sync, stalling the server.
+	// A changed property gets a property and a drugz upsert (plus one for its
+	// vehicle). Outside a transaction each would commit and wait on its own
+	// disk sync, stalling the server.
 	new
 		bool: ownTransaction = BeginDBTransaction();
 
 	for (new i = 0; i < sizeof(gProperties); i++)
 	{
 		new
-			vehicle_id = 0;
+			vehicle_id = 0,
+			bool: failed = false;
 
-		if (!gProperties[i][ID])
+		gPropertyWritten[i] = false;
+
+		if (!gProperties[i][ID] || !gPropertyDirty[i])
 		{
 			continue;
 		}
@@ -883,6 +914,7 @@ stock SaveRealEstateData()
 			{
 				printf("Database error: cannot write property data (vehicle, ID: %d)!", gProperties[i][ID]);
 				print(query);
+				failed = true;
 			}
 
 			DB_FreeResultSet(result_vehicle);
@@ -906,6 +938,7 @@ stock SaveRealEstateData()
 		{
 			printf("Database error: cannot write property data (ID: %d)!", gProperties[i][ID]);
 			print(query);
+			failed = true;
 		}
 
 		DB_FreeResultSet(result);
@@ -935,14 +968,36 @@ stock SaveRealEstateData()
 		{
 			printf("Database error: cannot write property data (drugz, ID: %d)!", gProperties[i][ID]);
 			print(query);
+			failed = true;
 		}
 
 		DB_FreeResultSet(result_drugz);
+
+		// One that failed stays dirty and is tried again next time.
+		gPropertyWritten[i] = !failed;
 	}
 
-	if (ownTransaction && !CommitDBTransaction())
+	// Only a commit of its own puts the rows on disk. Inside someone else's
+	// transaction (or with no transaction at all, when BEGIN failed) the
+	// properties stay dirty, and the next save writes them again in one of
+	// its own: a few rows twice rather than a rolled back change lost.
+	if (!ownTransaction)
+	{
+		return 1;
+	}
+
+	if (!CommitDBTransaction())
 	{
 		print("Database error: real estate autosave was not committed, it will be retried on the next save!");
+		return 1;
+	}
+
+	for (new i = 0; i < sizeof(gProperties); i++)
+	{
+		if (gPropertyWritten[i])
+		{
+			gPropertyDirty[i] = false;
+		}
 	}
 
 	return 1;
@@ -1377,6 +1432,7 @@ stock RentProperty(playerid, propertyID)
 	gProperties[arrayid][Occupied] = true;
 	gProperties[arrayid][UserID] = gPlayers[playerid][OrmID];
 	gProperties[arrayid][LockedUntilTime] = gettime() + 3 * 24 * 60 * 60;
+	MarkPropertyDirty(arrayid);
 
 	SpawnProperty(arrayid);
 
@@ -1492,6 +1548,7 @@ stock BuyPlayerProperty(playerid, propertyID)
 	gProperties[arrayID][Occupied] = true;
 	gPlayers[playerid][Properties][freeSlot] = propertyID;
 	gProperties[arrayID][UserID] = gPlayers[playerid][OrmID];
+	MarkPropertyDirty(arrayID);
 
 	GivePlayerMoney(playerid, -gProperties[arrayID][Cost]);
 
@@ -1584,6 +1641,7 @@ stock SellPlayerProperty(playerid, propertyID)
 
 	gProperties[arrayID][Occupied] = false;
 	gProperties[arrayID][UserID] = 0;
+	MarkPropertyDirty(arrayID);
 
 	/*DestroyPickup(gProperties[arrayID][Pickups][PICKUP_TYPE_OFFER]);
 	  gProperties[arrayID][Pickups][PICKUP_TYPE_OFFER] = 0;
@@ -1636,6 +1694,7 @@ stock UpdatePropertyVehiclePaintjob(playerid, vehicleid, paintjobid)
 	}
 
 	gProperties[arrayID][Vehicle][Paintjob] = paintjobid;
+	MarkPropertyDirty(arrayID);
 
 	SendClientMessageLocalized(playerid, I18N_REAL_PAINTJOB_ASSIGNED);
 
@@ -1700,6 +1759,8 @@ stock UpdatePropertyVehicle(playerid)
 	{
 		gProperties[arrayID][Vehicle][Components][i] = CARMODTYPE: GetVehicleComponentInSlot(vehicleID, CARMODTYPE: i);
 	}
+
+	MarkPropertyDirty(arrayID);
 
 	SendClientMessageLocalized(playerid, I18N_REAL_VEHMOD_SAVED);
 
@@ -1932,6 +1993,7 @@ stock EditProperty(playerid)
 	}
 
 	SpawnProperty( GetPropertyArrayIDfromID( gPropertyEdit[playerid][ID] ) );
+	MarkPropertyDirty( GetPropertyArrayIDfromID( gPropertyEdit[playerid][ID] ) );
 
 	gPropertyEdit[playerid] = gNullProperty;
 	gPlayers[playerid][EditingMode] = false;
@@ -2288,6 +2350,8 @@ stock AttachVehicleToProperty(playerid, propertyid)
 		{
 			gProperties[i][Vehicle][Components][j] = CARMODTYPE: GetVehicleComponentInSlot(vehicleId, CARMODTYPE: j);
 		}
+
+		MarkPropertyDirty(i);
 
 		if (gProperties[i][Vehicle][ID])
 		{

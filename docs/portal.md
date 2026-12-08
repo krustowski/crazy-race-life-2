@@ -21,9 +21,9 @@ Players sign in with their game nickname and password. The gateway checks these 
 | `/api/pulse`: whether the server is up, its hostname and gamemode, how many are playing | everyone; it is what a SA-MP server browser shows, and it carries no player names |
 | `/`, `/stats/`, `/map/`, `/teams` (statsui's Teams tab) | any signed-in player, admin level 0 included |
 | the RCON console and the server's raw log (`/stats/api/rcon`, `/stats/api/rcon/log`) | admin level 4 and up (`GATEWAY_MIN_ADMIN_RCON`) |
-| the Tiki and Pumpkin spawns on the map (`/map/api/prizes`) | admin level 4 and up (`GATEWAY_MIN_ADMIN_PRIZES`) |
+| the Tiki and Pumpkin spawns and the data disk spots on the map (`/map/api/prizes`, `/map/api/disks`) | admin level 4 and up (`GATEWAY_MIN_ADMIN_PRIZES`) |
 
-Below the bar, the RCON console is hidden and the map simply draws no prizes. The admin level is read from `users.adminlvl` at sign-in and kept in the session, so a player whose level changes (see [Commands Reference](commands.md#rcon-level-5)) gets the new level after signing in again.
+Below the bar, the RCON console is hidden and the map simply draws no prizes and no disk spots. The admin level is read from `users.adminlvl` at sign-in and kept in the session, so a player whose level changes (see [Commands Reference](commands.md#rcon-level-5)) gets the new level after signing in again.
 
 ## The live layer
 
@@ -90,7 +90,7 @@ make stack-rm          # remove the stack
 | `GATEWAY_SESSION` | `8h` | Session lifetime |
 | `GATEWAY_SECURE` | *(empty)* | `1` behind TLS |
 | `CRL2_CONNECT` | *(empty)* | The game server's public address, which `/api/pulse` and the docs badge then show (the gateway's `GATEWAY_CONNECT`) |
-| `GATEWAY_MIN_ADMIN_RCON`, `GATEWAY_MIN_ADMIN_PRIZES` | `4`, `4` | Admin levels for RCON and for the map's prizes |
+| `GATEWAY_MIN_ADMIN_RCON`, `GATEWAY_MIN_ADMIN_PRIZES` | `4`, `4` | Admin levels for RCON and for the map's prizes and data disk spots |
 
 ## When the schema changes
 

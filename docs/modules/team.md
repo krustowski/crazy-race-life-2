@@ -16,7 +16,7 @@ A player can belong to one of ten job/faction teams, or to none. The team sets t
 | 5 | Taximen | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#008000"></span> `008000` | 261, 7, 182, 142, 255 | Baseball bat, Tec-9 ×200, Desert Eagle ×70 | $1,500–2,699 | Taxi missions | 8, car impound icon |
 | 6 | Dustmen | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#A52A2A"></span> `A52A2A` | 16, 260, 8, 35, 230 | Shovel, 9mm ×100 | $1,500–1,749 | none | 1, no icon |
 | 7 | Pizzaboyz | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#ADFF2F"></span> `ADFF2F` | 155, 167, 205, 168, 209 | Knife, micro Uzi ×250 | $1,250–1,749 | Pizza minigame *(unfinished)* | 1, pizza icon |
-| 8 | Hackerz | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#FFFFFF"></span> `FFFFFF` | 289, 70, 181, 72, 13 | Camera ×50, silenced 9mm ×150 | $1,500–2,399 | Hack property vehicle locks | 1, no icon |
+| 8 | Hackerz | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#808080"></span> `808080` | 289, 70, 181, 72, 13 | Camera ×50, silenced 9mm ×150 | $1,500–2,399 | Hack property vehicle locks, collect data disks | 1, no icon |
 | 9 | Dealerz | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#FF8C00"></span> `FF8C00` | 29, 28, 30, 254, 298 | Molotov ×3, brass knuckles, AK-47 ×150, Tec-9 ×250 | $2,150–3,949 | `/deal`, `/drug`, market updates | 1, Madd Dogg icon |
 | 10 | Robberz | <span style="display:inline-block;width:1em;height:1em;vertical-align:middle;border:1px solid #888;background:#9932CC"></span> `9932CC` | 271, 86, 102, 108, 195 | Tear gas ×3, baseball bat, sawn-off ×50, micro Uzi ×300, silenced 9mm ×170 | $1,000–1,499 | Property robbery | 1, Ryder icon |
 
@@ -89,8 +89,10 @@ Every row of `team_coords` is a team pickup: model 1581 (the ID card), created i
 
 ### Hackerz (8)
 
-- **Lock hacking.** The phone's vehicle lock option (`Y`, or `/phone`) works for a hacker on any property vehicle within 7.5 units, not only their own (`response.pwn`). If the car's alarm is on, or on a 1-in-4 roll, the hack fails and sets the alarm off. Otherwise it unlocks and starts a locked car, or locks an unlocked one.
-- The team colour is white, the same as players without a team, so on the radar a hacker cannot be told from a teamless player.
+- **Lock hacking.** The phone's vehicle lock option (`Y`, or `/phone`) works for a hacker on any property vehicle within 7.5 units, not only their own (`response.pwn`). If the car's alarm is on, or on a 1-in-4 roll, the hack fails and sets the alarm off, unless the hacker carries a data disk: then it spends one and goes through. Otherwise it unlocks and starts a locked car, or locks an unlocked one.
+- **Data disks.** Save disk pickups that only Hackerz can take, 1 to 3 disks each. The phone's extra entry, *Scan for data disks*, names the area of the nearest one and a rough distance (see [Data Disks](disks.md)).
+- **Car theft.** Driving a hacked property car 100 m away counts toward the Steal 5 cars and Steal 50 cars quests (see [Car Theft](theft.md)).
+- The team colour is grey `808080` since `000037_hackerz_grey.sql`. It used to be white, the same as players without a team, so on the radar a hacker could not be told from a teamless player.
 
 ### Dealerz (9)
 
@@ -113,11 +115,13 @@ Players see team colours next to the markers the gamemode uses for other things,
 |---|---|
 | Red | Race and mission checkpoints (`SetPlayerRaceCheckpoint`, `SetPlayerCheckpoint`) |
 | Yellow `FFFF00` | Taxi and pizza customers, combat targets (`SetPlayerMarkerForPlayer`, `COLOR_YELLOW`) |
-| White `FFFFFF` | Players without a team, and Hackerz |
+| White `FFFFFF` | Players without a team |
 | Random | NPC racers roll a new RGB colour on every spawn (`RACE_NPC_MARKER_COLOR`) |
 | Alpha `00` | Hidden blips: Adminz under `/hide`, train drivers and other NPCs |
 
 Truckerz used to be pure red `FF0000`, so a trucker looked like a checkpoint on the radar. Migration `000021_truckerz_color.sql` moves the team to light magenta `FF66FF`. That is the only hue family no team or marker uses yet. Its nearest neighbour is the darker Robberz purple `9932CC`, and it also stays clear of red under red-green colour blindness, because of its strong blue part. The new colour reaches the NPC truck drivers by itself, through `TRUCK_NPC_MARKER_COLOR`.
+
+Hackerz used to be white `FFFFFF`, the colour of players without a team. Migration `000037_hackerz_grey.sql` moves them to grey `808080`, which no team or marker uses.
 
 When you set a team colour:
 
@@ -142,8 +146,8 @@ When you set a team colour:
 | `stock ExtractSkinsFromString(const input[], ints[5])` (`src/modules/team.pwn:137`) | Splits a comma-separated skin-ID string into an array. |
 | `stock ExtractWeaponsAmmuFromString(const input[], ints[MAX_TEAM_WEAPONS])` (`src/modules/team.pwn:158`) | Splits a comma-separated weapon or ammo string into an array. |
 | `stock CheckTaxiDriversOnline()` / `CheckCarMechanicsOnline()` / `CheckPizzaguysOnline()` (`src/modules/team.pwn:179`, `:184`, `:189`) | Stubs that always return 0. |
-| `stock SetPlayerTeamEx(playerid, teamid)` (`src/modules/player.pwn:2143`) | Joins a team; `teamid` is the `gTeams[]` index, not the team id. |
-| `stock bool: IsPlayerInTeam(playerid, PLAYER_TEAM: teamid)` (`src/modules/player.pwn:1202`) | The team check used by taxi, pizza, mechanics, hackers and robbers. Commands in `dcmd.pwn` compare `gPlayers[playerid][TeamID]` directly. |
+| `stock SetPlayerTeamEx(playerid, teamid)` (`src/modules/player.pwn:2169`) | Joins a team; `teamid` is the `gTeams[]` index, not the team id. |
+| `stock bool: IsPlayerInTeam(playerid, PLAYER_TEAM: teamid)` (`src/modules/player.pwn:1221`) | The team check used by taxi, pizza, mechanics, hackers and robbers. Commands in `dcmd.pwn` compare `gPlayers[playerid][TeamID]` directly. |
 
 ### Data & integration
 
@@ -154,7 +158,6 @@ When you set a team colour:
 - **Teamless players share team 0.** Players without a team are put in SA:MP team 0, not `NO_TEAM` (255). By SA:MP rules, players in the same team cannot hurt each other with weapons, so teamless players should not be able to shoot each other either, in deathmatch too. This has not been checked in game.
 - **Adminz is open to everyone.** Joining has no `AdminLevel` check, so `/hide` is available to anyone who reaches the Adminz pickup (on a rooftop in Las Venturas).
 - **`/hide` keeps its flag across spawns.** A respawn restores the visible team colour, and so does leaving the team, but `Hidden` stays set. The next `/hide` then reports "reverted" and leaves the player visible.
-- **Hackerz look teamless.** Both use white `FFFFFF`.
 - **Leaving is not saved straight away.** Unlike joining, *Leave team* does not call `SavePlayerData` or redraw the druggery zones. The change reaches the database with the next periodic save.
 - **One menu per pickup.** `pickups.pwn` creates a new menu for every pickup row and keeps only the last in `Menus[0]`, so teams with several pickups leave unused menus behind (30 menus in total today; SA:MP allows 128).
 - `ExtractSkinsFromString` and `ExtractWeaponsAmmuFromString` are identical apart from the array size, a candidate for de-duplication. Neither checks the array bound, so a string with more than 11 entries would write past `MAX_TEAM_WEAPONS`.

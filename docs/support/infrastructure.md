@@ -32,7 +32,7 @@ Defines the `ServerTimer` enum — `TIMER_ANTICHEAT`, `TIMER_ANTIFLOOD` (defined
 | Function | Description |
 |---|---|
 | `stock InitTimers()` (`src/support/timers.pwn:33`) | Registers every recurring `SetTimer` call for the gamemode's periodic subsystems. |
-| `stock KillTimers()` (`src/support/timers.pwn:63`) | Cancels every timer tracked in `gTimers`. |
+| `stock KillTimers()` (`src/support/timers.pwn:70`) | Cancels every timer tracked in `gTimers`. |
 
 ## Clock (`src/support/clock.pwn`, ~73 lines)
 
@@ -53,7 +53,7 @@ Owns the `gClockText` and `gClockTextHD` TextDraw handles (declared here; actual
 
 | Function | Description |
 |---|---|
-| `public ShowAdvert()` (`src/support/advert.pwn:302`) | Sends one random localized advertisement/tip message to every connected player. |
+| `public ShowAdvert()` (`src/support/advert.pwn:327`) | Sends one random localized advertisement/tip message to every connected player. |
 
 ## Used By
 

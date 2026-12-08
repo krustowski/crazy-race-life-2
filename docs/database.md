@@ -6,7 +6,7 @@ The gamemode is not the only reader. The [Web Portal](portal.md) tools open the 
 
 ## Migration workflow
 
-- Migration files live in `sql/migrations/`, named `NNNNNN_description.sql` (`000001` through `000034`), each wrapped in `-- +goose up` / `-- +goose Down` markers so the same file carries both the forward migration and its rollback.
+- Migration files live in `sql/migrations/`, named `NNNNNN_description.sql` (`000001` through `000039`), each wrapped in `-- +goose up` / `-- +goose Down` markers so the same file carries both the forward migration and its rollback.
 - Migrations are applied with a vendored [goose](https://github.com/pressly/goose) binary checked into the repo at `utils/goose` (a statically-linked Go executable, not a system-wide install). The `Makefile` target is:
 
   ```make
@@ -33,6 +33,11 @@ The gamemode is not the only reader. The [Web Portal](portal.md) tools open the 
 - `000032_prize_castillo_pumpkin.sql` creates nothing; it adds one more Pumpkin, shown, in El Castillo del Diablo (31.86, 2278.12, 114.98). It was not in the production database, so it takes the next free id (12 on a database built from the migrations) instead of a fixed one, and a guard on its coordinates keeps it from being added twice. Its `Down` deletes it by those coordinates. See [`modules/prizes.md`](modules/prizes.md).
 - `000033_race_parkour_bike_challenge.sql` creates nothing; it adds race 17, "Bone County Parkour Park Bike Challenge", built in-game on the r2 test server on 2026-11-29: 20 checkpoints along the Bone County Parkour Park's course (`support/parkour.pwn`), from beside its `/port` teleport, where `support/vehicles.pwn` parks mountain bikes and BMXs for it. It was never on the production database, whose ids could not be checked, so the race takes the next free id (17 on a database built from the migrations) and its checkpoints follow it by name; a database that has a race of that name already is left as it is. Its `Down` deletes both by the name.
 - `000034_team_loadouts.sql` creates nothing; it gives every team a new loadout (`teams.weapons`/`ammu`): a signature melee weapon, a gun that fits the job, and for some a tool or throwable, one weapon per slot. Before it, Police and Taximen listed an AK-47 and an M4 in the same slot and only got the M4. Its `Down` restores the `000001`/`000013` loadouts. See [`modules/team.md`](modules/team.md#teams-at-a-glance).
+- `000036_data_disks.sql` creates `disk_spots` and seeds it with 26 places a Hackerz data disk can lie (payphones and antenna landmarks, checked against the collision data, see [`modules/disks.md`](modules/disks.md#the-seeded-spots)), with `INSERT OR IGNORE` so a spot removed in game is not taken as missing. It also creates `item_types` (row `1 ITEM_DATA_DISK`) and `inventory`, what a player carries besides cash and drugz.
+- `000037_hackerz_grey.sql` creates nothing; it changes the Hackerz colour from white `FFFFFFAA`, the colour of players without a team, to grey `808080AA`. See [`modules/team.md`](modules/team.md#colours).
+- `000038_car_theft_quests.sql` creates nothing; it adds the `QUEST_EVT_VEHICLE_STOLEN` (20) `quest_events` row and the Steal 5 cars / Steal 50 cars quests, in all three locales. See [`modules/theft.md`](modules/theft.md).
+- `000039_hackerz_logs.sql` creates `disk_pickups` and `vehicle_thefts`, one row per data disk pickup and per counted car theft, for the [Web Portal](portal.md)'s stats and map. The gamemode only writes them.
+- `000040_data_disk_quests.sql` creates nothing; it adds the `QUEST_EVT_DATA_DISK_FOUND` (21) `quest_events` row and the Find 5 data disks / Find 20 data disks quests, in all three locales. They count disks, not pickups. See [`modules/disks.md`](modules/disks.md#quests).
 - `000015_properties_races_rampages.sql` creates nothing; it is a bulk data migration carrying the world data built with the in-game editors since `000014`: 223 properties with their `property_coords` (including the first `BLACK_MARKET_POINT`), races 12–15 with their `race_coords`, and rampages 1–2 with their `rampage_coords` (the same rows as `sql/rampage_dump.sql`). Properties are seeded unowned and unoccupied. Every insert is `INSERT OR IGNORE`, because the production database already holds these rows; there the migration only bumps the version.
 - `000016_combat_sherman_dam.sql` adds `interior` and the `DOOR` target columns (`target_x`/`target_y`/`target_z`/`target_interior`) to `combat_coords` and the `COORD_SPAWN` (10) coord type, moves missions 1 and 2's start positions out of `SetCombatMission` into `SPAWN` rows, and adds combat mission 3, Sherman Dam, with its layout. Its `Down` half drops the columns again (SQLite 3.35+).
 - `000017_properties_followup.sql` creates nothing; like `000015` it seeds world data built in-game, here the three properties added after that snapshot (21601, 21701 Sherman Dam, 21801) with their `property_coords`, unowned and with `INSERT OR IGNORE`, so on the production database it only bumps the version.
@@ -52,7 +57,7 @@ The gamemode is not the only reader. The [Web Portal](portal.md) tools open the 
 | `users` | `id` INTEGER, `nickname` TEXT NOT NULL, `pwdhash` TEXT NOT NULL, `salt` TEXT NOT NULL, `cash` INTEGER NOT NULL, `bank` INTEGER NOT NULL, `adminlvl` INTEGER NOT NULL, `wanted` INTEGER NOT NULL DEFAULT 0, `team` INTEGER NOT NULL, `class` INTEGER NOT NULL, `health` INTEGER NOT NULL, `armour` INTEGER NOT NULL, `spawn` INTEGER NOT NULL, `properties` TEXT, `locale` INTEGER NOT NULL DEFAULT 0 (added in `000004`), `playtime` INTEGER DEFAULT 0 (added in `000006`), `hd_version` INTEGER DEFAULT 0 (added in `000012`) | PK `id` (AUTOINCREMENT); FK `locale` → `locale_types.id` | `000001`; altered `000004`, `000006`, `000012` |
 | `locale_types` | `id` INTEGER, `name` TEXT UNIQUE, `lang_name` TEXT | PK `id` (AUTOINCREMENT) | `000004` |
 | `quest_events` | `id` INTEGER, `name` TEXT UNIQUE | PK `id` (AUTOINCREMENT). Rows mirror the `QuestEvent` enum in `src/modules/quest.pwn` — **ids must agree**, and nothing enforces it. | `000010` |
-| `quest_types` | `id` INTEGER, `event` INTEGER NOT NULL, `target` INTEGER NOT NULL DEFAULT 1, `reward` INTEGER NOT NULL DEFAULT 0, `seq_no` INTEGER NOT NULL DEFAULT 0, `active` INTEGER NOT NULL DEFAULT 1 | PK `id` (AUTOINCREMENT); FK `event` → `quest_events.id`. 9 quests seeded by `000010`, 5 more by `000011`, 3 by `000014`, 5 by `000022` and 1 by `000023`. | `000010` |
+| `quest_types` | `id` INTEGER, `event` INTEGER NOT NULL, `target` INTEGER NOT NULL DEFAULT 1, `reward` INTEGER NOT NULL DEFAULT 0, `seq_no` INTEGER NOT NULL DEFAULT 0, `active` INTEGER NOT NULL DEFAULT 1 | PK `id` (AUTOINCREMENT); FK `event` → `quest_events.id`. 9 quests seeded by `000010`, 5 more by `000011`, 3 by `000014`, 5 by `000022`, 1 by `000023`, 2 by `000038` and 2 by `000040`. | `000010` |
 | `quest_labels` | `id` INTEGER, `quest_type` INTEGER NOT NULL, `locale` INTEGER NOT NULL, `label` TEXT NOT NULL, `desc` TEXT NOT NULL | PK `id` (AUTOINCREMENT); FK `quest_type` → `quest_types.id`, `locale` → `locale_types.id`; UNIQUE (`quest_type`, `locale`) | `000010` |
 | `quests` | `id` INTEGER, `user_id` INTEGER NOT NULL, `quest_type` INTEGER NOT NULL, `progress` INTEGER NOT NULL DEFAULT 0, `completed_at` INTEGER | PK `id` (AUTOINCREMENT); FK `user_id` → `users.id`, `quest_type` → `quest_types.id`; UNIQUE (`user_id`, `quest_type`) — the conflict target for the progress upsert | `000010` |
 
@@ -70,7 +75,7 @@ The gamemode is not the only reader. The [Web Portal](portal.md) tools open the 
 
 | Table | Columns | Keys | Introduced |
 |---|---|---|---|
-| `teams` | `id` INTEGER, `name` TEXT, `color` TEXT, `skins` TEXT, `weapons` TEXT, `ammu` TEXT, `salary_base_dollars` INTEGER NOT NULL, `salary_volatile_dollars` INTEGER NOT NULL, `pickups` TEXT, `menus` TEXT | PK `id` | `000001`; row 10 (Robberz) added by `000013`; Truckerz colour changed by `000021`; loadouts replaced by `000034`; five skins a team since `000035` |
+| `teams` | `id` INTEGER, `name` TEXT, `color` TEXT, `skins` TEXT, `weapons` TEXT, `ammu` TEXT, `salary_base_dollars` INTEGER NOT NULL, `salary_volatile_dollars` INTEGER NOT NULL, `pickups` TEXT, `menus` TEXT | PK `id` | `000001`; row 10 (Robberz) added by `000013`; Truckerz colour changed by `000021`, Hackerz colour by `000037`; loadouts replaced by `000034`; five skins a team since `000035` |
 | `team_coords` | `id` INTEGER, `team_id` INTEGER NOT NULL, `x`/`y`/`z` REAL | PK `id`; FK `team_id` → `teams.id` | `000001`; Robberz job pickup added by `000013` |
 
 ### Real Estate & Properties
@@ -137,6 +142,16 @@ The gamemode is not the only reader. The [Web Portal](portal.md) tools open the 
 | `rampage_location_types` | `id` INTEGER, `name` TEXT | PK `id` (AUTOINCREMENT). Rows: `TYPE_LOCATION_NONE`/`_LV`/`_SF`/`_LS` | `000008` |
 | `rampage_coords` | `id` INTEGER, `rampage_id` INTEGER NOT NULL, `type` INTEGER NOT NULL, `weapon_id` INTEGER, `ammo` INTEGER, `primary_x`/`primary_y`/`primary_z` REAL NOT NULL, `secondary_x`/`secondary_y`/`secondary_z` REAL | PK `id` (AUTOINCREMENT); FK `rampage_id` → `rampages.id`, `type` → `rampage_coord_types.id` | `000008`; data added by `000015` |
 | `rampage_coord_types` | `id` INTEGER, `name` TEXT | PK `id` (AUTOINCREMENT). Rows: `TYPE_COORD_NONE`/`_PICKUP`/`_NPC_SPAWN`/`_NPC_MOVE`/`_WEAPON_SPAWN`/`_HEALTH_POINT` | `000008` |
+
+### Hackerz: Data Disks & Inventory
+
+| Table | Columns | Keys | Introduced |
+|---|---|---|---|
+| `disk_spots` | `id` INTEGER, `area` TEXT NOT NULL (the zone name the phone's scan gives), `note` TEXT, `x`/`y`/`z` REAL NOT NULL (`z` is ground + 1.0) | PK `id` (AUTOINCREMENT). 26 rows seeded; the Disk Editor (`/edit`) adds and deletes rows in game | `000036` |
+| `item_types` | `id` INTEGER, `name` TEXT NOT NULL UNIQUE | PK `id`. Rows mirror the `ITEM_*` enum in `src/modules/player.pwn` (ids must agree): `1 ITEM_DATA_DISK` | `000036` |
+| `inventory` | `user_id` INTEGER NOT NULL, `item` INTEGER NOT NULL, `amount` INTEGER NOT NULL DEFAULT 0 | PK (`user_id`, `item`); FK `user_id` → `users.id`, `item` → `item_types.id`. A row appears the first time a player has the item, and stays (at 0) once it is used up | `000036` |
+| `disk_pickups` | `id` INTEGER, `user_id` INTEGER NOT NULL, `spot_id` INTEGER NOT NULL (`disk_spots.id`, no FK: the Disk Editor can delete a spot), `amount` INTEGER NOT NULL (disks taken), `taken_at` INTEGER NOT NULL (unix seconds) | PK `id` (AUTOINCREMENT); FK `user_id` → `users.id`; index (`user_id`). One row per pickup, written by `CollectDataDisk` | `000039` |
+| `vehicle_thefts` | `id` INTEGER, `user_id` INTEGER NOT NULL (the thief), `owner_id` INTEGER NOT NULL, `property_id` INTEGER NOT NULL (both as they were at the theft), `model` INTEGER NOT NULL, `x`/`y`/`z` REAL NOT NULL (where the thief got in), `stolen_at` INTEGER NOT NULL (unix seconds) | PK `id` (AUTOINCREMENT); FK `user_id` → `users.id`; indexes (`user_id`), (`property_id`). One row per counted theft, written by `UpdateVehicleTheft` | `000039` |
 
 ### Prizes & Banking
 

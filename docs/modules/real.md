@@ -72,24 +72,24 @@ Before the flag, every autosave upserted all ~420 properties (~850 rows) whether
 | `public InitRealEstateProperties()` (`src/modules/real.pwn:208`) | Startup hook: loads all properties from DB then spawns every property's pickups/vehicle. |
 | `public SendRealEstateCommission()` (`src/modules/real.pwn:227`) | Periodic timer paying online tenants a share of their commercial properties' cost. |
 | `stock SpawnProperty(propertyId)` (`src/modules/real.pwn:402`) | (Re)creates all pickups, 3D text labels and the attached vehicle for one property. Reads at most `MAX_PROPERTY_PICKUPS` `property_coords` rows and logs a warning for more (or for none): one row past the array would end the caller with a run time error, and at boot every later property would stay unspawned. |
-| `stock RedrawCommercialPropertyLabel(propertyId, coordIndex)` (`src/modules/real.pwn:635`) | Draws a rented commercial property's offer label: name, tenant, and "locked until" while the rent lock holds. |
-| `public RefreshCommercialPropertyLabels()` (`src/modules/real.pwn:700`) | 30-minute server timer (`TIMER_REFRESH_PROPERTY_LABELS`): redraws, once, each label still showing a rent lock that has run out. |
-| `stock LoadRealEstateData()` (`src/modules/real.pwn:1027`) | Loads every property row plus its vehicle, saved skins and drug stash from the database. |
-| `stock MarkPropertyDirty(arrayid)` (`src/modules/real.pwn:849`) | Marks a property (by `gProperties[]` index) for the next save; call it after changing any field the save writes. See [Saving](#saving). |
-| `stock SaveRealEstateData()` (`src/modules/real.pwn:860`) | Upserts each property marked dirty, its vehicle and its drug stash back to the database, and clears the marks once that has committed. |
-| `stock LoadPlayerProperties(playerid)` (`src/modules/real.pwn:759`) | On login, populates `gPlayers[playerid][Properties]` with the player's owned personal properties. |
-| `stock IsPlayerOwner(playerid, propertyId)` (`src/modules/real.pwn:826`) | Whether a player currently owns/occupies a property, by id. A memory lookup — see [Ownership checks](#ownership-checks). |
-| `stock IsPlayerOwnerOfArrayID(playerid, arrayid)` (`src/modules/real.pwn:831`) | The same check in O(1), for callers that already hold the `gProperties[]` index. |
-| `stock BuyPlayerProperty(playerid, propertyID)` (`src/modules/real.pwn:1462`) | Buys a free personal property into an open player slot. |
-| `stock RentProperty(playerid, propertyID)` (`src/modules/real.pwn:1374`) | Rents a commercial property, applying the 3-day re-rent lock. |
-| `stock SellPlayerProperty(playerid, propertyID)` (`src/modules/real.pwn:1567`) | Sells a personal property back for 90% of its cost. |
-| `stock SpawnPropertyInterior(playerid, arrayID)` / `DestroyPropertyInterior(playerid)` (`src/modules/real.pwn:1196`, `:1262`) | Creates/tears down the generic generated-room interior. |
-| `stock SpawnPlayerAtProperty(playerid)` (`src/modules/real.pwn:1281`) | Moves a player to their configured property spawn point; thin wrapper over the lookup below. |
-| `stock GetPlayerPropertySpawnPos(playerid, &Float:x, &Float:y, &Float:z)` (`src/modules/real.pwn:1297`) | Resolves that spawn point's coordinates **without** moving anyone, so `ApplyPlayerSpawnInfo` can hand them to the client before it spawns. |
-| `stock AttachVehicleToProperty(playerid, propertyid)` / `RespawnPropertyVehicle` (`src/modules/real.pwn:2288`, `:2264`) | Assigns/respawns the vehicle parked at a property's vehicle point. |
-| `stock EditProperty(playerid)` (`src/modules/real.pwn:1774`) | Admin editor: saves a new or edited property record and its coordinates. |
-| `stock CheckRealEstatePickup(playerid, pickupid)` (`src/modules/real.pwn:2004`) | Central pickup dispatcher covering every `PropertyPoint` type (offer, entrance, exit, health, black market, shirt, drugz, info). |
-| `stock SavePropertySkin` / `SelectPropertySkin` / `DeletePropertySkin` (`src/modules/real.pwn:2413`, `:2472`, `:2497`) | Manage up to 5 outfits saved per personal property. Wearing one (`SelectPropertySkin`) goes through `SetPlayerSkinEx`, so the choice is **permanent** — it survives respawns and is persisted to `users.class`. |
+| `stock RedrawCommercialPropertyLabel(propertyId, coordIndex)` (`src/modules/real.pwn:638`) | Draws a rented commercial property's offer label: name, tenant, and "locked until" while the rent lock holds. |
+| `public RefreshCommercialPropertyLabels()` (`src/modules/real.pwn:703`) | 30-minute server timer (`TIMER_REFRESH_PROPERTY_LABELS`): redraws, once, each label still showing a rent lock that has run out. |
+| `stock LoadRealEstateData()` (`src/modules/real.pwn:1030`) | Loads every property row plus its vehicle, saved skins and drug stash from the database. |
+| `stock MarkPropertyDirty(arrayid)` (`src/modules/real.pwn:852`) | Marks a property (by `gProperties[]` index) for the next save; call it after changing any field the save writes. See [Saving](#saving). |
+| `stock SaveRealEstateData()` (`src/modules/real.pwn:863`) | Upserts each property marked dirty, its vehicle and its drug stash back to the database, and clears the marks once that has committed. |
+| `stock LoadPlayerProperties(playerid)` (`src/modules/real.pwn:762`) | On login, populates `gPlayers[playerid][Properties]` with the player's owned personal properties. |
+| `stock IsPlayerOwner(playerid, propertyId)` (`src/modules/real.pwn:829`) | Whether a player currently owns/occupies a property, by id. A memory lookup — see [Ownership checks](#ownership-checks). |
+| `stock IsPlayerOwnerOfArrayID(playerid, arrayid)` (`src/modules/real.pwn:834`) | The same check in O(1), for callers that already hold the `gProperties[]` index. |
+| `stock BuyPlayerProperty(playerid, propertyID)` (`src/modules/real.pwn:1465`) | Buys a free personal property into an open player slot. |
+| `stock RentProperty(playerid, propertyID)` (`src/modules/real.pwn:1377`) | Rents a commercial property, applying the 3-day re-rent lock. |
+| `stock SellPlayerProperty(playerid, propertyID)` (`src/modules/real.pwn:1570`) | Sells a personal property back for 90% of its cost. |
+| `stock SpawnPropertyInterior(playerid, arrayID)` / `DestroyPropertyInterior(playerid)` (`src/modules/real.pwn:1199`, `:1265`) | Creates/tears down the generic generated-room interior. |
+| `stock SpawnPlayerAtProperty(playerid)` (`src/modules/real.pwn:1284`) | Moves a player to their configured property spawn point; thin wrapper over the lookup below. |
+| `stock GetPlayerPropertySpawnPos(playerid, &Float:x, &Float:y, &Float:z)` (`src/modules/real.pwn:1300`) | Resolves that spawn point's coordinates **without** moving anyone, so `ApplyPlayerSpawnInfo` can hand them to the client before it spawns. |
+| `stock AttachVehicleToProperty(playerid, propertyid)` / `RespawnPropertyVehicle` (`src/modules/real.pwn:2291`, `:2267`) | Assigns/respawns the vehicle parked at a property's vehicle point. |
+| `stock EditProperty(playerid)` (`src/modules/real.pwn:1777`) | Admin editor: saves a new or edited property record and its coordinates. |
+| `stock CheckRealEstatePickup(playerid, pickupid)` (`src/modules/real.pwn:2007`) | Central pickup dispatcher covering every `PropertyPoint` type (offer, entrance, exit, health, black market, shirt, drugz, info). |
+| `stock SavePropertySkin` / `SelectPropertySkin` / `DeletePropertySkin` (`src/modules/real.pwn:2416`, `:2475`, `:2500`) | Manage up to 5 outfits saved per personal property. Wearing one (`SelectPropertySkin`) goes through `SetPlayerSkinEx`, so the choice is **permanent** — it survives respawns and is persisted to `users.class`. |
 
 ## Commands
 

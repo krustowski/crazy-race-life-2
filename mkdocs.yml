@@ -61,7 +61,9 @@ nav:
       - Authentication: modules/auth.md
       - Banking: modules/bank.md
       - Police Bribes: modules/bribe.md
+      - Car Theft: modules/theft.md
       - Combat Missions: modules/combat.md
+      - Data Disks: modules/disks.md
       - Deathmatch: modules/deathmatch.md
       - Drugs: modules/drugz.md
       - Fence: modules/fence.md

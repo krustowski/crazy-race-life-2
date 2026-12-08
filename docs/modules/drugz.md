@@ -87,9 +87,9 @@ No `dcmd_*` handler lives in this file. The drug/deal features are surfaced thro
 
 ## Include position
 
-`player.pwn` includes this file **after** declaring `gPlayers[]` (`src/modules/player.pwn:138`), not before it as it once did. The Drug Mission code reads `gPlayers[]`, and pawncc cannot forward-reference a global variable, so the include has to come after the declaration.
+`player.pwn` includes this file **after** declaring `gPlayers[]` (`src/modules/player.pwn:161`), not before it as it once did. The Drug Mission code reads `gPlayers[]`, and pawncc cannot forward-reference a global variable, so the include has to come after the declaration.
 
-That left one symbol needing to exist earlier — `MAX_DRUG_TYPES`, which sizes the `Drugs[]` field on the `Player` enum. It now lives in `src/support/includes.pwn:14` alongside `MAX_PLAYERS`/`MAX_VEHICLES`. The `DrugType` tag did **not** need moving: Pawn creates a tag on first use, so `DrugType: SelectedDrugID` compiles fine before the enum is declared.
+That left one symbol needing to exist earlier — `MAX_DRUG_TYPES`, which sizes the `Drugs[]` field on the `Player` enum. It now lives in `src/support/config.pwn:14` (`MAX_DRUG_TYPES`) alongside `MAX_PLAYERS`/`MAX_VEHICLES`. The `DrugType` tag did **not** need moving: Pawn creates a tag on first use, so `DrugType: SelectedDrugID` compiles fine before the enum is declared.
 
 !!! warning "Do not try to split this module across two includes"
     A second `#include` of this file is a no-op: pawncc reads it again, and its `_CRL2_DRUGZ` guard ends it at once. Getting a second phase out of it would mean working around the guard; keep the module in one place instead. `includes.pwn` used to carry a redundant `#include "modules/drugz.pwn"`; it never did anything and has been removed.

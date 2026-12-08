@@ -33,7 +33,7 @@ These are declared under the `//--------------[ COMMON COMMANDS ]-------------|`
 | `/locale` | Opens the language-selection dialog. See [Localization](localization.md). | — |
 | `/locate` | Prints the caller's current coordinates, facing angle, and interior ID. | — |
 | `/lock` | Locks the current vehicle against every other player. Blocked during an active taxi mission. | — |
-| `/phone` | Opens the phone options dialog and plays a phone-holding animation/attached prop. | — |
+| `/phone` | Opens the phone options dialog and plays a phone-holding animation/attached prop. Hackerz get one more entry, *Scan for data disks* ([`modules/disks.md`](modules/disks.md#the-phones-disk-scan)). | — |
 | `/pm` | Sends a private message to another connected player. | `[playerID] [text]` |
 | `/port` | Opens the teleport/warp-locations dialog. Blocked inside a property or an active minigame. | — |
 | `/prizes` | Shows info about the Tiki and Pumpkin map prizes ([`modules/prizes.md`](modules/prizes.md)). Admins show/hide individual prizes through `/edit` → Prize Editor. | — |
@@ -99,7 +99,7 @@ Declared under the `//--------------[ ADMIN COMMANDS ]-------------|` banner at 
 | Command | Description |
 |---|---|
 | `/ban` | Bans a target player (SA-MP native `Ban()`, IP-based), broadcasting a message first. |
-| `/edit` | Opens the game editors hub dialog (property, trucking, race, police bribe, rampage and prize editors). |
+| `/edit` | Opens the game editors hub dialog (property, trucking, race, police bribe, rampage, prize and disk editors). |
 | `/fakechat` | Broadcasts a fake public chat line attributed to a target player. |
 | `/lvl` | Sets a logged-in target player's admin level (`0`-`5`) and saves it to their account; the target must be below the caller's own level, and the new level at most the caller's. An RCON admin may set any level to anyone, themselves included (see below). The player-click "Set admin level" dialog applies the same rules (`SetPlayerAdminLevel`, `src/modules/player.pwn`). |
 | `/npcrec` | Opens the NPC route recording dialog, or stops an active recording session ([`modules/npcs.md`](modules/npcs.md)). |

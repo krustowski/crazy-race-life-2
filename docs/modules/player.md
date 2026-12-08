@@ -14,7 +14,7 @@ Three other periodic timers live here: `SendPlayerSalary` (team-based income, sk
 
 `HandlePlayerKeyStateChange` is the single dispatcher for special key presses (`KEY_JUMP`, `KEY_SECONDARY_ATTACK`, `KEY_SUBMISSION`, `KEY_YES`, `KEY_NO`), and is where cross-cutting minigame checks happen — e.g. `KEY_SUBMISSION` checks, in order, whether the player is trucking, driving a taxi, towing, or a mechanic near a damaged vehicle; `KEY_NO` is the shared "record current position" key for every admin coordinate editor (NPC recording, rampage, race, property, bribe, trucking).
 
-`MAX_PLAYER_PROPERTIES` (7) bounds the `Properties[]` field; `MAX_DRUG_TYPES` (10) bounds `Drugs[]` and is defined in `src/support/includes.pwn:14` — it has to exist before the `Player` enum, while `drugz.pwn` itself is now included *after* `gPlayers[]` (`src/modules/player.pwn:138`) because the Drug Mission code it owns reads that array. See [Drugz — Include position](drugz.md#include-position).
+`MAX_PLAYER_PROPERTIES` (7) bounds the `Properties[]` field; `MAX_DRUG_TYPES` (10) bounds `Drugs[]` and is defined in `src/support/includes.pwn:14` — it has to exist before the `Player` enum, while `drugz.pwn` itself is now included *after* `gPlayers[]` (`src/modules/player.pwn:161`) because the Drug Mission code it owns reads that array. See [Drugz — Include position](drugz.md#include-position).
 
 ## Spawning and respawning
 
@@ -51,7 +51,7 @@ A skin lives in three places, and they drift apart silently if you set only one:
 
 `SetPlayerSkinEx(playerid, skinid)` sets all three and is what every skin change should call. Setting only the live ped means the skin is reverted by the next respawn and never reaches the database — which is exactly what `SetPlayerTeamEx` used to do, so a team skin looked right until the player next died.
 
-Current call sites: `SetPlayerTeamEx` (team skin, `src/modules/player.pwn:2133` — invoked *after* `SetPlayerTeam` so the spawn-info refresh carries the new team), `SelectPropertySkin` (property wardrobe, `src/modules/real.pwn:2472`), `/skin` (`src/support/dcmd.pwn`), and the admin skin dialog (`src/support/response.pwn`).
+Current call sites: `SetPlayerTeamEx` (team skin, `src/modules/player.pwn:2169` — invoked *after* `SetPlayerTeam` so the spawn-info refresh carries the new team), `SelectPropertySkin` (property wardrobe, `src/modules/real.pwn:2475`), `/skin` (`src/support/dcmd.pwn`), and the admin skin dialog (`src/support/response.pwn`).
 
 The two remaining bare `SetPlayerSkin` calls — in `OnPlayerSpawn` and `LoadPlayerData` — are *apply* sites that push the already-cached `gPlayers[][Skin]` onto the ped, so they correctly stay as they are.
 
@@ -66,7 +66,7 @@ A `gmx` keeps every player connected (on r2 samp, see [open.mp and r2 samp](../s
 
 ## Player Data Model
 
-Every field of the `Player` enum (`src/modules/player.pwn:65`), backing `gPlayers[MAX_PLAYERS][Player]` (`src/modules/player.pwn:138`) — 51 fields in total:
+Every field of the `Player` enum (`src/modules/player.pwn:75`), backing `gPlayers[MAX_PLAYERS][Player]` (`src/modules/player.pwn:161`) — 51 fields in total:
 
 | Field | Type | Purpose |
 |---|---|---|
@@ -102,6 +102,8 @@ Every field of the `Player` enum (`src/modules/player.pwn:65`), backing `gPlayer
 | `PlayTime` | int | Cumulative milliseconds played; persisted to `users.playtime`. |
 | `Drugs[MAX_DRUG_TYPES]` | int[10] | Per-type drug inventory (zaza/tobacco/paper/joint/lighter/cocaine/heroin/meth/fent/pcp); persisted to the `drugz` table. See [Drugz](drugz.md). |
 | `DrugsLoadFailed` | bool | Set when the login could not read the `drugz` row: `Drugs[]` starts empty and is not the stored stash, so `SavePlayerData` leaves the row alone until a load reads it. Cleared by `ResetPlayerState`. |
+| `Items[MAX_ITEM_TYPES]` | int[2] | What the player carries besides cash and drugz, indexed by `item_types.id` (the `ITEM_*` enum: slot 0 `ITEM_NONE` is unused, 1 is `ITEM_DATA_DISK`); persisted to the `inventory` table. See [Inventory](#inventory). Cleared by `ResetPlayerState`. |
+| `ItemsLoadFailed` | bool | As `DrugsLoadFailed`, for the `inventory` rows. |
 | `Properties[MAX_PLAYER_PROPERTIES]` | int[7] | Owned property ids (`modules/real.pwn`); persisted as a comma-joined string in `users.properties`. |
 | `OnDeathGunsTimer[11]` | `Timer:`[] | Pending "regive weapon after death" timer handles, one slot per weapon (see `GivePlayerWeaponEx`). |
 | `LoginTimer` | `Timer:` | Handle for the login/registration timeout timer. |
@@ -122,38 +124,48 @@ Every field of the `Player` enum (`src/modules/player.pwn:65`), backing `gPlayer
 | `OnlinePlayerList[MAX_PLAYERS]` | int[] | Precomputed mapping from a dialog's list-item index to actual playerid. |
 | `SkinOp` | `SkinOperation:` | Current step of the skin-management dialog flow (`SKIN_OP_NONE`/`NEW`/`SELECT`/`DELETE`). |
 
+## Inventory
+
+`modules/inventory.pwn` keeps `Items[]`, included from this file right after `drugz.pwn`. Its first item is the Hackerz [data disk](disks.md).
+
+- **Load.** `LoadPlayerData` calls `LoadPlayerInventory`, which reads the player's `inventory` rows. A player without rows has nothing. A failed read leaves the pockets empty and sets `ItemsLoadFailed`, as for drugz.
+- **Save.** `SavePlayerData` calls `SavePlayerInventory`, which upserts one row per item the player has. An item at 0 only sets an existing row to 0, so a player who never had an item gets no row for it. Nothing is written while `ItemsLoadFailed` is set.
+- **Use.** `GivePlayerItem(playerid, item, amount)` returns the new count, `TakePlayerItem(playerid, item, amount = 1)` takes the amount only if the player has that many and says whether it did, `GetPlayerItem(playerid, item)` reads it.
+
+A new item kind is a new `item_types` row and a new `ITEM_*` entry before `MAX_ITEM_TYPES` in `player.pwn`, with the same id. No new column or table is needed.
+
 ## Key Functions
 
 | Function | Description |
 |---|---|
-| `stock LoadPlayerData(playerid)` (`src/modules/player.pwn:190`) | Loads `users` and `drugz` rows for a logged-in player into `gPlayers[]` and applies them to the live player (health, skin, team, wanted, color). If only the `drugz` query fails, the rest still loads (stopping would leave the player logged in without their cash, which the next save writes); the pockets start empty and `DrugsLoadFailed` is set. |
-| `stock SavePlayerData(playerid)` (`src/modules/player.pwn:322`) | Persists cash/bank/admin/wanted/team/skin/health/armour/spawn/properties/locale/playtime/hd_version plus drug inventory back to SQLite. The drug row is skipped while `DrugsLoadFailed` is set, so a failed load is not saved as zeros. |
-| `public BatchSavePlayerData()` (`src/modules/player.pwn:158`) | Periodic autosave — calls `SavePlayerData` for every connected, logged-in player. |
-| `public SendPlayerSalary()` (`src/modules/player.pwn:423`) | Periodic team-based income payout, skipping AFK players. |
-| `public UpdatePlayerPlayTime()` (`src/modules/player.pwn:465`) | Periodic accrual of `PlayTime` for connected, logged-in players. |
-| `public UpdatePlayerScore()` (`src/modules/player.pwn:480`) | Periodic scoreboard sync (`SetPlayerScore` from `GetPlayerMoney`). |
-| `public GivePlayerWeaponEx(playerid, timerid, weaponid, ammo)` (`src/modules/player.pwn:183`) | Timer callback that (re)gives a weapon after a death-related delay and clears the matching `OnDeathGunsTimer` slot. |
-| `stock ExtractPropperties(input[], properties[])` (`src/modules/player.pwn:299`) | Parses the comma-separated `users.properties` string back into an int array. |
-| `stock OnPlayerPrivMsg(playerid, receiverid, text[])` (`src/modules/player.pwn:497`) | Sends a `/pm`, charging the sender $10 and playing tones/gametext on both ends. |
-| `stock MovePlayerToPlayer(playerid, targetid, reversed)` (`src/modules/player.pwn:556`) | Admin teleport helper — warps one player (or their vehicle) to another, blocked during deathmatch/combat. |
-| `stock StartSpectating(playerid, targetid)` / `StopSpectating(playerid)` (`src/modules/player.pwn:674,724`) | Admin spectating for `/spectate` and the clicked-player menu. Start remembers where the admin is (`gSpectate[]`) and switches an admin who is already spectating over to the new target; it is blocked while the admin is in a minigame. Stop points the spawn info at that spot, and `FinishSpectateReturn` (called from `OnPlayerSpawn`) puts back the admin's interior and their usual spawn info. |
-| `stock AimSpectateCamera(playerid)` / `public UpdateSpectators()` (`src/modules/player.pwn:652,808`) | Moves the spectator into the target's interior and world, then points the camera at the target, or at their vehicle if they are in one. `OnPlayerStateChange` re-aims every spectator of a player who gets into or out of a vehicle or respawns (`AimSpectatorsOf`). `OnPlayerDisconnect` ends spectating of a player who leaves (`StopSpectatorsOf`). The 1 s `UpdateSpectators` timer re-aims any camera whose target changed interior or vehicle, or is no longer streamed in. |
-| `stock SetPlayerVehicleNitro(playerid, targetid)` (`src/modules/player.pwn:835`) | Admin helper that installs a NoS component on a target's vehicle. |
-| `stock DepositMoneyToBankAccount(playerid, amount)` / `WithdrawMoneyFromBankAccount` (`src/modules/player.pwn:963,985`) | Implements `/bank depo`/`/bank draw`, moving funds between `Cash` (via `GivePlayerMoney`) and `Bank`. |
-| `stock ProcessDealOffer(playerid)` / `CleanDealCounterparts` (`src/modules/player.pwn:1005,1065`) | Executes an accepted dealer-to-player drug sale (money + inventory transfer) and clears both sides' deal-selection fields. |
-| `stock ProcessBlackMarketOffer(playerid, listitem)` (`src/modules/player.pwn:1079`) | Buys a listed black-market offer, crediting the seller's bank (even if offline) and the buyer's drug inventory. |
-| `stock ProcessNewBlackMarketOffer(playerid)` (`src/modules/player.pwn:1163`) | Lists a new black-market sell offer from the player's own drug inventory. |
-| `stock bool: IsPlayerInTeam(playerid, teamid)` (`src/modules/player.pwn:1192`) | Convenience check against `gPlayers[][TeamID]`. |
-| `stock ApplyPlayerSpawnInfo(playerid)` (`src/modules/player.pwn:1211`) | Resolves where the player should appear (their spawn-point property, else the `SPAWN_DEFAULT_*` position) and hands it to the client via `SetSpawnInfo` **before** spawning. See [Spawning and respawning](#spawning-and-respawning). |
-| `stock SetPlayerSkinEx(playerid, skinid)` (`src/modules/player.pwn:1226`) | The only correct way to change a skin: updates the live ped, the cached `gPlayers[][Skin]`, **and** the client's spawn info. See [Changing a player's skin](#changing-a-players-skin). |
-| `stock ScheduleFallbackRespawn(playerid)` (`src/modules/player.pwn:1238`) | `OnPlayerDeath`: starts the fallback respawn timer (`gRespawnTimer[]`), in place of one an earlier death left waiting. |
-| `stock CancelFallbackRespawn(playerid)` (`src/modules/player.pwn:1247`) | The client spawned, asked to, or left: kills the waiting fallback. |
-| `public SpawnPlayerDelayed(playerid)` (`src/modules/player.pwn:1260`) | The fallback respawn. Does nothing unless a death's fallback is still waiting (or its own detach retry), and nothing for a player who is alive; bounds its detach-and-retry loop, and applies spawn info before calling `SpawnPlayer`. |
-| `stock AnnounceRestart()` (`src/modules/player.pwn:1318`) | `OnGameModeExit`: tells every player the server is restarting. |
-| `stock KeepPlayersForRestart()` (`src/modules/player.pwn:1336`) | `OnGameModeExit`: each logged-in player's spot, in PVars, for after a `gmx`. |
-| `stock bool: RestorePlayerAfterRestart(playerid)` (`src/modules/player.pwn:1385`) | The first spawn after a `gmx`: back to the kept spot, once. |
-| `stock HandlePlayerKeyStateChange(playerid, newkeys, oldkeys)` (`src/modules/player.pwn:1457`) | Central special-key dispatcher for minigame shortcuts and every admin coordinate editor's "record position" key. |
-| `stock ResetPlayerState(playerid)` (`src/modules/player.pwn:2053`) | Resets all per-session minigame/editor flags on connect (auth, deathmatch, drug mission, trucking, towing, racing, combat, taxi, locale, HD layout, NPC recording, spectating). |
+| `stock LoadPlayerData(playerid)` (`src/modules/player.pwn:214`) | Loads `users` and `drugz` rows for a logged-in player into `gPlayers[]` and applies them to the live player (health, skin, team, wanted, color). If only the `drugz` query fails, the rest still loads (stopping would leave the player logged in without their cash, which the next save writes); the pockets start empty and `DrugsLoadFailed` is set. |
+| `stock SavePlayerData(playerid)` (`src/modules/player.pwn:349`) | Persists cash/bank/admin/wanted/team/skin/health/armour/spawn/properties/locale/playtime/hd_version plus drug inventory back to SQLite. The drug row is skipped while `DrugsLoadFailed` is set, so a failed load is not saved as zeros. |
+| `public BatchSavePlayerData()` (`src/modules/player.pwn:182`) | Periodic autosave — calls `SavePlayerData` for every connected, logged-in player. |
+| `public SendPlayerSalary()` (`src/modules/player.pwn:452`) | Periodic team-based income payout, skipping AFK players. |
+| `public UpdatePlayerPlayTime()` (`src/modules/player.pwn:494`) | Periodic accrual of `PlayTime` for connected, logged-in players. |
+| `public UpdatePlayerScore()` (`src/modules/player.pwn:509`) | Periodic scoreboard sync (`SetPlayerScore` from `GetPlayerMoney`). |
+| `public GivePlayerWeaponEx(playerid, timerid, weaponid, ammo)` (`src/modules/player.pwn:207`) | Timer callback that (re)gives a weapon after a death-related delay and clears the matching `OnDeathGunsTimer` slot. |
+| `stock ExtractPropperties(input[], properties[])` (`src/modules/player.pwn:326`) | Parses the comma-separated `users.properties` string back into an int array. |
+| `stock OnPlayerPrivMsg(playerid, receiverid, text[])` (`src/modules/player.pwn:526`) | Sends a `/pm`, charging the sender $10 and playing tones/gametext on both ends. |
+| `stock MovePlayerToPlayer(playerid, targetid, reversed)` (`src/modules/player.pwn:585`) | Admin teleport helper — warps one player (or their vehicle) to another, blocked during deathmatch/combat. |
+| `stock StartSpectating(playerid, targetid)` / `StopSpectating(playerid)` (`src/modules/player.pwn:703,753`) | Admin spectating for `/spectate` and the clicked-player menu. Start remembers where the admin is (`gSpectate[]`) and switches an admin who is already spectating over to the new target; it is blocked while the admin is in a minigame. Stop points the spawn info at that spot, and `FinishSpectateReturn` (called from `OnPlayerSpawn`) puts back the admin's interior and their usual spawn info. |
+| `stock AimSpectateCamera(playerid)` / `public UpdateSpectators()` (`src/modules/player.pwn:681,837`) | Moves the spectator into the target's interior and world, then points the camera at the target, or at their vehicle if they are in one. `OnPlayerStateChange` re-aims every spectator of a player who gets into or out of a vehicle or respawns (`AimSpectatorsOf`). `OnPlayerDisconnect` ends spectating of a player who leaves (`StopSpectatorsOf`). The 1 s `UpdateSpectators` timer re-aims any camera whose target changed interior or vehicle, or is no longer streamed in. |
+| `stock SetPlayerVehicleNitro(playerid, targetid)` (`src/modules/player.pwn:864`) | Admin helper that installs a NoS component on a target's vehicle. |
+| `stock DepositMoneyToBankAccount(playerid, amount)` / `WithdrawMoneyFromBankAccount` (`src/modules/player.pwn:992,1014`) | Implements `/bank depo`/`/bank draw`, moving funds between `Cash` (via `GivePlayerMoney`) and `Bank`. |
+| `stock ProcessDealOffer(playerid)` / `CleanDealCounterparts` (`src/modules/player.pwn:1034,1094`) | Executes an accepted dealer-to-player drug sale (money + inventory transfer) and clears both sides' deal-selection fields. |
+| `stock ProcessBlackMarketOffer(playerid, listitem)` (`src/modules/player.pwn:1108`) | Buys a listed black-market offer, crediting the seller's bank (even if offline) and the buyer's drug inventory. |
+| `stock ProcessNewBlackMarketOffer(playerid)` (`src/modules/player.pwn:1192`) | Lists a new black-market sell offer from the player's own drug inventory. |
+| `stock bool: IsPlayerInTeam(playerid, teamid)` (`src/modules/player.pwn:1221`) | Convenience check against `gPlayers[][TeamID]`. |
+| `stock ApplyPlayerSpawnInfo(playerid)` (`src/modules/player.pwn:1240`) | Resolves where the player should appear (their spawn-point property, else the `SPAWN_DEFAULT_*` position) and hands it to the client via `SetSpawnInfo` **before** spawning. See [Spawning and respawning](#spawning-and-respawning). |
+| `stock SetPlayerSkinEx(playerid, skinid)` (`src/modules/player.pwn:1255`) | The only correct way to change a skin: updates the live ped, the cached `gPlayers[][Skin]`, **and** the client's spawn info. See [Changing a player's skin](#changing-a-players-skin). |
+| `stock ScheduleFallbackRespawn(playerid)` (`src/modules/player.pwn:1267`) | `OnPlayerDeath`: starts the fallback respawn timer (`gRespawnTimer[]`), in place of one an earlier death left waiting. |
+| `stock CancelFallbackRespawn(playerid)` (`src/modules/player.pwn:1276`) | The client spawned, asked to, or left: kills the waiting fallback. |
+| `public SpawnPlayerDelayed(playerid)` (`src/modules/player.pwn:1289`) | The fallback respawn. Does nothing unless a death's fallback is still waiting (or its own detach retry), and nothing for a player who is alive; bounds its detach-and-retry loop, and applies spawn info before calling `SpawnPlayer`. |
+| `stock AnnounceRestart()` (`src/modules/player.pwn:1347`) | `OnGameModeExit`: tells every player the server is restarting. |
+| `stock KeepPlayersForRestart()` (`src/modules/player.pwn:1365`) | `OnGameModeExit`: each logged-in player's spot, in PVars, for after a `gmx`. |
+| `stock bool: RestorePlayerAfterRestart(playerid)` (`src/modules/player.pwn:1414`) | The first spawn after a `gmx`: back to the kept spot, once. |
+| `stock HandlePlayerKeyStateChange(playerid, newkeys, oldkeys)` (`src/modules/player.pwn:1486`) | Central special-key dispatcher for minigame shortcuts and every admin coordinate editor's "record position" key. |
+| `stock ResetPlayerState(playerid)` (`src/modules/player.pwn:2082`) | Resets all per-session minigame/editor flags on connect (auth, deathmatch, drug mission, trucking, towing, racing, combat, taxi, locale, HD layout, NPC recording, spectating). |
 
 ## Commands
 
@@ -162,7 +174,7 @@ Several commands surfaced elsewhere in `dcmd.pwn` call directly into this file: 
 ## Data & Integration
 
 - **`gPlayers[]`:** this file defines the array and touches essentially every field at some point (see the Player Data Model table above); it is the canonical read/write site for `IsLogged`, `Cash`/`Bank`, `Drugs[]`, `Properties[]`, and all of the transient dialog-flow fields (`ClickedPlayerID`, `SelectedDrugID`, `NewRaceID`, etc).
-- **Database tables:** `users` (core profile — cash, bank, adminlvl, wanted, team, class/skin, health, armour, spawn, properties, locale, playtime, hd_version), `drugz` (per-player drug inventory, upserted via `ON CONFLICT`), `black_market_items` (inserted/deleted by the black-market offer functions). See [Database Schema](../database.md).
+- **Database tables:** `users` (core profile — cash, bank, adminlvl, wanted, team, class/skin, health, armour, spawn, properties, locale, playtime, hd_version), `drugz` (per-player drug inventory, upserted via `ON CONFLICT`), `inventory` (other items, through `modules/inventory.pwn`), `black_market_items` (inserted/deleted by the black-market offer functions). See [Database Schema](../database.md).
 - **Calls into / called from:** `modules/drugz.pwn` (drug catalog/pickups and the Drug Mission — included *after* `gPlayers[]` is declared), `modules/team.pwn` (`gTeams[]`, `TEAM_*` constants), `modules/quest.pwn` (`FireQuestEvent`, included at line 473 so the PM/bank/team handlers can reach it), `modules/real.pwn`, `modules/race.pwn`, `modules/trucking.pwn`, `modules/taxi.pwn`, `modules/tow.pwn`, `modules/bribe.pwn`, `modules/rampage.pwn`, and `modules/deathmatch.pwn`/`modules/combat.pwn` (all `#include`d from inside this file). `support/i18n.pwn` for every localized message. `radar.pwn`'s `HandleCarKill` reads/writes `WantedLevel`.
 
 ## Notes

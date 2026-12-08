@@ -15,6 +15,7 @@ InitRampagePickups()         → modules/rampage.pwn
 InitBankLocations()          → modules/bank.pwn
 InitDrugValues/Pickups()     → modules/drugz.pwn
 InitDruggeryPoints()         → modules/drugz.pwn
+InitDataDisks()              → modules/disks.pwn
 InitQuests()                 → modules/quest.pwn
 InitTeams()                  → modules/team.pwn
 InitRealEstateProperties()   → modules/real.pwn
@@ -41,11 +42,11 @@ The effective order (each file where it is first included, with the file that pu
 
 1. Core defines (`MAX_OBJECTS`, `MAX_PLAYERS`, `MAX_DRUG_TYPES`, `GAMEMODE_NAME`) + `open.mp`/`core`/`float`/`file`/`string` stdlib, then `modules/anticheat_ledger.pwn`. It hooks `GivePlayerWeapon`/`ResetPlayerWeapons`/`SetPlayerAmmo` with `#define`s, which only apply to code after them, so it must precede `support/i18n.pwn`, which pulls in `player.pwn` and most modules.
 2. `db/sqlite.pwn`, then `support/i18n.pwn`. The last line of `i18n.pwn` includes `modules/player.pwn` (after the message tables, which player code reads), and `player.pwn` includes most of the gameplay code, so all of this is compiled here, in this order:
-    - `team`, `support/helpers`, then `drugz`, included from *inside* `player.pwn` after `gPlayers[]` is declared, because its Drug Mission code reads that array. `drugz` pulls in `support/pickups` (→ `bank`), `quest` and `fence`.
+    - `team`, `support/helpers`, then `drugz`, included from *inside* `player.pwn` after `gPlayers[]` is declared, because its Drug Mission code reads that array. `drugz` pulls in `support/pickups` (→ `bank`), `quest` and `fence`. `inventory` follows `drugz` inside `player.pwn`, for the same reason.
     - `deathmatch`, `combat`.
     - `real`, which pulls in `support/dialogs`, which in turn pulls in `race`, `trucking`, `includes/crazy_race_life_2_version.inc`, `taxi` and `rampage`.
     - `tow` (→ `support/vehicles`), `bribe`, `rob`, `pizza`.
-3. Back in `includes.pwn`: `support/net`, `support/http`, `includes/sampctl_build_file.inc`, `support/advert`, `anticheat`, `support/clock`, `auth`, `npcs`, `taxistop`, `fuel`, `radar`, `prizes` (which must precede `support/response`, since that drives its editor dialog), `support/objects` (→ `support/parkour`), `support/texts`, `support/mapicons`, `support/response`, `support/timers`.
+3. Back in `includes.pwn`: `support/net`, `support/http`, `includes/sampctl_build_file.inc`, `support/advert`, `anticheat`, `support/clock`, `auth`, `npcs`, `taxistop`, `fuel`, `radar`, `prizes` (which must precede `support/response`, since that drives its editor dialog), `disks` (likewise, and after `support/dialogs` for its dialog ids), `theft` (after `real`, for `gProperties[]`), `support/objects` (→ `support/parkour`), `support/texts`, `support/mapicons`, `support/response`, `support/timers`.
 4. `support/dcmd.pwn` last, since command handlers call into every module above.
 
 Every other line in `includes.pwn` (`race`, `deathmatch`, `player`, `team`, `real`, `taxi`, `combat`, `bribe`, `tow`, `pizza`, `quest`, `trucking`, `helpers`, `bank`, `pickups`, `vehicles`, `dialogs`) is a no-op by the time it is reached. To check the order after changing an `#include`, compile with a listing and keep the first `#file` line for each file:

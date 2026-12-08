@@ -26,6 +26,8 @@ Each page below documents one gameplay feature from `src/modules/`. For the shar
 | [Police Bribes](bribe.md) | `bribe.pwn` | Wanted-level-reducing bribe pickups. |
 | [Petrol Stations](fuel.md) | `fuel.pwn` | Station fuel tanks topped up by NPC tankers, sold to players with `/fuel` *(prototype)*. |
 | [Prizes](prizes.md) | `prizes.pwn` | Hidden Tiki/Pumpkin treasure pickups, plus the admin show/hide editor. |
+| [Data Disks](disks.md) | `disks.pwn`, `inventory.pwn` | Save disk pickups only Hackerz take, the phone's disk scan, the disk a failed lock hack burns, the admin Disk Editor; the player's item pockets. |
+| [Car Theft](theft.md) | `theft.pwn` | Driving off in someone else's property car, counted for the Steal 5 / 50 cars quests. |
 
 ## Missions
 
